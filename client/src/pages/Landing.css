@@ -1081,6 +1081,53 @@
 @media (max-width: 1024px) { .lnd-testimonials-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .lnd-testimonials-grid { grid-template-columns: 1fr; } }
 
+/* ─── FOUNDER ─────────────────────────────────────────────── */
+.lnd-founder-section { padding-top: 0; }
+.lnd-founder-card {
+  /* No backdrop-filter, for the reason given at .lnd-cta-box. */
+  max-width: 860px; margin: 0 auto;
+  display: flex; gap: 28px; align-items: flex-start;
+  padding: clamp(28px, 4vw, 44px);
+  border-radius: 28px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-strong);
+}
+[data-theme='light'] .lnd-founder-card { background: rgba(255,255,255,0.86); }
+.lnd-founder-avatar {
+  width: 64px; height: 64px; border-radius: 18px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 1.2rem; font-weight: 800;
+  color: var(--ayura-teal);
+  background: color-mix(in srgb, var(--ayura-teal) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ayura-teal) 30%, transparent);
+}
+.lnd-founder-body { flex: 1; min-width: 0; }
+.lnd-founder-quote { margin: 0 0 24px; }
+.lnd-founder-quote p {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.1vw, 1.4rem); line-height: 1.55;
+  letter-spacing: -0.01em; color: var(--ayura-ink); margin: 0;
+}
+.lnd-founder-quote p::before { content: '\201C'; }
+.lnd-founder-quote p::after { content: '\201D'; }
+.lnd-founder-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.lnd-founder-name { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 700; color: var(--ayura-ink); }
+.lnd-founder-role { font-size: 0.8rem; color: var(--ayura-muted); margin-top: 3px; }
+.lnd-founder-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.9rem; font-weight: 700; color: var(--ayura-teal);
+  text-decoration: none; min-height: 44px;
+}
+.lnd-founder-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 600px) {
+  .lnd-founder-card { flex-direction: column; gap: 18px; }
+  .lnd-founder-avatar { width: 52px; height: 52px; font-size: 1rem; border-radius: 14px; }
+}
+
 /* ─── CTA SECTION ─────────────────────────────────────────── */
 .lnd-cta-section {
   max-width: 1200px; margin: 0 auto; padding: 0 32px 100px;
