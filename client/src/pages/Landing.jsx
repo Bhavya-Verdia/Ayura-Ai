@@ -19,7 +19,7 @@ import { DOSHA_COLOR } from '../constants/dosha'
 import {
   ShieldCheck, Sparkles, Leaf, Zap, Dna, Dumbbell,
   Salad, Pill, Flower2, Soup, HeartPulse, TriangleAlert, Check,
-  Sun, Moon, Languages,
+  Sun, Moon, Languages, ArrowRight,
 } from 'lucide-react'
 import { tr } from '../lib/tr'
 import './Landing.css'
@@ -124,7 +124,9 @@ const TRUST_ITEMS = [
 
 // ─── Stats strip data ─────────────────────────────────────────
 const STATS = [
-  { id: 'plans',   label: 'landing.stats_plans',   countTo: 5200, suffix: '+' },
+  // The onboarding condition list (constants/conditions.js). Every plan is
+  // checked against these; keep this a number that is true today.
+  { id: 'conditions', label: 'landing.stats_conditions', countTo: 70 },
   { id: 'pillars', label: 'landing.stats_pillars', countTo: 6 },
   { id: 'safety',  label: 'landing.stats_safety',  countTo: 100,  suffix: '%' },
   { id: 'advisor', label: 'landing.stats_advisor', static: '24/7' },
@@ -829,6 +831,35 @@ export default function Landing() {
               </details>
             ))}
           </div>
+        </div>
+
+        {/* ── FOUNDER ───────────────────────────────── */}
+        <div className="lnd-section lnd-founder-section">
+          <m.div
+            className="lnd-founder-card"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VP}
+            transition={{ duration: 0.7 }}
+          >
+            <div className="lnd-founder-avatar" aria-hidden="true">BV</div>
+            <div className="lnd-founder-body">
+              <span className="lnd-section-kicker">{tr('ui.landing.founderKicker', 'A note from the founder')}</span>
+              <blockquote className="lnd-founder-quote">
+                <p>{tr('ui.landing.founderQuote', 'Ayurveda is personal by design, yet most advice online is one list for everyone. I built Ayura AI so every recommendation is checked against your health before you see it, and so it tells you plainly when to see a doctor or a Vaidya instead.')}</p>
+              </blockquote>
+              <div className="lnd-founder-foot">
+                <div>
+                  <div className="lnd-founder-name">{FOUNDER.name}</div>
+                  <div className="lnd-founder-role">{tr('ui.landing.founderRole', 'Founder, Ayura AI · Udaipur, Rajasthan')}</div>
+                </div>
+                <Link to="/about" className="lnd-founder-link">
+                  {tr('ui.landing.founderLink', 'Read the full story')} <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </m.div>
         </div>
 
         {/* ── CTA BLOCK ──────────────────────────────── */}
