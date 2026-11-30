@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import { tr } from '../lib/tr'
 import './Landing.css'
-import { FOUNDER } from '../lib/founder'
+import { AYURA_REPO, FOUNDER } from '../lib/founder'
 
 // ─── Animation variants ───────────────────────────────────────
 // NO filter/blur here: the per-word blur entrance left every hero word in its
@@ -483,9 +483,10 @@ export default function Landing() {
         founder: { '@type': 'Person', name: FOUNDER.name, url: 'https://ayuraai.in/about', sameAs: [FOUNDER.website, FOUNDER.linkedin, FOUNDER.github] },
         foundingLocation: { '@type': 'Place', name: 'Udaipur, Rajasthan, India' },
         areaServed: { '@type': 'Country', name: 'India' },
-        // Keep in sync with the twitter:site meta in index.html; append other
-        // official profiles (Instagram, LinkedIn, YouTube…) as they launch.
-        sameAs: ['https://x.com/ayuraai', 'https://twitter.com/ayuraai'],
+        // Only profiles Ayura AI actually controls: a sameAs to an account that
+        // isn't ours tells search engines someone else speaks for us. Add social
+        // profiles here (and twitter:site in index.html) once they exist.
+        sameAs: [AYURA_REPO],
       },
       {
         '@type': 'SoftwareApplication',
