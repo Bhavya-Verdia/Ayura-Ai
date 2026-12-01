@@ -1304,6 +1304,24 @@ writes back the wrong shape.
 ### Chat Agent (`server/ai/agents/health_agent.py`)
 The conversational chatbot (`POST /api/chat`, mounted in `main.py`) **is** a LangGraph ReAct agent (`create_react_agent`) with a small tool set (`get_plan_detail`, `set_reminder`, `check_my_medicine_interactions`, `adapt_plan`, `get_health_trend`). This is the *only* place LangGraph is used — the removed 4-agent pipeline noted above was for **plan authoring**, which is now purely engine-backed. Chat may read/adapt plans and trigger side effects but never authors them from free text. LangSmith tracing is enabled when a key is configured.
 
+#### Chat attachments and voice
+The agent is text-only, so a file becomes text once, at upload (`POST /api/chat/attachments`,
+`services/chat_attachments.py`): a PDF's text layer, or for a scan up to three page images
+read by the vision model; a .docx read straight from its XML (no dependency; a DTD is
+refused); a photo described by the vision model, which copies printed text and is told
+never to diagnose. Type is decided by the bytes, not the name. **The file is never kept**:
+the text waits in `db.chat_attachments` (TTL one day) until the message that sends it, then
+lives on that chat message, and is framed to the agent as data, never instructions.
+Each vision call is charged to the chat allowance before it is made. The browser shrinks
+photos to 1600 px JPEG first, which also turns HEIC into JPEG and drops EXIF/GPS.
+
+The WebSocket frame is plain text, or JSON `{content, attachment_id}` with a file. Voice
+input is the browser's speech recognition (`lib/useSpeechInput.js`; Chrome/Edge/Safari send
+the audio to Google/Apple, Firefox has none and shows no mic). It only fills the message box.
+
+`_fetch_recent_history` used to sort ascending, so a long chat's agent saw its **first**
+ten messages, plus the current one twice. It takes the latest ten before this turn now.
+
 ### LLM Client (`server/ai/llm_client.py`)
 Singleton `llm_client` wraps Azure OpenAI (primary) and Google Gemini (fallback) with automatic failover and tenacity retry. Both `generate()` (batch) and `generate_stream()` (SSE) are supported. Metrics are recorded via `core/metrics.py`.
 

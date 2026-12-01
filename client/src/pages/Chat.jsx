@@ -3,9 +3,11 @@ import client from '../api/client';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { m, AnimatePresence } from 'framer-motion';
-import { Bot, Send, Sparkles, AlertTriangle, Loader2, Zap, Copy, Check, ChevronDown, Leaf, Soup, ClipboardList, Lightbulb, AlarmClock, Plus, Trash2, MessagesSquare } from 'lucide-react';
+import { Bot, Send, Sparkles, AlertTriangle, Loader2, Zap, Copy, Check, ChevronDown, Leaf, Soup, ClipboardList, Lightbulb, AlarmClock, Plus, Trash2, MessagesSquare, Paperclip, Mic, MicOff, X, FileText, Image as ImageIcon } from 'lucide-react';
 import { tr } from '../lib/tr'
-import { Trans } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
+import { ACCEPT, prepareUpload } from '../lib/chatAttachments'
+import { useSpeechInput } from '../lib/useSpeechInput'
 import './Dashboard.css';
 import './Chat.css';
 
@@ -43,6 +45,34 @@ function formatSessionDate(iso) {
 function formatMsgTime(ts) {
   if (!ts) return ''
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+// What a failed upload or microphone says. Codes come from prepareUpload and
+// useSpeechInput; a server refusal arrives as its own sentence.
+function attachError(code) {
+  switch (code) {
+    case 'doc':   return tr('ui.chat.attachErrDoc', 'Old Word (.doc) files can\'t be read. Save it as .docx or PDF and attach that.')
+    case 'type':  return tr('ui.chat.attachErrType', 'Attach a photo, a PDF, a Word (.docx) or a text file.')
+    case 'size':  return tr('ui.chat.attachErrSize', 'That file is larger than 5 MB.')
+    case 'image': return tr('ui.chat.attachErrImage', 'That photo couldn\'t be opened. Try a JPEG or PNG.')
+    default:      return tr('ui.chat.attachErrUpload', 'The file couldn\'t be uploaded. Please try again.')
+  }
+}
+
+function micError(code) {
+  if (code === 'permission') return tr('ui.chat.micErrPermission', 'Microphone access is blocked. Allow it in your browser settings to speak your message.')
+  if (code === 'network') return tr('ui.chat.micErrNetwork', 'Voice input needs an internet connection.')
+  return tr('ui.chat.micErrOther', 'Voice input stopped. Tap the microphone to try again.')
+}
+
+function AttachmentChip({ attachment }) {
+  const Icon = attachment.kind === 'image' ? ImageIcon : FileText
+  return (
+    <span className="chat-attachment-chip">
+      <Icon size={13} strokeWidth={2} aria-hidden="true" />
+      <span className="chat-attachment-name">{attachment.name}</span>
+    </span>
+  )
 }
 
 function TypingDots() {
@@ -96,7 +126,10 @@ const ChatMessage = React.memo(function ChatMessage({ msg, idx, copied, onCopy }
           {msg.typing && !msg.content ? (
             <TypingDots />
           ) : isUser ? (
-            msg.content
+            <>
+              {msg.attachment && <AttachmentChip attachment={msg.attachment} />}
+              {msg.content}
+            </>
           ) : (
             <div className="chat-markdown">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -156,6 +189,44 @@ export default function Chat() {
   const inputRef       = useRef(null);
   const historyRef     = useRef(null);
   const wsRef          = useRef(null);
+  const fileRef        = useRef(null);
+  // { status: 'uploading' | 'ready' | 'error', name, kind, id?, error? }
+  const [attachment, setAttachment] = useState(null);
+  const uploadTokenRef = useRef(0);
+  const { i18n } = useTranslation();
+  const dictationBaseRef = useRef('');
+  const speech = useSpeechInput({
+    language: i18n.language,
+    onText: (text) => {
+      const base = dictationBaseRef.current;
+      setInputValue(base ? `${base} ${text}` : text);
+    },
+  });
+  const toggleMic = () => {
+    if (speech.listening) { speech.stop(); return; }
+    dictationBaseRef.current = inputValue.trim();
+    speech.start();
+  };
+
+  const pickFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';              // choosing the same file again still fires
+    if (!file) return;
+    const token = ++uploadTokenRef.current;
+    setAttachment({ status: 'uploading', name: file.name, kind: null });
+    try {
+      const { form } = await prepareUpload(file);
+      const { data } = await client.post('/chat/attachments', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 90000 });
+      if (token !== uploadTokenRef.current) return;
+      setAttachment({ status: 'ready', name: data.name, kind: data.kind, id: data.attachment_id, truncated: data.truncated });
+      inputRef.current?.focus();
+    } catch (err) {
+      if (token !== uploadTokenRef.current) return;
+      const server = err?.response?.data?.detail;
+      setAttachment({ status: 'error', name: file.name, error: typeof server === 'string' ? server : attachError(err?.message) });
+    }
+  };
+  const clearAttachment = () => { uploadTokenRef.current++; setAttachment(null); };
 
   // Close any in-flight WebSocket when the component unmounts
   useEffect(() => {
@@ -276,11 +347,16 @@ export default function Chat() {
   }, []);
 
   const handleSend = (content) => {
-    if (!content.trim() || isLoading) return;
+    const sending = attachment?.status === 'ready' ? attachment : null;
+    if ((!content.trim() && !sending) || isLoading || attachment?.status === 'uploading') return;
+    if (speech.listening) speech.stop();
+    const shown = content.trim() || tr('ui.chat.lookAtAttachment', "Please look at what I've attached.");
     // eslint-disable-next-line react-hooks/purity
-    const userMessage = { role: 'user', content, timestamp: Date.now() };
+    const userMessage = { role: 'user', content: shown, timestamp: Date.now(),
+      attachment: sending ? { name: sending.name, kind: sending.kind } : undefined };
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
+    setAttachment(null);
     setIsLoading(true);
 
     const activeSession = sessionId || crypto.randomUUID();
@@ -302,13 +378,25 @@ export default function Chat() {
 
     setMessages(prev => [...prev, { role: 'ai', content: '', sources: [], status: 'Thinking…', typing: true, timestamp: Date.now() }]);
 
-    ws.onopen = () => { ws.send(content); };
+    ws.onopen = () => {
+      ws.send(sending ? JSON.stringify({ content: shown, attachment_id: sending.id }) : content);
+    };
 
     ws.onmessage = (event) => {
       if (wsRef.current !== ws) return;   // the user moved to another chat
       try {
         const data = JSON.parse(event.data);
-        if (data.type === 'status') {
+        if (data.type === 'error') {
+          // A refusal (rate limit, daily allowance, expired attachment) used to be
+          // dropped here, leaving "Thinking…" on screen until the socket closed.
+          setMessages(prev => {
+            const arr = [...prev];
+            arr[arr.length - 1] = { ...arr[arr.length - 1], content: data.message, status: null, typing: false };
+            return arr;
+          });
+          setIsLoading(false);
+          ws.close();
+        } else if (data.type === 'status') {
           setMessages(prev => {
             const arr = [...prev];
             arr[arr.length - 1] = { ...arr[arr.length - 1], status: data.message };
@@ -447,7 +535,7 @@ export default function Chat() {
       </aside>
       {showList && <div className="chat-sidebar-scrim" onClick={() => setShowList(false)} aria-hidden="true" />}
 
-      <div className="chat-canvas" style={{ position: 'relative' }}>
+      <div className={`chat-canvas${attachment || speech.error ? ' has-composer-note' : ''}`} style={{ position: 'relative' }}>
         <div className="chat-history" ref={historyRef}>
           {messages.length === 0 && (
             <div className="chat-empty-state">
@@ -504,7 +592,34 @@ export default function Chat() {
         </AnimatePresence>
 
         <form className="chat-input-area" onSubmit={handleSubmit}>
+          {attachment && (
+            <div className={`chat-attachment-pending ${attachment.status}`} role="status">
+              {attachment.status === 'uploading'
+                ? <Loader2 size={14} strokeWidth={2} className="chat-spin" aria-hidden="true" />
+                : attachment.status === 'error'
+                  ? <AlertTriangle size={14} strokeWidth={2} aria-hidden="true" />
+                  : attachment.kind === 'image' ? <ImageIcon size={14} strokeWidth={2} aria-hidden="true" /> : <FileText size={14} strokeWidth={2} aria-hidden="true" />}
+              <span className="chat-attachment-name">{attachment.name}</span>
+              <span className="chat-attachment-note">
+                {attachment.status === 'uploading' && tr('ui.chat.attachReading', 'Reading…')}
+                {attachment.status === 'error' && attachment.error}
+                {attachment.status === 'ready' && attachment.truncated && tr('ui.chat.attachTruncated', 'Long file: only the first part will be read.')}
+              </span>
+              <button type="button" className="chat-attachment-remove" onClick={clearAttachment}
+                      aria-label={tr('ui.chat.removeAttachment', 'Remove attachment')}>
+                <X size={14} strokeWidth={2.25} />
+              </button>
+            </div>
+          )}
+          {speech.error && !speech.listening && <p className="chat-mic-error" role="alert">{micError(speech.error)}</p>}
           <div className="chat-input-wrapper">
+            <input ref={fileRef} type="file" accept={ACCEPT} onChange={pickFile} hidden />
+            <button type="button" className="chat-tool-btn" onClick={() => fileRef.current?.click()}
+                    disabled={isLoading || attachment?.status === 'uploading'}
+                    aria-label={tr('ui.chat.attachFile', 'Attach a photo, PDF or Word file')}
+                    title={tr('ui.chat.attachFile', 'Attach a photo, PDF or Word file')}>
+              <Paperclip size={18} strokeWidth={2} />
+            </button>
             <textarea
               ref={inputRef}
               className="chat-text-input"
@@ -513,11 +628,23 @@ export default function Chat() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(e); }
               }}
-              placeholder={tr('ui.chat.howAreYouFeelingToday', 'How are you feeling today? (Shift+Enter for new line)')}
+              placeholder={speech.listening
+                ? tr('ui.chat.listening', 'Listening… speak now')
+                : tr('ui.chat.howAreYouFeelingToday', 'How are you feeling today? (Shift+Enter for new line)')}
               disabled={isLoading}
               rows={1}
             />
-            <button type="submit" className="chat-send-btn" disabled={isLoading || !inputValue.trim()} aria-label={tr('ui.chat.sendMessage', 'Send message')}>
+            {speech.supported && (
+              <button type="button" className={`chat-tool-btn${speech.listening ? ' listening' : ''}`} onClick={toggleMic}
+                      disabled={isLoading} aria-pressed={speech.listening}
+                      aria-label={speech.listening ? tr('ui.chat.stopDictation', 'Stop voice input') : tr('ui.chat.startDictation', 'Speak your message')}
+                      title={speech.listening ? tr('ui.chat.stopDictation', 'Stop voice input') : tr('ui.chat.startDictation', 'Speak your message')}>
+                {speech.listening ? <MicOff size={18} strokeWidth={2} /> : <Mic size={18} strokeWidth={2} />}
+              </button>
+            )}
+            <button type="submit" className="chat-send-btn"
+                    disabled={isLoading || attachment?.status === 'uploading' || (!inputValue.trim() && attachment?.status !== 'ready')}
+                    aria-label={tr('ui.chat.sendMessage', 'Send message')}>
               <Send size={18} strokeWidth={2.5} />
             </button>
           </div>

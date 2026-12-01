@@ -336,19 +336,25 @@ def build_today_detail(active_plans: dict) -> str:
     return (f"(Today is {today})\n" + "\n".join(out)) if out else ""
 
 
-async def save_message(db, user_id: str, session_id: str, role: str, content: str, sources: list | None = None) -> None:
-    """Persist a chat message and upsert the session document."""
+async def save_message(db, user_id: str, session_id: str, role: str, content: str,
+                       sources: list | None = None, attachment: dict | None = None) -> None:
+    """Persist a chat message and upsert the session document. An attachment's
+    extracted text is kept on the message (never the file), so later turns can
+    still refer to it and deleting the chat deletes it."""
     if db is None:
         return
     now = datetime.now(timezone.utc)
-    await db.chat_messages.insert_one({
+    doc = {
         "user_id": user_id,
         "session_id": session_id,
         "role": role,
         "content": content,
         "sources": sources or [],
         "timestamp": now,
-    })
+    }
+    if attachment:
+        doc["attachment"] = {k: attachment.get(k) for k in ("name", "kind", "text", "truncated")}
+    await db.chat_messages.insert_one(doc)
     await db.chat_sessions.update_one(
         {"session_id": session_id, "user_id": user_id},
         {

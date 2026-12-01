@@ -60,8 +60,10 @@ class PlanRatingRequest(BaseModel):
 
 
 class ChatMessage(BaseModel):
-    content: str = Field(..., min_length=1, max_length=2000)
+    # Empty is allowed only with an attachment; the route enforces that.
+    content: str = Field("", max_length=2000)
     session_id: Optional[str] = None
+    attachment_id: Optional[str] = Field(None, max_length=64)
 
 
 class ChatResponse(BaseModel):
