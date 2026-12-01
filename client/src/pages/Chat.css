@@ -512,3 +512,9 @@
 @media (max-width: 768px) { .chat-canvas.has-composer-note .chat-scroll-fab { bottom: 144px; } }
 /* Two tool buttons narrow the box: keep the placeholder on one line, not cut mid-line. */
 .chat-text-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-empty-hint {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px;
+  margin-top: 14px; font-size: 0.82rem; color: var(--ayura-muted);
+}
+.chat-empty-hint span { display: inline-flex; align-items: center; gap: 6px; }
+.chat-empty-hint svg { color: var(--ayura-teal); }

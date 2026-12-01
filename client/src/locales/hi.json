@@ -1193,6 +1193,8 @@
       "deleteChat2": "चैट हटाएं",
       "deleteThisChat": "क्या यह चैट हटाएं?",
       "healthAiAssistant": "स्वास्थ्य AI सहायक",
+      "hintAttach": "फ़ोटो, PDF या Word फ़ाइल संलग्न करें",
+      "hintSpeak": "या अपना प्रश्न बोलें",
       "howAreYouFeelingToday": "आज आप कैसा महसूस कर रहे हैं? (नई पंक्ति के लिए Shift+Enter)",
       "listening": "सुन रहा है… अब बोलें",
       "lookAtAttachment": "कृपया मेरी संलग्न फ़ाइल देखें।",

@@ -52,6 +52,8 @@
       "deleteChat2": "Delete chat",
       "deleteThisChat": "Delete this chat?",
       "healthAiAssistant": "Health AI Assistant",
+      "hintAttach": "Attach a photo, PDF or Word file",
+      "hintSpeak": "or speak your question",
       "howAreYouFeelingToday": "How are you feeling today? (Shift+Enter for new line)",
       "listening": "Listening… speak now",
       "lookAtAttachment": "Please look at what I've attached.",
