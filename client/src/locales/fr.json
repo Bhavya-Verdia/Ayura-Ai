@@ -484,6 +484,8 @@
       "deleteChat2": "Supprimer le chat",
       "deleteThisChat": "Supprimer ce chat ?",
       "healthAiAssistant": "Assistant IA santé",
+      "hintAttach": "Joignez une photo, un PDF ou un fichier Word",
+      "hintSpeak": "ou posez votre question à l’oral",
       "howAreYouFeelingToday": "Comment vous sentez-vous aujourd’hui ? (Shift+Enter pour une nouvelle ligne)",
       "listening": "À l’écoute… parlez maintenant",
       "lookAtAttachment": "Veuillez regarder ce que j’ai joint.",
