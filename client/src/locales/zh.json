@@ -154,6 +154,8 @@
     "faq5_a": "不能。Ayura AI 仅出于信息与教育目的提供阿育吠陀健康指导。它不诊断、不治疗，也不替代专业医疗建议 — 如有医疗问题请务必咨询合格的执业医师。",
     "faq6_q": "Ayura AI 在印度可用吗？",
     "faq6_a": "可用。Ayura AI 为印度打造，可在桌面与移动端的任何现代浏览器中运行，并支持可安装的渐进式网页应用（PWA）。",
+    "faq7_q": "Ayura AI 和 AyurAI 或 Aiwell 是同一个吗？",
+    "faq7_a": "不是。Ayura AI 是 ayuraai.in 上的一个独立平台，由 Bhavya Verdia 在拉贾斯坦邦乌代浦尔创立。它与 AyurAI（Ayur.AI）或其 Aiwell 应用没有关联。",
     "ctabox_title": "准备好焕新您的健康了吗？",
     "ctabox_desc": "加入 Ayura AI，体验由 AI 与阿育吠陀永恒智慧驱动的自适应健康智能。",
     "ctabox_dashboard": "前往仪表盘 →",
@@ -1379,7 +1381,6 @@
       "ayura0Ai0": "Ayura <0>AI</0>",
       "ayuraAi": "Ayura AI",
       "ayuraAi2": "© {{value}} Ayura AI — {{value2}}",
-      "ayuraAiAiAyurvedaWellness": "Ayura AI — AI + 阿育吠陀健康平台",
       "ayuraAiAiPoweredAyurvedic": "Ayura AI — AI 驱动的阿育吠陀健康平台",
       "ayuraAiLogo": "Ayura AI 标志",
       "footerAbout": "认识创始人",
@@ -1388,6 +1389,7 @@
       "founderQuote": "阿育吠陀本质上因人而异，但网上的大多数建议都是给所有人的同一份清单。我创建 Ayura AI，是为了让每一条建议在你看到之前都先根据你的健康状况核查，并清楚地告诉你什么时候应该改去看医生或 Vaidya。",
       "founderRole": "Ayura AI 创始人 · 拉贾斯坦邦乌代浦",
       "indiaSAiPoweredAyurvedic": "印度的 AI 驱动阿育吠陀健康平台，提供基于 dosha 的个性化饮食、瑜伽、Panchakarma 和草药方案。",
+      "titleWithDomain": "Ayura AI (ayuraai.in) — AI + Ayurveda 健康平台",
       "vataPitta": "Vata–Pitta"
     },
     "login": {
