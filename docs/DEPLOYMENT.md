@@ -179,6 +179,9 @@ The included `client/nginx.conf` serves the React SPA on port 80. For production
 2. Configure SSL termination at the reverse proxy level
 3. Forward traffic to port 80 (web) and 8000 (api)
 
+> Production does not use this: the `web` container terminates TLS itself, and the api
+> publishes no host port, so the `localhost:8000` targets below need one added first.
+
 **Caddy example** (simplest option — auto-HTTPS):
 ```caddyfile
 yourdomain.com {
@@ -264,8 +267,8 @@ docker compose up -d
 # One-time data setup (first deploy only)
 docker compose run --rm api bash -c "cd /app/scripts && python generate_training_data.py && python train_models.py && python build_vectors.py"
 
-# Verify
-curl http://localhost:8000/api/health
+# Verify (the api publishes no host port; see ops/rollout.sh)
+docker compose exec api python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/api/health').read().decode())"
 ```
 
 ✅ The app is then fully operational.

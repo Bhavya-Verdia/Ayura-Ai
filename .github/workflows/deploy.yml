@@ -127,6 +127,12 @@ jobs:
         # trust. `.git` is excluded from the rsync above, so the droplet cannot work
         # the commit out for itself — it has to be handed over.
         #
+        # ops/rollout.sh replaces the containers without downtime: the new api
+        # starts beside the old one, nginx is pointed at it once it is healthy, and
+        # only then is the old one stopped. A build that never gets healthy fails
+        # the deploy and leaves the old api serving. It replaced
+        # `up -d --force-recreate`, which refused connections for ~25 s per deploy.
+        #
         # Each new GIT_SHA adds a fresh set of cache layers and nothing removed them:
         # by 2026-10-21 the build cache was 27.5 GB of a 38 GB disk and the build
         # failed with "no space left on device". The prune keeps the newest 5 GB, so
@@ -139,9 +145,7 @@ jobs:
              && docker image prune -f \
              && df -h / \
              && docker compose build api web worker \
-             && docker compose up -d --force-recreate api web worker \
-             && sleep 10 \
-             && curl --fail http://localhost:8000/api/health"
+             && bash ops/rollout.sh"
 
       - name: Verify the deployed commit is this one
         # The workflow's own success line is not evidence — CLAUDE.md is explicit
@@ -149,11 +153,19 @@ jobs:
         # serving an older image before. This asks the running container what it is.
         run: |
           served=$(ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=accept-new "root@$DEPLOY_HOST" \
-            "curl -s http://localhost:8000/api/health" | python3 -c "import json,sys; print(json.load(sys.stdin).get('git_sha',''))")
+            "cd $REMOTE_DIR && docker compose exec -T api python -c \"import json,urllib.request; print(json.load(urllib.request.urlopen('http://localhost:8000/api/health')).get('git_sha',''))\"")
           echo "served git_sha: $served"
           echo "expected      : ${{ github.sha }}"
           if [ "$served" != "${{ github.sha }}" ]; then
             echo "::error::/api/health reports $served, not ${{ github.sha }} — the running container is not this build"
+            exit 1
+          fi
+          # And through the front door: nginx is repointed during the rollout, so
+          # the container being right does not prove visitors reach it.
+          public=$(curl -s --max-time 10 https://ayuraai.in/api/health | python3 -c "import json,sys; print(json.load(sys.stdin).get('git_sha',''))")
+          echo "public git_sha: $public"
+          if [ "$public" != "${{ github.sha }}" ]; then
+            echo "::error::https://ayuraai.in/api/health reports $public, not ${{ github.sha }} — nginx is not routing to the new api"
             exit 1
           fi
 

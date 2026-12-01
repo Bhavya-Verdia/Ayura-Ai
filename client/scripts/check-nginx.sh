@@ -24,5 +24,6 @@ chmod -R a+rX "$tmp"
 docker run --rm --add-host api:127.0.0.1 \
   -v "$tmp:/etc/letsencrypt:ro" \
   -v "$PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+  -v "$PWD/nginx-api-upstream.conf:/etc/nginx/conf.d/00-api-upstream.conf:ro" \
   -v "$PWD/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro" \
   --entrypoint nginx "$image" -t

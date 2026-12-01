@@ -7,9 +7,10 @@ services:
         # Set by the deploy workflow from github.sha; `unknown` for local builds,
         # which is honest — a local image was not built from a known commit.
         - GIT_SHA=${GIT_SHA:-unknown}
-    container_name: ayura_api
-    ports:
-      - "8000:8000"
+    # No container_name and no host port, on purpose: a deploy runs the new api
+    # BESIDE the old one until it is healthy (ops/rollout.sh), and two containers
+    # cannot share a name or a host port. nginx reaches it on the compose network;
+    # on the server, use `docker compose exec api ...` rather than localhost:8000.
     # Secrets + MONGO_URL (MongoDB Atlas) are injected from the repo-root .env.
     # The explicit `environment:` block only overrides REDIS_URL and the ChromaDB
     # host so they target the compose network. Mongo is managed (Atlas), not a
