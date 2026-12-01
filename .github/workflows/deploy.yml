@@ -48,7 +48,7 @@ jobs:
       - name: Install backend dependencies
         run: pip install -r requirements.txt
       - name: Run backend tests
-        run: python -m pytest --tb=short -q
+        run: python -m pytest --tb=short -q -n auto
 
   ci-frontend:
     runs-on: ubuntu-latest
