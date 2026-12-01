@@ -79,6 +79,7 @@ async def delete_account(
     await db.plan_history.delete_many({"user_id": user_id})
     await db.chat_messages.delete_many({"user_id": user_id})
     await db.chat_sessions.delete_many({"user_id": user_id})
+    await db.chat_attachments.delete_many({"user_id": user_id})
     await db.progress_logs.delete_many({"user_id": user_id})
     await db.weekly_checkins.delete_many({"user_id": user_id})
     await db.reminders.delete_many({"user_id": user_id})

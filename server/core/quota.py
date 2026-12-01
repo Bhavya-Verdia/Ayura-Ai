@@ -111,12 +111,14 @@ async def consume_plan_quota(db, user, cost: int = 1) -> None:
     )
 
 
-async def consume_chat_quota(db, user) -> None:
-    """Charge one chat turn against the caller's daily allowance."""
+async def consume_chat_quota(db, user, cost: int = 1) -> None:
+    """Charge one chat turn (or, with `cost`, a chat attachment's vision calls)
+    against the caller's daily allowance."""
     await consume_quota(
         db,
         user.id,
         CHAT_BUCKET,
         settings.DAILY_CHAT_QUOTA,
+        cost=cost,
         exempt=bool(getattr(user, "is_admin", False)),
     )

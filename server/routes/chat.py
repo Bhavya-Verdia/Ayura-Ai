@@ -4,7 +4,9 @@ import asyncio
 import time
 import uuid
 from collections import defaultdict
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, Cookie
+import json
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect, Cookie
 from pydantic import BaseModel, Field
 
 from schemas.plan_schema import ChatMessage, ChatResponse
@@ -26,6 +28,7 @@ from services.chat_service import (
     maybe_update_session_summary,
 )
 from ai.llm_client import llm_client
+from services import chat_attachments
 import re
 
 router = APIRouter()
@@ -70,15 +73,45 @@ async def _check_ws_rate(user_id: str) -> bool:
     return True
 
 async def _fetch_recent_history(db, session_id: str, user_id: str) -> list[dict]:
-    """Recent messages as a list, for the agent's conversation memory."""
+    """The last ten messages before this turn, oldest first, for the agent's memory.
+
+    Called after the current user message is saved, so that message is dropped here:
+    the agent receives it separately, with its attachment in full. (This used to sort
+    ascending, which handed the agent the FIRST ten messages of a long chat.)
+    An earlier message's attachment comes back shortened, so a follow-up question
+    can still refer to it."""
     try:
         cur = db.chat_messages.find(
             {"session_id": session_id, "user_id": user_id}
-        ).sort("timestamp", 1).limit(10)
-        return [{"role": m.get("role"), "content": m.get("content")}
-                for m in await cur.to_list(10)]
+        ).sort("timestamp", -1).limit(11)
+        rows = list(reversed(await cur.to_list(11)))
+        if rows and rows[-1].get("role") == "user":
+            rows = rows[:-1]
+        return [{"role": m.get("role"),
+                 "content": chat_attachments.for_agent(m.get("content") or "", m.get("attachment"),
+                                                       limit=chat_attachments.HISTORY_TEXT)}
+                for m in rows[-10:]]
     except Exception:
         return []
+
+
+async def _take_attachment(db, user_id: str, attachment_id: str | None) -> dict | None:
+    """The uploaded attachment's text, removed from the waiting area as it is used.
+    Another user's id, an expired one or one already sent all read as missing."""
+    if not attachment_id or db is None:
+        return None
+    doc = await db.chat_attachments.find_one_and_delete({"_id": str(attachment_id), "user_id": user_id})
+    if not doc:
+        raise HTTPException(status_code=410, detail="That attachment has expired. Please attach the file again.")
+    return {k: doc.get(k) for k in ("name", "kind", "text", "truncated")}
+
+
+_ATTACHMENT_PROMPT = "Please look at what I've attached."
+
+
+def _rag_query(text: str, attachment: dict | None) -> str:
+    """Retrieval reads the question plus the start of the attachment, not all of it."""
+    return f"{text}\n{attachment['text'][:500]}" if attachment else text
 
 # Chat-template / role control tokens that are never legitimate user content and
 # could be used to break out of the prompt. We strip THESE, but deliberately leave
@@ -100,12 +133,41 @@ class ChatLLMResponse(BaseModel):
     plans_to_adapt: list[str] = Field(default_factory=list)
     reminders_to_set: list[dict] = Field(default_factory=list)
 
+@router.post("/attachments")
+async def upload_attachment(file: UploadFile = File(...), user: UserDocument = Depends(get_current_user)):
+    """Read a photo, PDF, Word or text file into text for the next chat message.
+    The file itself is not kept. Returns an id to send with the message."""
+    db = get_mongodb()
+    raw = await file.read(chat_attachments.MAX_BYTES + 1)
+
+    async def _bill_vision():
+        await consume_chat_quota(db, user)
+
+    try:
+        result = await chat_attachments.extract(raw, file.filename or "", llm_client, before_vision=_bill_vision)
+    except chat_attachments.AttachmentError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    attachment_id = uuid.uuid4().hex
+    name = chat_attachments.safe_name(file.filename or "")
+    await db.chat_attachments.insert_one({
+        "_id": attachment_id, "user_id": user.id, "name": name, "kind": result["kind"],
+        "text": result["text"], "truncated": result["truncated"],
+        "created_at": datetime.now(timezone.utc),
+    })
+    return {"attachment_id": attachment_id, "name": name, "kind": result["kind"],
+            "chars": len(result["text"]), "truncated": result["truncated"]}
+
+
 @router.post("/message", response_model=ChatResponse)
 async def send_message(msg: ChatMessage, user: UserDocument = Depends(get_current_user)):
     db = get_mongodb()
     session_id = msg.session_id or str(uuid.uuid4())
-    safe_content = _sanitize_prompt_input(msg.content)
-    await save_message(db, user.id, session_id, "user", safe_content)
+    attachment = await _take_attachment(db, user.id, msg.attachment_id)
+    safe_content = _sanitize_prompt_input(msg.content) or (_ATTACHMENT_PROMPT if attachment else "")
+    if not safe_content:
+        raise HTTPException(status_code=422, detail="Type a message or attach a file.")
+    await save_message(db, user.id, session_id, "user", safe_content, attachment=attachment)
+    agent_message = chat_attachments.for_agent(safe_content, attachment)
 
     red_flags = await detect_red_flags(msg.content, user.current_symptoms or [])
     if red_flags["has_red_flags"]:
@@ -122,7 +184,7 @@ async def send_message(msg: ChatMessage, user: UserDocument = Depends(get_curren
     _t0 = time.perf_counter()
     active_plans, chat_ctx, history_list, history_summary = await asyncio.gather(
         fetch_active_plans(db, user.id),
-        build_chat_context(db, user, session_id, safe_content),
+        build_chat_context(db, user, session_id, _rag_query(safe_content, attachment)),
         _fetch_recent_history(db, session_id, user.id),
         get_session_summary(db, session_id, user.id),
     )
@@ -138,7 +200,7 @@ async def send_message(msg: ChatMessage, user: UserDocument = Depends(get_curren
     try:
         from ai.agents.health_agent import run_health_agent
         response_text, agent_actions = await run_health_agent(
-            db, user, active_plans, safe_content, history_list,
+            db, user, active_plans, agent_message, history_list,
             knowledge=context_text, history_summary=history_summary,
         )
         if response_text:
@@ -154,7 +216,7 @@ async def send_message(msg: ChatMessage, user: UserDocument = Depends(get_curren
     # ── FALLBACK: direct JSON path + tag-based tools ──
     if not used_agent:
         prompt = build_chat_prompt(
-            user, safe_content, history_str, context_text, top_conditions, dosha, active_plans, stream_mode=False
+            user, agent_message, history_str, context_text, top_conditions, dosha, active_plans, stream_mode=False
         )
         try:
             response = await llm_client.generate(prompt=prompt, system_prompt="You are Ayura, the user's personal Ayurvedic health assistant who knows their full constitution and plans. Reply in JSON.", json_mode=True)
@@ -245,10 +307,13 @@ async def get_session_messages(session_id: str, user: UserDocument = Depends(get
     cursor = db.chat_messages.find({"session_id": session_id, "user_id": user.id}, {"_id": 0}).sort("timestamp", 1).limit(200)
     messages = []
     async for doc in cursor:
-        messages.append({
+        row = {
             "role": doc["role"], "content": doc["content"], "sources": doc.get("sources", []),
             "timestamp": doc.get("timestamp", "").isoformat() if doc.get("timestamp") else None,
-        })
+        }
+        if doc.get("attachment"):
+            row["attachment"] = {"name": doc["attachment"].get("name"), "kind": doc["attachment"].get("kind")}
+        messages.append(row)
     return messages
 
 
@@ -281,7 +346,18 @@ async def chat_websocket(websocket: WebSocket, session_id: str, ayura_access: st
 
     try:
         while True:
-            data = await websocket.receive_text()
+            frame = await websocket.receive_text()
+            # A frame is either the message text (the original protocol) or JSON
+            # {"content": ..., "attachment_id": ...} when a file is attached.
+            data, attachment_id = frame, None
+            if frame.lstrip().startswith("{"):
+                try:
+                    parsed = json.loads(frame)
+                    if isinstance(parsed, dict) and "content" in parsed:
+                        data = str(parsed.get("content") or "")
+                        attachment_id = parsed.get("attachment_id")
+                except ValueError:
+                    pass
 
             if not await _check_ws_rate(user.id):
                 await websocket.send_json({"type": "error", "message": "Rate limit exceeded. Please wait before sending another message."})
@@ -296,7 +372,16 @@ async def chat_websocket(websocket: WebSocket, session_id: str, ayura_access: st
                 await websocket.send_json({"type": "error", "message": quota_exc.detail})
                 continue
 
-            safe_content = _sanitize_prompt_input(data)
+            try:
+                attachment = await _take_attachment(db, user.id, attachment_id)
+            except HTTPException as exc:
+                await websocket.send_json({"type": "error", "message": exc.detail})
+                continue
+            safe_content = _sanitize_prompt_input(data) or (_ATTACHMENT_PROMPT if attachment else "")
+            if not safe_content:
+                await websocket.send_json({"type": "error", "message": "Type a message or attach a file."})
+                continue
+            agent_message = chat_attachments.for_agent(safe_content, attachment)
 
             # Refresh the user doc: a WS session is long-lived, and the profile,
             # medications, or vikriti_history can change mid-session (e.g. after an
@@ -310,7 +395,7 @@ async def chat_websocket(websocket: WebSocket, session_id: str, ayura_access: st
 
             # Send initial state
             await websocket.send_json({"type": "status", "message": "Analyzing..."})
-            await save_message(db, user.id, session_id, "user", safe_content)
+            await save_message(db, user.id, session_id, "user", safe_content, attachment=attachment)
 
             # Run red-flag detection on the RAW message (like the HTTP path) so input
             # sanitization can never strip a term that signals a medical emergency.
@@ -326,7 +411,7 @@ async def chat_websocket(websocket: WebSocket, session_id: str, ayura_access: st
             _t0 = time.perf_counter()
             active_plans, chat_ctx, history_list, history_summary = await asyncio.gather(
                 fetch_active_plans(db, user.id),
-                build_chat_context(db, user, session_id, safe_content),
+                build_chat_context(db, user, session_id, _rag_query(safe_content, attachment)),
                 _fetch_recent_history(db, session_id, user.id),
                 get_session_summary(db, session_id, user.id),
             )
@@ -344,7 +429,7 @@ async def chat_websocket(websocket: WebSocket, session_id: str, ayura_access: st
             try:
                 from ai.agents.health_agent import stream_health_agent
                 async for kind, payload in stream_health_agent(
-                    db, user, active_plans, safe_content, history_list,
+                    db, user, active_plans, agent_message, history_list,
                     knowledge=context_text, history_summary=history_summary,
                 ):
                     if kind == "status":
@@ -365,7 +450,7 @@ async def chat_websocket(websocket: WebSocket, session_id: str, ayura_access: st
             if not used_agent:
                 await websocket.send_json({"type": "status", "message": "Generating..."})
                 prompt = build_chat_prompt(
-                    user, safe_content, history_str, context_text, top_conditions, dosha, active_plans, stream_mode=True
+                    user, agent_message, history_str, context_text, top_conditions, dosha, active_plans, stream_mode=True
                 )
                 full_response = ""
 

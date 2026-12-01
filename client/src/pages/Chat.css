@@ -469,3 +469,40 @@
   color: #fff;
   background: linear-gradient(135deg, #237045, #1c6b3f);
 }
+
+/* ─── Attachments and voice input ─── */
+.chat-input-wrapper { padding-left: 8px; gap: 2px; }
+.chat-tool-btn {
+  background: transparent; border: none; color: var(--ayura-muted);
+  width: 40px; height: 40px; min-width: 40px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background 0.2s, color 0.2s; flex-shrink: 0;
+}
+.chat-tool-btn:hover:not(:disabled) { color: var(--ayura-teal); background: rgba(92,171,116,0.1); }
+.chat-tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.chat-tool-btn.listening { color: #e5484d; background: rgba(229,72,77,0.12); animation: chat-mic-pulse 1.4s ease-in-out infinite; }
+@keyframes chat-mic-pulse { 50% { box-shadow: 0 0 0 6px rgba(229,72,77,0.12); } }
+@media (prefers-reduced-motion: reduce) { .chat-tool-btn.listening { animation: none; } }
+
+.chat-attachment-pending {
+  max-width: 900px; margin: 0 auto 8px; display: flex; align-items: center; gap: 8px;
+  padding: 8px 8px 8px 14px; border-radius: 14px; font-size: 0.85rem;
+  background: var(--glass-bg-subtle); border: 1px solid var(--border-light); color: var(--ayura-ink);
+}
+.chat-attachment-pending.error { border-color: rgba(229,72,77,0.5); }
+.chat-attachment-pending.error .chat-attachment-note { color: #e5484d; }
+.chat-attachment-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40%; }
+.chat-attachment-note { flex: 1; min-width: 0; color: var(--ayura-muted); }
+.chat-attachment-remove {
+  background: transparent; border: none; color: var(--ayura-muted); cursor: pointer;
+  width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+}
+.chat-attachment-remove:hover { background: rgba(127,127,127,0.15); color: var(--ayura-ink); }
+.chat-spin { animation: spin 1s linear infinite; }
+
+.chat-attachment-chip {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 0.8rem;
+  opacity: 0.85; max-width: 100%;
+}
+.chat-attachment-chip .chat-attachment-name { max-width: 100%; }
+.chat-mic-error { max-width: 900px; margin: 0 auto 8px; font-size: 0.85rem; color: #e5484d; }

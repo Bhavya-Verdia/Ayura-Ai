@@ -97,6 +97,9 @@ async def _create_indexes(db):
         await db.chat_messages.create_index([("user_id", 1), ("session_id", 1)])
         await db.chat_messages.create_index([("session_id", 1), ("timestamp", 1)])
         await db.chat_sessions.create_index([("user_id", 1), ("updated_at", -1)])
+        # Text read from a chat attachment, waiting for the message that sends it.
+        # An upload that is never sent is reaped after a day.
+        await db.chat_attachments.create_index("created_at", expireAfterSeconds=86400)
         await db.reminders.create_index([("user_id", 1), ("created_at", -1)])
         await db.notifications.create_index([("user_id", 1), ("is_read", 1), ("created_at", -1)])
         # Web push: one row per device endpoint; lookups are per-user fan-out
