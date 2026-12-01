@@ -557,6 +557,14 @@ export default function Chat() {
                   </div>
                 ))}
               </div>
+              {/* The paperclip opens the device's own picker, which lists no
+                  supported types, and a phone shows no tooltip — so say it here. */}
+              <p className="chat-empty-hint">
+                <span><Paperclip size={14} strokeWidth={2} aria-hidden="true" />{' '}{tr('ui.chat.hintAttach', 'Attach a photo, PDF or Word file')}</span>
+                {speech.supported && (
+                  <span><Mic size={14} strokeWidth={2} aria-hidden="true" />{' '}{tr('ui.chat.hintSpeak', 'or speak your question')}</span>
+                )}
+              </p>
             </div>
           )}
 

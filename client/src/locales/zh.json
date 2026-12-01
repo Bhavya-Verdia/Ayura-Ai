@@ -484,6 +484,8 @@
       "deleteChat2": "删除聊天",
       "deleteThisChat": "删除此聊天？",
       "healthAiAssistant": "健康 AI 助手",
+      "hintAttach": "上传照片、PDF 或 Word 文件",
+      "hintSpeak": "或说出你的问题",
       "howAreYouFeelingToday": "你今天感觉怎么样？（Shift+Enter 换行）",
       "listening": "正在聆听… 现在请说",
       "lookAtAttachment": "请查看我附加的内容。",
