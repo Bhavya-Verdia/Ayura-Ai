@@ -51,6 +51,7 @@ npm run test:e2e:ui
 ```bash
 cd server
 pytest                            # All tests
+pytest -n auto                    # All tests, in parallel (as CI runs them)
 pytest tests/test_auth.py         # Single test file
 pytest tests/test_auth.py::test_register_user  # Single test
 ```

@@ -25,13 +25,6 @@ ENV PATH="/opt/venv/bin:$PATH"
 # Create a non-root user
 RUN groupadd -r appuser && useradd -r -g appuser appuser
 
-# Copy application code
-COPY . .
-
-# Create uploads and data directories with proper permissions
-RUN mkdir -p uploads/avatars data/chromadb && \
-    chown -R appuser:appuser /app
-
 # appuser is a system user with no home dir; point HOME at the (writable) app dir
 # so libraries that cache under ~/.cache (e.g. ChromaDB's ONNX embedding model)
 # have a writable location instead of failing on /home/appuser.
@@ -53,6 +46,17 @@ RUN python -c "\
 from chromadb.utils.embedding_functions.onnx_mini_lm_l6_v2 import ONNXMiniLM_L6_V2; \
 ONNXMiniLM_L6_V2()._download_model_if_not_exists()" && \
     chown -R appuser:appuser /app/.cache
+
+# Application code goes in AFTER the model download and is owned on copy.
+# Everything above depends only on requirements.txt, so a code change reuses
+# it from cache; before, COPY sat above the model download and every deploy
+# re-fetched 79 MB and re-chowned the whole tree into a second copy.
+COPY --chown=appuser:appuser . .
+
+# uploads/ and data/chromadb/ are dockerignored, so create them; /app itself
+# stays writable by appuser as it was when the tree was chowned recursively.
+RUN mkdir -p uploads/avatars data/chromadb && \
+    chown appuser:appuser /app uploads uploads/avatars data data/chromadb
 
 USER appuser
 

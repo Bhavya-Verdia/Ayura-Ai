@@ -7,3 +7,5 @@ venv/
 uploads/
 data/chromadb/
 out.txt
+# the image bakes its own ONNX model into /app/.cache; a local one must not overwrite it
+.cache/

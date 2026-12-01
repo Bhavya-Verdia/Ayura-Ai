@@ -5,12 +5,17 @@ FROM node:20-bookworm-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
-COPY . .
 
 # Chromium for the prerender (postbuild) step that snapshots public routes to
 # static HTML for crawlers. Non-fatal: if install fails, prerender.mjs degrades
 # gracefully and the SPA still renders client-side.
+#
+# Before `COPY . .` on purpose: the browser version comes from node_modules, so
+# this layer depends only on the lockfile. Below the copy it re-ran (apt + a
+# Chromium download, ~80 s) on every deploy that touched any client file.
 RUN npx playwright install --with-deps chromium || true
+
+COPY . .
 
 # Vite bakes VITE_* vars at build time — inject them via --build-arg
 ARG VITE_API_URL=/api

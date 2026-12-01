@@ -14,6 +14,11 @@ from main import app
 from datetime import datetime, timezone
 from services.auth_service import hash_password
 
+# bcrypt is slow on purpose (~0.3 s). Hashed per test, it was ~20 of the
+# suite's ~23 CPU-minutes; the hash is an immutable string, so hash it once.
+_TEST_PASSWORD_HASH = hash_password("TestPass123!")
+
+
 @pytest.fixture(autouse=True)
 def mock_db():
     db = AsyncMock()
@@ -22,7 +27,7 @@ def mock_db():
         "_id": "test-uuid-1234",
         "name": "Test User",
         "email": "test@ayura.com",
-        "password_hash": hash_password("TestPass123!"),
+        "password_hash": _TEST_PASSWORD_HASH,
         "auth_provider": "local",
         "is_active": True,
         "is_admin": False,

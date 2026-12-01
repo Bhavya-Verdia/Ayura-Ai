@@ -65,6 +65,8 @@ arq==0.26.1
 # compatibility with the pytest 9.x line.
 pytest==9.0.3
 pytest-asyncio==1.4.0
+# CI runs the suite across every runner core (`-n auto`): ~21 min serial -> ~6.
+pytest-xdist==3.8.0
 
 # --- CORS ---
 # Pinned by fastapi 0.138.x; starlette 1.x clears the request-path CVEs.
