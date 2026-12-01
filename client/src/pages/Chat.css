@@ -506,3 +506,9 @@
 }
 .chat-attachment-chip .chat-attachment-name { max-width: 100%; }
 .chat-mic-error { max-width: 900px; margin: 0 auto 8px; font-size: 0.85rem; color: #e5484d; }
+/* The pending-attachment row (or a mic error) sits above the composer; lift the
+   scroll button clear of it, or it covers the row's remove button on a phone. */
+.chat-canvas.has-composer-note .chat-scroll-fab { bottom: 152px; }
+@media (max-width: 768px) { .chat-canvas.has-composer-note .chat-scroll-fab { bottom: 144px; } }
+/* Two tool buttons narrow the box: keep the placeholder on one line, not cut mid-line. */
+.chat-text-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

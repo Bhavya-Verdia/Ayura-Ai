@@ -535,7 +535,7 @@ export default function Chat() {
       </aside>
       {showList && <div className="chat-sidebar-scrim" onClick={() => setShowList(false)} aria-hidden="true" />}
 
-      <div className="chat-canvas" style={{ position: 'relative' }}>
+      <div className={`chat-canvas${attachment || speech.error ? ' has-composer-note' : ''}`} style={{ position: 'relative' }}>
         <div className="chat-history" ref={historyRef}>
           {messages.length === 0 && (
             <div className="chat-empty-state">
