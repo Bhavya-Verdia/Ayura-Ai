@@ -17,7 +17,7 @@ def run(coro):
 def _docx(paragraphs, extra_xml=b""):
     w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
     body = "".join(f"<w:p><w:r><w:t>{p}</w:t></w:r></w:p>" for p in paragraphs)
-    xml = (f'<?xml version="1.0"?>'.encode() + extra_xml +
+    xml = ('<?xml version="1.0"?>'.encode() + extra_xml +
            f'<w:document xmlns:w="{w}"><w:body>{body}'
            f'<w:tbl><w:tr><w:tc><w:p><w:r><w:t>HbA1c</w:t></w:r><w:r><w:tab/></w:r>'
            f'<w:r><w:t>6.1 %</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>'.encode())
