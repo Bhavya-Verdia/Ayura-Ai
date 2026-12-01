@@ -20,11 +20,11 @@ server, and two deployers at once has taken production down (2026-08-14, nothing
 **Never accept a deploy script's own success line as evidence**; verify by image timestamp and by
 fetching the served asset.
 
-Both paths restart through **`ops/rollout.sh`**, which has no downtime. The new api starts beside
+Both paths restart through **`ops/rollout.sh`**, which replaces the api with no downtime. The new api starts beside
 the old one and must pass `/api/health`. nginx is then pointed at it by container name (the script
 rewrites `00-api-upstream.conf` in the running web container) and reloaded gracefully, and only
 after that is the old api stopped. A build that never gets healthy fails the deploy and the old api
-keeps serving. `web` is recreated only when the frontend changed (a gap under 0.2 s). The `worker`
+keeps serving. `web` is recreated only when the frontend changed (about 1 s of failed requests in prod, PR #143 — only backend-only deploys are zero-downtime). The `worker`
 is never overlapped, because two copies would run the crons twice. Because of this, the api service
 has **no `container_name` and no host port**: on the server, use `docker compose exec api …`, not
 `localhost:8000`. The old `up -d --force-recreate` refused connections for ~25 s per deploy, since

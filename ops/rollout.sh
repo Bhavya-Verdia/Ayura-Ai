@@ -18,7 +18,8 @@
 #             script fails — the old one keeps serving. A bad build no longer
 #             means an outage.
 #   2. web  — recreated only if its image or config changed, i.e. only when the
-#             frontend changed. That swap measured under 0.2 s.
+#             frontend changed. That swap is not covered: it drops about 1 s of
+#             requests (3 failed probes in prod, PR #143; under 0.2 s locally).
 #   3. worker — recreated (it has no traffic; scheduled jobs are its only work,
 #             and two copies must never run at once, so it is not overlapped).
 #
