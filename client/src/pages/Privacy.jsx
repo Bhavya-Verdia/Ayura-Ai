@@ -8,7 +8,7 @@ import './Legal.css'
 // every day, regardless of whether a word had changed. A policy's stated
 // revision date is a factual representation to users and regulators, so it has
 // to track real edits.
-const LAST_UPDATED = '23 November 2026'
+const LAST_UPDATED = '2 December 2026'
 
 const CONTACT_EMAIL = 'privacy@ayuraai.in'
 
@@ -44,6 +44,7 @@ export default function Privacy() {
           <li><strong>Account Information:</strong> Name, email address, phone number, and authentication data (such as Google or GitHub profile info).</li>
           <li><strong>Health &amp; Wellness Data:</strong> Information you provide during onboarding, including age, weight, height, gender, dosha quiz responses, medical history, current medications, allergies, pregnancy or nursing status, and fitness goals.</li>
           <li><strong>Usage Data:</strong> AI chat transcripts, generated wellness plans, weekly check-in logs, adverse-reaction reports, community posts, and feedback submissions.</li>
+          <li><strong>Files You Attach to the Chat:</strong> When you attach a photo, PDF, Word or text file to the AI chat, we read it into text and keep that text as part of the chat message, so the assistant can refer back to it. <strong>We do not store the file itself.</strong> A photo is described by our AI provider (section 4), and is resized on your device first, which also removes its location data. Deleting the chat deletes the text read from its files.</li>
           <li><strong>Technical Data:</strong> IP addresses, browser types, and device information for security and rate-limiting purposes.</li>
           <li><strong>Product Analytics:</strong> Which pages you visit and which milestones you reach (for example, that a plan was generated). See section 5.</li>
         </ul>
@@ -70,6 +71,7 @@ export default function Privacy() {
         <p>We share data only with service providers required to operate the platform:</p>
         <ul>
           <li><strong>AI Providers:</strong> Microsoft Azure OpenAI and Google Gemini receive the health context needed to generate your plan and answer your questions. Your data is not used to train their foundational models.</li>
+          <li><strong>Voice Input:</strong> If you use the microphone in the AI chat, speech-to-text is performed by your browser, not by Ayura AI. Google Chrome sends the audio to Google, and Safari to Apple, to be transcribed under their own privacy terms. We never receive or store the audio, only the text you choose to send. If you prefer not to use these services, type your message instead.</li>
           <li><strong>Cloud Infrastructure:</strong> Your data is stored in MongoDB Atlas and on our hosting provider&apos;s servers.</li>
           <li><strong>Email Delivery:</strong> Our email provider processes your address to send verification, password-reset, and notification messages.</li>
           <li><strong>Error Monitoring:</strong> If enabled, Sentry receives technical diagnostics when something breaks. Text content is masked before transmission.</li>
