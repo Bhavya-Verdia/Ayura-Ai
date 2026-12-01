@@ -7,7 +7,7 @@
 #
 # The guard is not ceremony. Running this while a push-triggered deploy is in
 # flight puts two deployers on one droplet: both run `docker compose rm -fs`
-# then `up -d`, Docker renames the loser's container to <hash>_ayura_api, the
+# then `up -d` (as both did then), Docker renamed the loser's container, the
 # next run fails with "container name is already in use", and on 2026-08-14 it
 # ended with api, web and worker removed and nothing started. The habit that
 # caused it was reflexive — push, then immediately run this.
@@ -58,7 +58,8 @@ rsync -az --delete \
 
 if [[ "${1:-}" == "--no-build" ]]; then
   echo "▶ Skipping build (--no-build). Restarting containers..."
-  ssh "$SERVER" "cd $REMOTE_DIR && docker compose restart api worker web"
+  # Same images, fresh containers, no downtime.
+  ssh "$SERVER" "cd $REMOTE_DIR && bash ops/rollout.sh"
   echo "✅ Restarted. No rebuild."
   exit 0
 fi
@@ -76,38 +77,15 @@ echo "▶ Building containers on server..."
 # around it, leaving only "did not complete successfully: exit code: 1".
 ssh "$SERVER" "cd $REMOTE_DIR && bash -o pipefail -c 'docker compose build --no-cache api web worker 2>&1 | tail -40'"
 
-echo "▶ Restarting services..."
-# `up --force-recreate` intermittently races with its own container teardown
-# ("Error response from daemon: removal of container … is already in progress")
-# when a prior run left an orphaned/renamed container behind — leaving the OLD
-# containers running and the new build un-applied. Deterministically stop+remove
-# the three app services first, then a plain `up -d` recreates them fresh from the
-# new images: no --force-recreate, no race. Retried once in case teardown is slow.
-#
-# The two halves are separated by `;`, not `&&`, and removal is best-effort. Joined
-# by `&&` a failed removal skipped the bring-up entirely — and removal is exactly
-# what loses this race. On 2026-08-14 `rm -fs` hit "removal already in progress",
-# exited non-zero, `up -d` never ran, and production sat with api, web and worker
-# removed until it was recreated by hand. Note the failure mode inverted: the
-# comment above describes the old containers being left RUNNING, which is benign.
-# This left nothing running at all.
-#
-# Failing to remove a container is survivable. Failing to start one is an outage,
-# so bring-up must not be conditional on anything.
-_recreate() {
-  ssh "$SERVER" "cd $REMOTE_DIR && { docker compose rm -fs api web worker || true; } ; docker compose up -d --remove-orphans api web worker"
-}
-# `if ! cmd` rather than `cmd || { ... }`: under `set -e` a failing command on the
-# right of `||` still aborts the script, so the recovery hint below would never have
-# printed on the one path that needs it.
-if ! _recreate; then
-  echo "⚠️  restart raced — settling 6s and retrying once..."
-  sleep 6
-  if ! _recreate; then
-    echo "❌ Containers did not come up. The site is DOWN. Recover with:"
-    echo "   ssh $SERVER 'cd $REMOTE_DIR && docker compose up -d --remove-orphans api web worker'"
-    exit 1
-  fi
+echo "▶ Restarting services (ops/rollout.sh: new api beside the old, no downtime)..."
+# This used to `rm -fs` the containers and `up -d` them again, with a retry for
+# the races that caused (2026-08-14: nothing left running). The rollout never
+# removes a container until its replacement is healthy, and a replacement that
+# fails leaves the old one serving. Same script as the Actions deploy.
+if ! ssh "$SERVER" "cd $REMOTE_DIR && bash ops/rollout.sh"; then
+  echo "❌ Rollout failed. If it says the previous api is still serving, the site is up"
+  echo "   on the old build. Otherwise check: ssh $SERVER 'cd $REMOTE_DIR && docker compose ps'"
+  exit 1
 fi
 
 # ── 3. Health check ──────────────────────────────────────────────────────────
