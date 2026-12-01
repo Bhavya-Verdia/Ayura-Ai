@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import { tr } from '../lib/tr'
 import './Landing.css'
-import { AYURA_REPO, FOUNDER } from '../lib/founder'
+import { AYURA_REPO, FOUNDER, ORG_ID, FOUNDER_ID, founderPerson } from '../lib/founder'
 
 // ─── Animation variants ───────────────────────────────────────
 // NO filter/blur here: the per-word blur entrance left every hero word in its
@@ -327,8 +327,8 @@ function BentoHeroGrid() {
 
 // ─── FAQ ── visible content translates with t(); the FAQPage JSON-LD below is
 // built from the English locale directly so structured data stays canonical.
-const FAQS = [1, 2, 3, 4, 5, 6].map(n => ({ q: `landing.faq${n}_q`, a: `landing.faq${n}_a` }))
-const FAQS_EN = [1, 2, 3, 4, 5, 6].map(n => ({ q: enLocale.landing[`faq${n}_q`], a: enLocale.landing[`faq${n}_a`] }))
+const FAQS = [1, 2, 3, 4, 5, 6, 7].map(n => ({ q: `landing.faq${n}_q`, a: `landing.faq${n}_a` }))
+const FAQS_EN = [1, 2, 3, 4, 5, 6, 7].map(n => ({ q: enLocale.landing[`faq${n}_q`], a: enLocale.landing[`faq${n}_a`] }))
 
 // ─── Nav controls: theme + language switchers ─────────────────
 function NavControls() {
@@ -462,10 +462,13 @@ export default function Landing() {
         '@id': 'https://ayuraai.in/#website',
         url: 'https://ayuraai.in',
         name: 'Ayura AI',
-        alternateName: ['AyuraAI', 'Ayura', 'Ayura AI App', 'Ayur AI'],
+        // Never "Ayur AI" or "AyurAI": that is a different company (Ayur.AI,
+        // Chennai, app "Aiwell"), and listing its name here told search engines
+        // the two are one entity. Only spellings of OUR name.
+        alternateName: ['AyuraAI', 'Ayura AI App', 'ayuraai.in'],
         inLanguage: 'en-IN',
         description: tr('ui.landing.aiPoweredAyurvedicWellnessPlatform', 'AI-Powered Ayurvedic Wellness Platform'),
-        publisher: { '@id': 'https://ayuraai.in/#organization' },
+        publisher: { '@id': ORG_ID },
         potentialAction: {
           '@type': 'SearchAction',
           target: 'https://ayuraai.in/?q={search_term_string}',
@@ -474,15 +477,15 @@ export default function Landing() {
       },
       {
         '@type': 'Organization',
-        '@id': 'https://ayuraai.in/#organization',
+        '@id': ORG_ID,
         name: 'Ayura AI',
-        alternateName: ['AyuraAI', 'Ayura', 'Ayur AI'],
+        alternateName: ['AyuraAI', 'ayuraai.in'],
         url: 'https://ayuraai.in',
         logo: { '@type': 'ImageObject', url: 'https://ayuraai.in/pwa-512x512.png', width: 512, height: 512 },
         image: 'https://ayuraai.in/og-image.png',
         slogan: 'Your wellness, finally in sync — AI + Ayurveda.',
         description: tr('ui.landing.indiaSAiPoweredAyurvedic', 'India\'s AI-powered Ayurvedic wellness platform providing personalized dosha-based plans for diet, yoga, Panchakarma, and herbal medicine.'),
-        founder: { '@type': 'Person', name: FOUNDER.name, url: 'https://ayuraai.in/about', sameAs: [FOUNDER.website, FOUNDER.linkedin, FOUNDER.github] },
+        founder: { '@id': FOUNDER_ID },
         foundingLocation: { '@type': 'Place', name: 'Udaipur, Rajasthan, India' },
         areaServed: { '@type': 'Country', name: 'India' },
         // Only profiles Ayura AI actually controls: a sameAs to an account that
@@ -490,6 +493,7 @@ export default function Landing() {
         // profiles here (and twitter:site in index.html) once they exist.
         sameAs: [AYURA_REPO],
       },
+      founderPerson(),
       {
         '@type': 'SoftwareApplication',
         '@id': 'https://ayuraai.in/#app',
@@ -517,13 +521,13 @@ export default function Landing() {
     <MotionConfig reducedMotion={lowPower ? 'always' : 'user'}>
     <div className="landing-root">
       <Helmet>
-        <title>{tr('ui.landing.ayuraAiAiAyurvedaWellness', 'Ayura AI — AI + Ayurveda Wellness Platform')}</title>
+        <title>{tr('ui.landing.titleWithDomain', 'Ayura AI (ayuraai.in) — AI + Ayurveda Wellness Platform')}</title>
         <meta name="description" content="Ayura AI blends ancient Ayurvedic wisdom with modern AI to deliver adaptive, personalised wellness plans across fitness, nutrition, detox, and mindfulness." />
         <link rel="canonical" href="https://ayuraai.in" />
-        <meta property="og:title" content="Ayura AI — AI-Powered Ayurvedic Wellness" />
+        <meta property="og:title" content="Ayura AI (ayuraai.in) — AI-Powered Ayurvedic Wellness" />
         <meta property="og:description" content="India's AI wellness platform rooted in Ayurveda. Personalized plans for diet, yoga, Panchakarma, and herbal medicine based on your dosha." />
         <meta property="og:url" content="https://ayuraai.in" />
-        <meta name="twitter:title" content="Ayura AI — AI-Powered Ayurvedic Wellness" />
+        <meta name="twitter:title" content="Ayura AI (ayuraai.in) — AI-Powered Ayurvedic Wellness" />
         <meta name="twitter:description" content="Personalized Ayurvedic diet, yoga, and herbal plans powered by AI. Know your dosha. Live in balance." />
         <script type="application/ld+json">{JSON.stringify(siteJsonLd)}</script>
       </Helmet>

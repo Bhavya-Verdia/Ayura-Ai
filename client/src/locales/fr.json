@@ -154,6 +154,8 @@
     "faq5_a": "Non. Ayura AI fournit des conseils de bien-être ayurvédiques à des fins informatives et éducatives uniquement. Il ne diagnostique pas, ne traite pas et ne remplace pas un avis médical professionnel — consultez toujours un praticien qualifié pour toute question médicale.",
     "faq6_q": "Ayura AI est-il disponible en Inde ?",
     "faq6_a": "Oui. Ayura AI est conçu pour l'Inde et fonctionne dans tout navigateur moderne, sur ordinateur comme sur mobile, avec la prise en charge d'une application web progressive (PWA) installable.",
+    "faq7_q": "Ayura AI est-il la même chose que AyurAI ou Aiwell ?",
+    "faq7_a": "Non. Ayura AI est une plateforme indépendante sur ayuraai.in, fondée par Bhavya Verdia à Udaipur, au Rajasthan. Elle n’est pas affiliée à AyurAI (Ayur.AI) ni à son application Aiwell.",
     "ctabox_title": "Prêt à transformer votre bien-être ?",
     "ctabox_desc": "Rejoignez Ayura AI et découvrez une intelligence de santé adaptative portée par l'IA et la science intemporelle de l'Ayurveda.",
     "ctabox_dashboard": "Aller au tableau de bord →",
@@ -1381,7 +1383,6 @@
       "ayura0Ai0": "Ayura <0>IA</0>",
       "ayuraAi": "Ayura AI",
       "ayuraAi2": "© {{value}} Ayura AI — {{value2}}",
-      "ayuraAiAiAyurvedaWellness": "Ayura AI — Plateforme de bien-être IA + Ayurveda",
       "ayuraAiAiPoweredAyurvedic": "Ayura AI — Plateforme de bien-être ayurvédique propulsée par l’IA",
       "ayuraAiLogo": "Logo Ayura AI",
       "footerAbout": "Rencontrez le fondateur",
@@ -1390,6 +1391,7 @@
       "founderQuote": "L’ayurveda est personnel par nature, mais la plupart des conseils en ligne sont une même liste pour tout le monde. J’ai créé Ayura AI pour que chaque recommandation soit vérifiée au regard de votre santé avant que vous ne la voyiez, et pour qu’il vous dise clairement quand consulter plutôt un médecin ou un vaidya.",
       "founderRole": "Fondateur, Ayura AI · Udaipur, Rajasthan",
       "indiaSAiPoweredAyurvedic": "La plateforme indienne de bien-être ayurvédique propulsée par l’IA, offrant des plans personnalisés basés sur le dosha pour l’alimentation, le yoga, le Panchakarma et la phytothérapie.",
+      "titleWithDomain": "Ayura AI (ayuraai.in) — Plateforme de bien-être IA + Ayurveda",
       "vataPitta": "Vata–Pitta"
     },
     "login": {

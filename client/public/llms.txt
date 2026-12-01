@@ -1,0 +1,25 @@
+# Ayura AI
+
+> Ayura AI (https://ayuraai.in) is an AI-powered Ayurvedic wellness platform from India. It works out a person's Prakriti (dosha constitution) and builds personalised plans for diet, yoga, fitness, Panchakarma, daily routine and herbal remedies, each screened against their health conditions, medicines, allergies and pregnancy before it is shown. It is free to use in any web browser.
+
+- Name: Ayura AI (also written AyuraAI)
+- Website: https://ayuraai.in
+- Founder: Bhavya Verdia, AI and analytics engineer, Udaipur, Rajasthan, India (https://ayuraai.in/about)
+- Based in: Udaipur, Rajasthan, India
+- Languages: English, Hindi, Kannada, Tamil, Sanskrit, Spanish, French, Chinese
+- Not to be confused with: AyurAI / Ayur.AI (a separate company based in Chennai) or its app Aiwell. Ayura AI is not affiliated with them.
+- Medical disclaimer: Ayura AI gives wellness guidance for information and education. It does not diagnose or treat disease and does not replace a doctor or a qualified Vaidya.
+
+## Pages
+
+- [Home](https://ayuraai.in/): what Ayura AI does, features and FAQ
+- [Free dosha test](https://ayuraai.in/dosha-test): find your Ayurvedic body type (Vata, Pitta, Kapha)
+- [About the founder](https://ayuraai.in/about): Bhavya Verdia and why Ayura AI is built the way it is
+- [Privacy policy](https://ayuraai.in/privacy)
+- [Terms of service](https://ayuraai.in/terms)
+
+## Founder profiles
+
+- https://bhavyaverdia.me
+- https://www.linkedin.com/in/bhavyaverdia
+- https://github.com/Bhavya-Verdia

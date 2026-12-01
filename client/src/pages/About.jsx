@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight, GraduationCap, MapPin } from 'lucide-react'
 import { tr } from '../lib/tr'
-import { FOUNDER } from '../lib/founder'
+import { FOUNDER, founderPerson } from '../lib/founder'
 import './Legal.css'
 import './About.css'
 
@@ -18,24 +18,19 @@ export default function About() {
     '@type': 'AboutPage',
     url: 'https://ayuraai.in/about',
     name: 'About Ayura AI',
-    mainEntity: {
-      '@type': 'Person',
-      name: FOUNDER.name,
-      jobTitle: 'Founder, Ayura AI',
-      url: FOUNDER.website,
-      sameAs: [FOUNDER.linkedin, FOUNDER.github],
-      alumniOf: { '@type': 'CollegeOrUniversity', name: 'MIT ADT University' },
-      worksFor: { '@id': 'https://ayuraai.in/#organization' },
-    },
+    about: { '@id': 'https://ayuraai.in/#organization' },
+    mainEntity: founderPerson(),
   }
 
   return (
     <div className="legal-page about-page">
       <Helmet>
-        <title>About the Founder | Ayura AI</title>
+        <title>Bhavya Verdia, Founder of Ayura AI (ayuraai.in)</title>
         <meta name="description" content="Ayura AI is built by Bhavya Verdia, an AI engineer from Udaipur, Rajasthan: personalised Ayurvedic plans built from authored knowledge and screened for your health before you see them." />
         <link rel="canonical" href="https://ayuraai.in/about" />
         <meta property="og:url" content="https://ayuraai.in/about" />
+        <meta property="og:title" content="Bhavya Verdia, Founder of Ayura AI" />
+        <meta name="twitter:title" content="Bhavya Verdia, Founder of Ayura AI" />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
