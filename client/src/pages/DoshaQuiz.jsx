@@ -13,6 +13,8 @@ import './DoshaQuiz.css'
 import { TRAIT_QUESTIONS, SYMPTOM_CLUSTERS, CLARIFY_QUESTIONS, MANASA_TRAIT_IDS, localiseQuestions, localiseSymptoms } from './doshaQuiz/questions'
 import { DOSHA_COLORS, DOSHA_LABELS, DOSHA_ICONS, DOSHA_GUNAS, CHARAKA_REFS, CLASSICAL_TYPE_DISPLAY, AMA_COLORS } from './doshaQuiz/doshaDisplay'
 import { SpectrumSection, TraitBreakdown } from './doshaQuiz/ResultParts'
+import { seededShuffle } from './doshaQuiz/shuffle'
+import { readPendingTraits, clearPendingTraits } from './doshaQuiz/pendingTraits'
 import TongueUploader from './doshaQuiz/TongueUploader'
 
 import { tr } from '../lib/tr'
@@ -31,33 +33,6 @@ const LazyParticleField = React.lazy(() => import('../components/ParticleField')
 // accumulating in one direction. It also defuses straight-lining: tapping
 // position A every time no longer yields a single dosha, it yields noise, which
 // the confidence gap then correctly reports as an unclear reading.
-function hashSeed(str) {
-  let h = 2166136261
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return h >>> 0
-}
-
-function seededShuffle(items, seedStr) {
-  let s = hashSeed(seedStr) || 1
-  const next = () => {
-    // mulberry32
-    s = (s + 0x6D2B79F5) >>> 0
-    let t = s
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-  const out = items.slice()
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(next() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
-
 const LOADING_STEPS = [
   'Analyzing your physical constitution…',
   'Reading your mental and behavioral patterns…',
@@ -95,9 +70,16 @@ function detectContradiction(traits) {
 
 export default function DoshaQuiz() {
   const [phase, setPhase] = useState('traits') // traits | symptoms | loading | clarify | confirm | result
-  const [traitIndex, setTraitIndex] = useState(0)
+  // Answers carried over from the public test on /dosha-test, so someone who took it
+  // before signing up starts at the first question it did not ask (the Manasa block).
+  const [carried] = useState(readPendingTraits)
+  const [traitIndex, setTraitIndex] = useState(() => {
+    if (!carried) return 0
+    const i = TRAIT_QUESTIONS.findIndex((q) => !carried[q.id])
+    return i === -1 ? TRAIT_QUESTIONS.length - 1 : i
+  })
   const [direction, setDirection] = useState(1)
-  const [traits, setTraits] = useState({})
+  const [traits, setTraits] = useState(() => carried || {})
   const [symptoms, setSymptoms] = useState([])
   const [loadingStep, setLoadingStep] = useState(0)
   const [result, setResult] = useState(null)
@@ -402,6 +384,7 @@ export default function DoshaQuiz() {
       // Saved server-side from here on, so leaving is no longer abandonment —
       // the optional clarify follow-up that may come next must not re-count it.
       reachedResultRef.current = true
+      clearPendingTraits()
       setResult(assessResult)
       await updateProfile({})
       // The API returns dosha_confidence as a 0-100 score and dosha_contradictions
@@ -451,6 +434,7 @@ export default function DoshaQuiz() {
     questionStartRef.current = Date.now()
     reachedResultRef.current = false
     abandonReportedRef.current = false
+    clearPendingTraits()
     setPhase('traits')
     setTraitIndex(0)
     setDirection(1)
@@ -1136,6 +1120,9 @@ export default function DoshaQuiz() {
         </div>
 
         <p className="da-progress-label"><Trans i18nKey="ui.doshaQuiz.questionOf" defaults={"Question {{value}} of {{length}}"} values={{ value: traitIndex + 1, length: TRAIT_QUESTIONS.length }} /></p>
+        {carried && traitIndex > 0 && (
+          <p className="da-progress-label">{tr('ui.doshaQuiz.carriedAnswers', 'Your answers from the free dosha test are kept. Go back to change any of them.')}</p>
+        )}
 
         <div className="da-trait-card-area">
           <AnimatePresence mode="wait" custom={direction}>

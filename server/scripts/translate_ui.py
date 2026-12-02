@@ -1,11 +1,11 @@
-"""Translate the app's screen strings (en.json `ui`) into the other seven languages.
+"""Translate the app's screen strings (en.json `ui`) into the other eight languages.
 
 `client/scripts/i18n-strings.mjs` writes en.json's `ui` section from the `tr()` calls in
-the source; this fills hi, kn, ta, sa, es, fr and zh. Every translation keeps the
+the source; this fills hi, kn, ta, sa, es, fr, de and zh. Every translation keeps the
 English's `{{placeholders}}` exactly or it is asked for again; one that still fails is
 left out, and the screen shows the English for it.
 
-    python scripts/translate_ui.py              # strings a locale lacks, all seven
+    python scripts/translate_ui.py              # strings a locale lacks, all eight
     python scripts/translate_ui.py hi ta        # some
     python scripts/translate_ui.py --all hi     # every string again
 

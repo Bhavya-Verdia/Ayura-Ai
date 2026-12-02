@@ -18,7 +18,7 @@ import OfflineBanner from './components/OfflineBanner'
 import { trackPageview } from './lib/analytics'
 import { isReturningUser } from './lib/sessionHint'
 import { useTranslation } from 'react-i18next'
-import { Landing, DoshaTest, Login, Register, Terms, Privacy, About, hydration } from './lib/snapshotPages'
+import { Landing, DoshaTest, Login, Register, Terms, Privacy, About, DoshaPage, hydration } from './lib/snapshotPages'
 
 // Lazy like the pages: the app shell (sidebar, command palette, feedback
 // widget + Dashboard.css) is only for authenticated users — statically
@@ -241,6 +241,14 @@ export default function App() {
             <Route path="/reset-password" element={<PageWrapper><ResetPassword /></PageWrapper>} />
             <Route path="/verify-email" element={<PageWrapper><VerifyEmail /></PageWrapper>} />
             <Route path="/dosha-test" element={<PageWrapper><DoshaTest /></PageWrapper>} />
+            <Route path="/vata" element={<PageWrapper><DoshaPage dosha="vata" /></PageWrapper>} />
+            <Route path="/pitta" element={<PageWrapper><DoshaPage dosha="pitta" /></PageWrapper>} />
+            <Route path="/kapha" element={<PageWrapper><DoshaPage dosha="kapha" /></PageWrapper>} />
+            {/* German copies of the public SEO pages (lib/routeLocale.js). */}
+            <Route path="/de/dosha-test" element={<PageWrapper><DoshaTest /></PageWrapper>} />
+            <Route path="/de/vata" element={<PageWrapper><DoshaPage dosha="vata" /></PageWrapper>} />
+            <Route path="/de/pitta" element={<PageWrapper><DoshaPage dosha="pitta" /></PageWrapper>} />
+            <Route path="/de/kapha" element={<PageWrapper><DoshaPage dosha="kapha" /></PageWrapper>} />
             <Route path="/terms" element={<PageWrapper><Terms /></PageWrapper>} />
             <Route path="/privacy" element={<PageWrapper><Privacy /></PageWrapper>} />
             <Route path="/about" element={<PageWrapper><About /></PageWrapper>} />

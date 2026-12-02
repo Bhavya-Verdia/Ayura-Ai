@@ -60,7 +60,7 @@ function DietPlanComplete({ planId, onRegenerate }) {
 }
 
 // ── Weekly check-in ───────────────────────────────────────────────────────────
-const PLAN_LANGUAGES = { hi: 'हिंदी', kn: 'ಕನ್ನಡ', ta: 'தமிழ்', sa: 'संस्कृतम्', es: 'Español', fr: 'Français', zh: '中文' }
+const PLAN_LANGUAGES = { hi: 'हिंदी', kn: 'ಕನ್ನಡ', ta: 'தமிழ்', sa: 'संस्कृतम्', es: 'Español', fr: 'Français', de: 'Deutsch', zh: '中文' }
 
 function withOverlay(plan, strings) {
   if (!strings) return plan

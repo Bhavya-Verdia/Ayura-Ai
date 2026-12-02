@@ -6,48 +6,50 @@ import { tr } from '../lib/tr'
 import { Trans } from 'react-i18next'
 import './Landing.css'
 import './DoshaTest.css'
+import PublicDoshaQuiz from './doshaTest/PublicDoshaQuiz'
+import { useRouteLocale, alternateLinks, schemaLang } from '../lib/routeLocale'
 
 const DOSHAS = [
   {
     name: 'Vata',
     sanskrit: 'वात',
-    elements: 'Air + Ether',
+    get elements() { return tr("ui.doshaTest.vata.elements", "Air + Ether") },
     Icon: Wind,
     color: '#e6a23c',
-    summary: 'The energy of movement — governs breath, circulation, and the nervous system.',
-    balanced: 'Creative, energetic, quick-thinking, adaptable.',
-    imbalanced: 'Anxiety, dry skin, bloating, restlessness, irregular sleep.',
-    traits: ['Light, lean frame', 'Dry skin & hair', 'Fast, active mind', 'Variable appetite'],
+    get summary() { return tr("ui.doshaTest.vata.summary", "The energy of movement — governs breath, circulation, and the nervous system.") },
+    get balanced() { return tr("ui.doshaTest.vata.balanced", "Creative, energetic, quick-thinking, adaptable.") },
+    get imbalanced() { return tr("ui.doshaTest.vata.imbalanced", "Anxiety, dry skin, bloating, restlessness, irregular sleep.") },
+    get traits() { return [tr("ui.doshaTest.vata.trait1", "Light, lean frame"), tr("ui.doshaTest.vata.trait2", "Dry skin & hair"), tr("ui.doshaTest.vata.trait3", "Fast, active mind"), tr("ui.doshaTest.vata.trait4", "Variable appetite")] },
   },
   {
     name: 'Pitta',
     sanskrit: 'पित्त',
-    elements: 'Fire + Water',
+    get elements() { return tr("ui.doshaTest.pitta.elements", "Fire + Water") },
     Icon: Flame,
     color: '#f97316',
-    summary: 'The energy of transformation — governs digestion, metabolism, and intellect.',
-    balanced: 'Focused, ambitious, sharp intellect, strong digestion.',
-    imbalanced: 'Irritability, acidity, inflammation, skin rashes, overheating.',
-    traits: ['Medium, athletic build', 'Warm body, strong appetite', 'Sharp, goal-driven mind', 'Sound but light sleep'],
+    get summary() { return tr("ui.doshaTest.pitta.summary", "The energy of transformation — governs digestion, metabolism, and intellect.") },
+    get balanced() { return tr("ui.doshaTest.pitta.balanced", "Focused, ambitious, sharp intellect, strong digestion.") },
+    get imbalanced() { return tr("ui.doshaTest.pitta.imbalanced", "Irritability, acidity, inflammation, skin rashes, overheating.") },
+    get traits() { return [tr("ui.doshaTest.pitta.trait1", "Medium, athletic build"), tr("ui.doshaTest.pitta.trait2", "Warm body, strong appetite"), tr("ui.doshaTest.pitta.trait3", "Sharp, goal-driven mind"), tr("ui.doshaTest.pitta.trait4", "Sound but light sleep")] },
   },
   {
     name: 'Kapha',
     sanskrit: 'कफ',
-    elements: 'Earth + Water',
+    get elements() { return tr("ui.doshaTest.kapha.elements", "Earth + Water") },
     Icon: Mountain,
     color: '#5cab74',
-    summary: 'The energy of structure — governs immunity, strength, and stability.',
-    balanced: 'Calm, loving, patient, strong stamina and immunity.',
-    imbalanced: 'Weight gain, sluggishness, congestion, attachment, low motivation.',
-    traits: ['Solid, sturdy build', 'Smooth, oily skin', 'Calm, steady temperament', 'Deep, long sleep'],
+    get summary() { return tr("ui.doshaTest.kapha.summary", "The energy of structure — governs immunity, strength, and stability.") },
+    get balanced() { return tr("ui.doshaTest.kapha.balanced", "Calm, loving, patient, strong stamina and immunity.") },
+    get imbalanced() { return tr("ui.doshaTest.kapha.imbalanced", "Weight gain, sluggishness, congestion, attachment, low motivation.") },
+    get traits() { return [tr("ui.doshaTest.kapha.trait1", "Solid, sturdy build"), tr("ui.doshaTest.kapha.trait2", "Smooth, oily skin"), tr("ui.doshaTest.kapha.trait3", "Calm, steady temperament"), tr("ui.doshaTest.kapha.trait4", "Deep, long sleep")] },
   },
 ]
 
 const STEPS = [
-  { Icon: ClipboardList, get title() { return tr('ui.doshaTest.answerAGuidedAssessment', 'Answer a guided assessment') }, get desc() { return tr('ui.doshaTest.aShortQuestionnaireRootedIn', 'A short questionnaire rooted in the classical Ashtavidha Pariksha — covering your body, digestion, energy, sleep, and temperament.') } },
-  { Icon: Sparkles, get title() { return tr('ui.doshaTest.aiAnalysesYourConstitution', 'AI analyses your constitution') }, get desc() { return tr('ui.doshaTest.ayuraAiScoresYourResponses', 'Ayura AI scores your responses across Vata, Pitta, and Kapha to determine your dominant dosha — your Prakriti.') } },
-  { Icon: HeartPulse, get title() { return tr('ui.doshaTest.getYourDoshaProfile', 'Get your dosha profile') }, get desc() { return tr('ui.doshaTest.seeYourDominantDoshaWith', 'See your dominant dosha with a confidence reading and a clear explanation of what it means for your mind and body.') } },
-  { Icon: Salad, get title() { return tr('ui.doshaTest.unlockPersonalisedPlans', 'Unlock personalised plans') }, get desc() { return tr('ui.doshaTest.turnYourResultIntoTailored', 'Turn your result into tailored diet, yoga, daily-routine, detox, and herbal-remedy plans built around your constitution.') } },
+  { Icon: ClipboardList, get title() { return tr("ui.doshaTest.step1Title", "Answer 22 questions here") }, get desc() { return tr("ui.doshaTest.step1Desc", "About your body, digestion, energy, sleep and temperament, drawn from the classical Ashtavidha Pariksha. No sign-up needed.") } },
+  { Icon: Sparkles, get title() { return tr("ui.doshaTest.step2Title", "See your Prakriti at once") }, get desc() { return tr("ui.doshaTest.step2Desc", "Your answers are scored across Vata, Pitta and Kapha by a fixed, weighted method — the same one your account uses — and shown with how clear the result is.") } },
+  { Icon: HeartPulse, get title() { return tr("ui.doshaTest.step3Title", "Add how you feel now") }, get desc() { return tr("ui.doshaTest.step3Desc", "In a free account, a few questions about current symptoms give your Vikriti, the imbalance you have today. Your test answers carry over.") } },
+  { Icon: Salad, get title() { return tr("ui.doshaTest.step4Title", "Get plans built on it") }, get desc() { return tr("ui.doshaTest.step4Desc", "Diet, yoga, daily routine, Panchakarma and herbal remedies, each checked against your health conditions, medicines, allergies and pregnancy.") } },
 ]
 
 const BENEFITS = [
@@ -58,58 +60,43 @@ const BENEFITS = [
 ]
 
 const FAQS = [
-  {
-    q: 'What is a dosha test?',
-    a: 'A dosha test is an Ayurvedic assessment that identifies your Prakriti — your natural mind-body constitution, made up of three doshas: Vata, Pitta, and Kapha. Knowing your dominant dosha lets you tailor diet, exercise, and lifestyle to keep yourself in balance.',
-  },
-  {
-    q: 'Is the Ayura AI dosha test free?',
-    a: 'Yes. The dosha test is completely free. Create an account, answer the guided questions, and get your dosha profile plus personalised wellness plans at no cost — no credit card required.',
-  },
-  {
-    q: 'What are Vata, Pitta, and Kapha?',
-    a: 'They are the three doshas — the biological energies that govern every function in the body. Vata (Air + Ether) controls movement, Pitta (Fire + Water) controls metabolism and digestion, and Kapha (Earth + Water) controls structure and immunity. Everyone has all three, in a unique ratio.',
-  },
-  {
-    q: 'How accurate is the Ayura AI dosha test?',
-    a: 'The test uses a deterministic scoring system based on the classical Ashtavidha Pariksha (eightfold examination) rather than a generic personality quiz, and it reports a confidence level with your result so you know how clear your dominant dosha is.',
-  },
-  {
-    q: 'How long does the dosha test take?',
-    a: 'Most people complete the assessment in just a few minutes. You answer a short set of questions about your physical traits, digestion, energy, sleep, and temperament.',
-  },
-  {
-    q: 'Can my dosha change over time?',
-    a: 'Your Prakriti (birth constitution) stays the same for life, but your current state — called Vikriti — shifts with diet, season, stress, and age. Ayura AI tracks both so your plans adapt as your balance changes.',
-  },
+  { get q() { return tr("ui.doshaTest.faqWhatQ", "What is a dosha test?") }, get a() { return tr("ui.doshaTest.faqWhatA", "A dosha test is an Ayurvedic assessment that identifies your Prakriti — your natural mind-body constitution, made up of three doshas: Vata, Pitta, and Kapha. Knowing your dominant dosha lets you tailor diet, exercise, and lifestyle to keep yourself in balance.") } },
+  { get q() { return tr("ui.doshaTest.faqFreeQ", "Is the Ayura AI dosha test free? Do I need an email?") }, get a() { return tr("ui.doshaTest.faqFreeA", "Yes, it is free, and you do not need an account or an email address to take it or to see your result. Your answers stay in your browser. If you then want plans built on your result, a free account carries your answers over so you do not answer again.") } },
+  { get q() { return tr("ui.doshaTest.faqDoshasQ", "What are Vata, Pitta, and Kapha?") }, get a() { return tr("ui.doshaTest.faqDoshasA", "They are the three doshas — the biological energies that govern every function in the body. Vata (Air + Ether) controls movement, Pitta (Fire + Water) controls metabolism and digestion, and Kapha (Earth + Water) controls structure and immunity. Everyone has all three, in a unique ratio.") } },
+  { get q() { return tr("ui.doshaTest.faqAccurateQ", "How accurate is the Ayura AI dosha test?") }, get a() { return tr("ui.doshaTest.faqAccurateA", "The test uses a deterministic scoring system based on the classical Ashtavidha Pariksha (eightfold examination) rather than a generic personality quiz, and it reports how clear your result is. It is a self-report questionnaire, so treat it as a starting point: an examination by an Ayurvedic practitioner remains the reference.") } },
+  { get q() { return tr("ui.doshaTest.faqLongQ", "How long does the dosha test take?") }, get a() { return tr("ui.doshaTest.faqLongA", "About four minutes. There are 22 questions about your physical traits, digestion, energy, sleep, and temperament.") } },
+  { get q() { return tr("ui.doshaTest.faqChangeQ", "Can my dosha change over time?") }, get a() { return tr("ui.doshaTest.faqChangeA", "Your Prakriti (birth constitution) stays the same for life, but your current state — called Vikriti — shifts with diet, season, stress, and age. Ayura AI tracks both so your plans adapt as your balance changes.") } },
 ]
 
 export default function DoshaTest() {
   const { user } = useAuth()
-  const ctaPath = user ? '/dosha-quiz' : '/register'
+  const { prefix, lang } = useRouteLocale()
+  const url = `https://ayuraai.in${prefix}/dosha-test`
+  const title = tr('ui.doshaTest.freeDoshaTestFindYour', 'Free Dosha Test — Find Your Ayurvedic Body Type (Vata, Pitta, Kapha) | Ayura AI')
+  const metaDesc = tr('ui.doshaTest.metaDesc', 'Take Ayura AI\'s free dosha test right on the page: 22 questions, no sign-up or email, result in about 4 minutes. Find your Prakriti (Vata, Pitta or Kapha) and what it means for diet, yoga and routine.')
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebPage',
-        '@id': 'https://ayuraai.in/dosha-test#webpage',
-        url: 'https://ayuraai.in/dosha-test',
-        name: 'Free Dosha Test — Discover Your Ayurvedic Body Type',
-        description: tr('ui.doshaTest.takeAFreeAyurvedicDosha', 'Take a free Ayurvedic dosha test to find your Prakriti (Vata, Pitta, or Kapha) and unlock personalised diet, yoga, and lifestyle plans from Ayura AI.'),
+        '@id': `${url}#webpage`,
+        url,
+        name: title,
+        description: metaDesc,
         isPartOf: { '@id': 'https://ayuraai.in/#website' },
-        inLanguage: 'en-IN',
+        inLanguage: schemaLang(lang),
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ayuraai.in' },
-          { '@type': 'ListItem', position: 2, name: 'Dosha Test', item: 'https://ayuraai.in/dosha-test' },
+          { '@type': 'ListItem', position: 2, name: tr('ui.doshaPage.crumbTest', 'Dosha test'), item: url },
         ],
       },
       {
         '@type': 'FAQPage',
-        '@id': 'https://ayuraai.in/dosha-test#faq',
+        '@id': `${url}#faq`,
         mainEntity: FAQS.map(f => ({
           '@type': 'Question',
           name: f.q,
@@ -122,15 +109,16 @@ export default function DoshaTest() {
   return (
     <div className="landing-root">
       <Helmet>
-        <title>{tr('ui.doshaTest.freeDoshaTestFindYour', 'Free Dosha Test — Find Your Ayurvedic Body Type (Vata, Pitta, Kapha) | Ayura AI')}</title>
-        <meta name="description" content="Take Ayura AI's free dosha test to discover your Prakriti — Vata, Pitta, or Kapha. Get an accurate Ayurvedic body-type result and personalised diet, yoga, and lifestyle plans." />
-        <link rel="canonical" href="https://ayuraai.in/dosha-test" />
-        <meta name="keywords" content="dosha test, free dosha test, prakriti test, vata pitta kapha test, ayurveda body type quiz, ayurvedic constitution test, what is my dosha" />
-        <meta property="og:title" content="Free Dosha Test — Find Your Ayurvedic Body Type | Ayura AI" />
-        <meta property="og:description" content="Discover your Prakriti (Vata, Pitta, or Kapha) with Ayura AI's free Ayurvedic dosha test, then get personalised wellness plans." />
-        <meta property="og:url" content="https://ayuraai.in/dosha-test" />
-        <meta name="twitter:title" content="Free Dosha Test — Find Your Ayurvedic Body Type | Ayura AI" />
-        <meta name="twitter:description" content="Discover your Prakriti (Vata, Pitta, or Kapha) with Ayura AI's free Ayurvedic dosha test." />
+        <html lang={lang} />
+        <title>{title}</title>
+        <meta name="description" content={metaDesc} />
+        <link rel="canonical" href={url} />
+        {alternateLinks('/dosha-test').map((l) => <link key={l.hrefLang} rel="alternate" hrefLang={l.hrefLang} href={l.href} />)}
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={metaDesc} />
+        <meta property="og:url" content={url} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={metaDesc} />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
@@ -149,7 +137,7 @@ export default function DoshaTest() {
             ) : (
               <Link to="/login" className="lnd-nav-link">{tr('ui.doshaTest.signIn', 'Sign In')}</Link>
             )}
-            <Link to={ctaPath} className="lnd-cta-pill">{tr('ui.doshaTest.takeTheTest', 'Take the test ↗')}</Link>
+            <a href="#take-the-test" className="lnd-cta-pill">{tr('ui.doshaTest.takeTheTestNow', 'Take the test ↓')}</a>
           </div>
         </nav>
       </header>
@@ -160,10 +148,15 @@ export default function DoshaTest() {
         <h1 className="dt-hero-title"><Trans i18nKey="ui.doshaTest.freeDoshaTestDiscoverYour" defaults={"Free Dosha Test — discover your <0>Ayurvedic body type</0>"} components={[<span className="dt-grad" />]} /></h1>
         <p className="dt-hero-sub"><Trans i18nKey="ui.doshaTest.findOutWhetherYouAre" defaults={"Find out whether you are <0>Vata</0>, <1>Pitta</1>, or <2>Kapha</2>. Ayura AI's dosha test reveals your Prakriti — your natural mind-body constitution — and turns it into personalised diet, yoga, daily-routine, and herbal-remedy plans."} components={[<strong />, <strong />, <strong />]} /></p>
         <div className="dt-hero-actions">
-          <Link to={ctaPath} className="lnd-cta-main">{tr('ui.doshaTest.takeTheFreeDoshaTest', 'Take the free dosha test →')}</Link>
+          <a href="#take-the-test" className="lnd-cta-main">{tr('ui.doshaTest.startTheFreeTest', 'Start the free test ↓')}</a>
           <a href="#three-doshas" className="lnd-cta-secondary">{tr('ui.doshaTest.learnAboutTheDoshas', 'Learn about the doshas')}</a>
         </div>
-        <p className="dt-hero-note">{tr('ui.doshaTest.takesAFewMinutesNo', 'Takes a few minutes · No credit card · Results explained in plain language')}</p>
+        <p className="dt-hero-note">{tr('ui.doshaTest.heroNote', 'About 4 minutes · No sign-up, no email · Result shown right away')}</p>
+      </section>
+
+      {/* ── THE TEST ── */}
+      <section className="pdq-wrap">
+        <PublicDoshaQuiz user={user} doshaPagePrefix={prefix} />
       </section>
 
       {/* ── WHAT IS A DOSHA TEST ── */}
@@ -196,6 +189,9 @@ export default function DoshaTest() {
                 <ul className="dt-dosha-traits">
                   {d.traits.map((t, i) => <li key={i}>{t}</li>)}
                 </ul>
+                <Link to={`${prefix}/${d.name.toLowerCase()}`} className="dt-dosha-more">
+                  {tr('ui.doshaTest.moreAbout', 'More about {{name}} →', { name: d.name })}
+                </Link>
               </article>
             )
           })}
@@ -267,10 +263,10 @@ export default function DoshaTest() {
         <div className="lnd-cta-box">
           <h2 className="lnd-cta-box-title">{tr('ui.doshaTest.discoverYourDoshaInMinutes', 'Discover your dosha in minutes')}</h2>
           <p className="lnd-cta-box-desc">
-            {tr('ui.doshaTest.takeTheFreeDoshaTest2', 'Take the free dosha test and unlock personalised Ayurvedic plans for diet, yoga, daily routine, detox, and herbal remedies — all tailored to your constitution.')}
+            {tr('ui.doshaTest.ctaBoxDesc', 'Take the free dosha test on this page, then turn your result into personalised Ayurvedic plans for diet, yoga, daily routine, detox and herbal remedies.')}
           </p>
           <div className="lnd-cta-box-actions">
-            <Link to={ctaPath} className="lnd-cta-main">{user ? tr('ui.doshaTest.takeTheDoshaTest', 'Take the dosha test →') : tr('ui.doshaTest.startFreeNoCardNeeded', 'Start free — no card needed →')}</Link>
+            <a href="#take-the-test" className="lnd-cta-main">{tr('ui.doshaTest.startTheFreeTest', 'Start the free test ↓')}</a>
             {!user && <Link to="/login" className="lnd-cta-secondary">{tr('ui.doshaTest.signIn', 'Sign In')}</Link>}
           </div>
         </div>
@@ -286,6 +282,9 @@ export default function DoshaTest() {
           <nav className="dt-footer-links">
             <Link to="/">{tr('ui.doshaTest.home', 'Home')}</Link>
             <Link to="/register">{tr('ui.doshaTest.getStarted', 'Get Started')}</Link>
+            <Link to={`${prefix}/vata`}>Vata</Link>
+            <Link to={`${prefix}/pitta`}>Pitta</Link>
+            <Link to={`${prefix}/kapha`}>Kapha</Link>
             <Link to="/terms">{tr('ui.doshaTest.terms', 'Terms')}</Link>
             <Link to="/privacy">{tr('ui.doshaTest.privacy', 'Privacy')}</Link>
           </nav>

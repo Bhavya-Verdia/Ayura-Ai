@@ -229,3 +229,59 @@
   .dt-steps-grid { grid-template-columns: 1fr; }
   .dt-benefit-grid { grid-template-columns: 1fr; }
 }
+
+/* ── The test itself (PublicDoshaQuiz) ── */
+.pdq-wrap { max-width: 760px; margin: 0 auto; padding: 0 20px 40px; position: relative; z-index: 1; scroll-margin-top: 96px; }
+.pdq-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 32px 28px;
+  scroll-margin-top: 96px;
+}
+.pdq-intro, .pdq-result { text-align: center; }
+.pdq-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  font-weight: 800;
+  color: var(--ayura-ink);
+  margin: 6px 0 12px;
+}
+.pdq-sub { color: var(--ayura-muted); line-height: 1.7; margin: 0 auto 18px; max-width: 36em; }
+.pdq-fine { color: var(--ayura-muted); font-size: 0.82rem; opacity: 0.85; margin-top: 16px; line-height: 1.6; }
+.pdq-progress { height: 6px; border-radius: 99px; background: var(--border-subtle); overflow: hidden; }
+.pdq-progress-fill { display: block; height: 100%; background: var(--ayura-teal); transition: width .25s ease; }
+.pdq-count { font-size: 0.82rem; color: var(--ayura-muted); margin: 12px 0 6px; }
+.pdq-question { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--ayura-ink); margin: 0 0 6px; }
+.pdq-hint { color: var(--ayura-muted); font-size: 0.9rem; margin: 0 0 16px; }
+.pdq-options { display: grid; gap: 10px; }
+.pdq-option {
+  text-align: left;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--ayura-ink);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color .15s ease, background .15s ease;
+}
+.pdq-option:hover, .pdq-option:focus-visible { border-color: var(--ayura-teal); }
+.pdq-option.selected { border-color: var(--ayura-teal); background: color-mix(in srgb, var(--ayura-teal) 12%, transparent); }
+.pdq-option-label { font-weight: 700; }
+.pdq-option-desc { color: var(--ayura-muted); font-size: 0.88rem; line-height: 1.5; }
+.pdq-nav { display: flex; gap: 12px; margin-top: 14px; min-height: 24px; }
+.pdq-back { background: none; border: none; color: var(--ayura-muted); cursor: pointer; font: inherit; padding: 4px 0; }
+.pdq-back:hover { color: var(--ayura-ink); }
+.pdq-error { color: #e5484d; margin-top: 12px; }
+.pdq-bars { display: grid; gap: 10px; max-width: 420px; margin: 18px auto 20px; }
+.pdq-bar-row { display: grid; grid-template-columns: 64px 1fr 44px; align-items: center; gap: 10px; }
+.pdq-bar-label { font-weight: 700; color: var(--ayura-ink); text-align: left; }
+.pdq-bar-track { height: 10px; border-radius: 99px; background: var(--border-subtle); overflow: hidden; }
+.pdq-bar-fill { display: block; height: 100%; border-radius: 99px; }
+.pdq-bar-pct { font-variant-numeric: tabular-nums; color: var(--ayura-muted); text-align: right; }
+.pdq-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+@media (max-width: 600px) { .pdq-card { padding: 24px 18px; } }
+.dt-dosha-more { display: inline-block; margin-top: 12px; font-weight: 700; color: var(--dosha, var(--ayura-teal)); text-decoration: none; }
+.dt-dosha-more:hover { text-decoration: underline; }

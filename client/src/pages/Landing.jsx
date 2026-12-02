@@ -928,6 +928,9 @@ export default function Landing() {
               <p className="lnd-footer-links-title">{t('landing.footer_wellness')}</p>
               <ul className="lnd-footer-links">
                 <li><Link to="/dosha-test">{t('landing.footer_dosha_test')}</Link></li>
+                <li><Link to="/vata">{tr('ui.landing.footerVata', 'Vata dosha')}</Link></li>
+                <li><Link to="/pitta">{tr('ui.landing.footerPitta', 'Pitta dosha')}</Link></li>
+                <li><Link to="/kapha">{tr('ui.landing.footerKapha', 'Kapha dosha')}</Link></li>
                 <li><a href="#features">{t('landing.footer_yoga')}</a></li>
                 <li><a href="#features">{t('landing.footer_nutrition')}</a></li>
                 <li><a href="#features">{t('landing.footer_detox')}</a></li>

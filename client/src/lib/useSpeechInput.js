@@ -15,7 +15,7 @@ const Recognition = typeof window !== 'undefined'
 const LOCALES = {
   en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN', ta: 'ta-IN',
   sa: 'hi-IN',   // no Sanskrit recogniser; Hindi shares the script
-  es: 'es-ES', fr: 'fr-FR', zh: 'zh-CN',
+  es: 'es-ES', fr: 'fr-FR', de: 'de-DE', zh: 'zh-CN',
 }
 
 export function useSpeechInput({ language, onText }) {

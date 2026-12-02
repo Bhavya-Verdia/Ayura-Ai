@@ -32,7 +32,8 @@ import re
 logger = logging.getLogger("ayura")
 
 LANGUAGES = {"hi": "Hindi", "kn": "Kannada", "ta": "Tamil", "sa": "Sanskrit",
-             "es": "Spanish", "fr": "French", "zh": "Simplified Chinese"}
+             "es": "Spanish", "fr": "French", "de": "German",
+             "zh": "Simplified Chinese"}
 
 _MEAL_FIELDS = ("meal_name", "portion", "ayurvedic_note", "description")
 _DRINK_FIELDS = ("name", "when", "recipe", "rationale", "portion")
@@ -73,7 +74,7 @@ SYSTEM = (
 # wrong about what they eat. The prompt above warned only one way, and a live Hindi
 # plan turned "timely vegetarian meals" into "वीगन भोजन". Checked, not trusted.
 _VEGAN_WORDS = {"hi": ("वीगन", "वेगन"), "sa": ("वीगन", "वेगन"), "kn": ("ವೀಗನ್",),
-                "ta": ("வீகன்", "வேகன்"), "es": ("vegan",), "fr": ("végétalien", "vegan"),
+                "ta": ("வீகன்", "வேகன்"), "es": ("vegan",), "fr": ("végétalien", "vegan"), "de": ("vegan",),
                 "zh": ("纯素",)}
 
 PROMPT = """Translate each value into {language}. Return only JSON, exactly {{"t": {{"<same key>": "<translation>"}}}} with every key.

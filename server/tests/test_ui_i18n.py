@@ -2,7 +2,7 @@
 
 `client/scripts/i18n-strings.mjs` writes en.json's `ui` from the `tr()` and `<Trans>`
 calls in the source (and `npm run lint` fails if it is stale); `scripts/translate_ui.py`
-fills the other seven. A translation that loses a {{placeholder}} prints the raw
+fills the other eight. A translation that loses a {{placeholder}} prints the raw
 braces, and one that loses a <0>…</0> tag drops a link or the bold word, so both are
 checked for every string in every locale.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 LOCALES = Path(__file__).resolve().parents[2] / "client" / "src" / "locales"
-LANGS = ("hi", "kn", "ta", "sa", "es", "fr", "zh")
+LANGS = ("hi", "kn", "ta", "sa", "es", "fr", "de", "zh")
 _PH = re.compile(r"\{\{\s*(\w+)\s*\}\}")
 _TAG = re.compile(r"</?\d+/?>")
 

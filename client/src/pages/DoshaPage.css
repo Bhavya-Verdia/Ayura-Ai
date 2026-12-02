@@ -1,0 +1,28 @@
+/* ─── /vata, /pitta, /kapha ─── */
+.dp-root { position: relative; z-index: 1; }
+.dp-hero { padding-bottom: 32px; }
+.dp-sanskrit { font-size: 0.55em; color: var(--dosha); font-weight: 700; margin-left: 6px; }
+.dp-section { max-width: 880px; margin: 0 auto; padding: 28px 24px; color: var(--ayura-muted); line-height: 1.75; }
+.dp-section h2 { font-family: var(--font-display); font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: 800; color: var(--ayura-ink); margin: 0 0 12px; }
+.dp-section h3 { font-size: 1.05rem; font-weight: 700; color: var(--ayura-ink); margin: 22px 0 8px; }
+.dp-section p { margin: 0 0 14px; }
+.dp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.dp-list { margin: 0; padding-left: 1.2em; }
+.dp-list li { margin: 4px 0; }
+.dp-list li::marker { color: var(--dosha); }
+.dp-cols { columns: 2; column-gap: 32px; }
+.dp-chips { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.dp-chips li { border: 1px solid var(--border-subtle); border-left: 3px solid var(--dosha); border-radius: 10px; padding: 6px 12px; font-size: 0.92rem; }
+.dp-chips strong { color: var(--ayura-ink); }
+.dp-foods { margin: 0 0 8px; display: grid; gap: 10px; }
+.dp-food-group { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--glass-bg); }
+.dp-food-group dt { font-weight: 700; color: var(--ayura-ink); }
+.dp-food-group dd { margin: 0; }
+.dp-note { font-size: 0.86rem; opacity: 0.9; margin-top: 12px; }
+.dp-others { margin-top: 18px; font-size: 0.95rem; }
+.dp-others a { color: var(--ayura-teal); }
+@media (max-width: 760px) {
+  .dp-two { grid-template-columns: 1fr; gap: 8px; }
+  .dp-cols { columns: 1; }
+  .dp-food-group { grid-template-columns: 1fr; gap: 4px; }
+}
