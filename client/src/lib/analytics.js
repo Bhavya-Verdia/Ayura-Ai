@@ -152,6 +152,11 @@ export const EVENTS = {
   ASSESSMENT_COMPLETED: 'assessment_completed',
   ASSESSMENT_ABANDONED: 'assessment_abandoned',
   ASSESSMENT_RETAKE_STARTED: 'assessment_retake_started',
+  /* The public dosha test on /dosha-test (no account). Same rule as above: counts
+   * and whether the visitor is signed in, never an answer or a dosha. */
+  DOSHA_TEST_STARTED: 'dosha_test_started',
+  DOSHA_TEST_COMPLETED: 'dosha_test_completed',
+  DOSHA_TEST_SIGNUP_CLICKED: 'dosha_test_signup_clicked',
   PLAN_GENERATED: 'plan_generated',
   CHAT_MESSAGE_SENT: 'chat_message_sent',
   CHECKIN_SUBMITTED: 'checkin_submitted',

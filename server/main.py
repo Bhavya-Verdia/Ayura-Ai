@@ -21,6 +21,7 @@ from routes import (
     checkin,
     chat,
     community,
+    dosha_public,
     export,
     labs,
     rewards,
@@ -205,6 +206,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 app.add_middleware(RequestLoggingMiddleware)
 
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
+app.include_router(dosha_public.router, prefix="/api/public", tags=["Public dosha test"])
 app.include_router(profile.router, prefix="/api/profile", tags=["User Profile"])
 app.include_router(preferences.router, prefix="/api/preferences", tags=["Feature Preferences"])
 app.include_router(plans.router, prefix="/api/plans", tags=["Plan Generation"])

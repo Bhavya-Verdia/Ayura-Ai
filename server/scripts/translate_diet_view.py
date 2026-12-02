@@ -23,7 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.diet_view_strings import LOCALES, placeholders  # noqa: E402
 
 LANGS = {"hi": "Hindi", "kn": "Kannada", "ta": "Tamil", "sa": "Sanskrit",
-         "es": "Spanish", "fr": "French", "zh": "Simplified Chinese"}
+         "es": "Spanish", "fr": "French", "de": "German",
+         "zh": "Simplified Chinese"}
 
 SYSTEM = (
     "You translate the interface of an Ayurvedic diet app. Translate each value "
@@ -51,6 +52,10 @@ GLOSSARY = {
           "Dinacharya=ದಿನಚರ್ಯ, Ahar Vidhi=ಆಹಾರ ವಿಧಿ, Phalahar=ಫಲಾಹಾರ, Charaka Sutrasthana=ಚರಕ ಸೂತ್ರಸ್ಥಾನ",
     "ta": "Pathya=பத்தியம், Apathya=அபத்தியம், Viruddha Ahara=விருத்த ஆகாரம், Agni=அக்னி, Dosha=தோஷம், "
           "Dinacharya=தினசரியா, Ahar Vidhi=ஆகார விதி, Phalahar=பலாகாரம், Charaka Sutrasthana=சரக சூத்திரஸ்தானம்",
+    # One register for the whole app: a first pass mixed Sie and du about half and half.
+    "de": "du/dein/dich/dir (informal, never Sie/Ihr/Ihnen), Dosha=Dosha (plural Doshas), "
+          "Pathya=Pathya, Apathya=Apathya, Agni=Agni, Ama=Ama, Prakriti=Prakriti, Vikriti=Vikriti, "
+          "Dinacharya=Dinacharya, vegan=vegan, vegetarian=vegetarisch",
 }
 
 PROMPT = """Translate every value into {language}. Return only JSON: {{"t": {{"<same key>": "<translation>"}}}}.{glossary}

@@ -8,7 +8,7 @@ import './Legal.css'
 // every day, regardless of whether a word had changed. A policy's stated
 // revision date is a factual representation to users and regulators, so it has
 // to track real edits.
-const LAST_UPDATED = '2 December 2026'
+const LAST_UPDATED = '3 December 2026'
 
 const CONTACT_EMAIL = 'privacy@ayuraai.in'
 
@@ -45,6 +45,7 @@ export default function Privacy() {
           <li><strong>Health &amp; Wellness Data:</strong> Information you provide during onboarding, including age, weight, height, gender, dosha quiz responses, medical history, current medications, allergies, pregnancy or nursing status, and fitness goals.</li>
           <li><strong>Usage Data:</strong> AI chat transcripts, generated wellness plans, weekly check-in logs, adverse-reaction reports, community posts, and feedback submissions.</li>
           <li><strong>Files You Attach to the Chat:</strong> When you attach a photo, PDF, Word or text file to the AI chat, we read it into text and keep that text as part of the chat message, so the assistant can refer back to it. <strong>We do not store the file itself.</strong> A photo is described by our AI provider (section 4), and is resized on your device first, which also removes its location data. Deleting the chat deletes the text read from its files.</li>
+          <li><strong>The Free Dosha Test Without an Account:</strong> If you take the dosha test on our website without signing in, your answers are sent to our server only to calculate your result. <strong>They are not stored on the server and not linked to you.</strong> They are kept in your own browser for up to 30 days, so that if you then create an account you do not have to answer again; clearing your browser data removes them.</li>
           <li><strong>Technical Data:</strong> IP addresses, browser types, and device information for security and rate-limiting purposes.</li>
           <li><strong>Product Analytics:</strong> Which pages you visit and which milestones you reach (for example, that a plan was generated). See section 5.</li>
         </ul>

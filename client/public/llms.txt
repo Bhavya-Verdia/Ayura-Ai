@@ -13,7 +13,11 @@
 ## Pages
 
 - [Home](https://ayuraai.in/): what Ayura AI does, features and FAQ
-- [Free dosha test](https://ayuraai.in/dosha-test): find your Ayurvedic body type (Vata, Pitta, Kapha)
+- [Free dosha test](https://ayuraai.in/dosha-test): 22 questions answered on the page, no sign-up or email; shows your Prakriti (Vata, Pitta, Kapha balance)
+- [Vata dosha](https://ayuraai.in/vata): qualities, body type, signs of imbalance, diet, routine and seasons
+- [Pitta dosha](https://ayuraai.in/pitta): qualities, body type, signs of imbalance, diet, routine and seasons
+- [Kapha dosha](https://ayuraai.in/kapha): qualities, body type, signs of imbalance, diet, routine and seasons
+- [Kostenloser Dosha-Test (Deutsch)](https://ayuraai.in/de/dosha-test): the dosha test in German
 - [About the founder](https://ayuraai.in/about): Bhavya Verdia and why Ayura AI is built the way it is
 - [Privacy policy](https://ayuraai.in/privacy)
 - [Terms of service](https://ayuraai.in/terms)

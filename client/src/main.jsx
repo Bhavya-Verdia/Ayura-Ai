@@ -1,6 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { Landing, DoshaTest, Login, Register, Terms, Privacy, About, hydration } from './lib/snapshotPages'
+import { Landing, DoshaTest, Login, Register, Terms, Privacy, About, DoshaPage, hydration } from './lib/snapshotPages'
+import { routeLangOf } from './lib/routeLocale'
+import { setLanguage } from './i18n'
 import { isReturningUser } from './lib/sessionHint'
 import { BrowserRouter } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
@@ -119,6 +121,13 @@ const SNAPSHOT_ROUTES = {
   '/terms': Terms.preload,
   '/privacy': Privacy.preload,
   '/about': About.preload,
+  '/vata': DoshaPage.preload,
+  '/pitta': DoshaPage.preload,
+  '/kapha': DoshaPage.preload,
+  '/de/dosha-test': DoshaTest.preload,
+  '/de/vata': DoshaPage.preload,
+  '/de/pitta': DoshaPage.preload,
+  '/de/kapha': DoshaPage.preload,
 }
 // For a browser that has been signed in, PublicRoute's first render is the
 // session check's loading screen (and then, usually, a redirect), which no
@@ -130,12 +139,18 @@ const path = window.location.pathname
 // The snapshots are English. A visitor who chose another language renders it, so
 // hydrating could only fail: on a phone set to Hindi the landing page threw React
 // #418 and was drawn a second time. They get a plain render instead.
-const nonEnglish = (() => {
+// A /de/ page is the exception: its snapshot is German, so German is loaded before
+// the first render whatever was saved, and it is remembered only if nothing was.
+const routeLang = routeLangOf(path)
+const nonEnglish = !routeLang && (() => {
   try { const l = localStorage.getItem('ayura_lang'); return Boolean(l && l !== 'en') } catch { return false }
 })()
+const langReady = routeLang
+  ? setLanguage(routeLang, { persist: (() => { try { return !localStorage.getItem('ayura_lang') } catch { return false } })() })
+  : Promise.resolve()
 const route = nonEnglish || (SIGNED_OUT_ONLY.has(path) && isReturningUser()) ? null : SNAPSHOT_ROUTES[path]
 if (route && container.hasChildNodes()) {
-  route()
+  Promise.all([route(), langReady])
     .catch(() => {})
     .then(() => {
       hydration.active = true
@@ -144,5 +159,5 @@ if (route && container.hasChildNodes()) {
       })
     })
 } else {
-  ReactDOM.createRoot(container).render(tree)
+  langReady.finally(() => ReactDOM.createRoot(container).render(tree))
 }

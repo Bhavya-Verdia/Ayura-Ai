@@ -154,6 +154,11 @@ export const authAPI = {
 }
 
 // ── Profile ────────────────────────────────────
+// No account needed: the dosha test on /dosha-test.
+export const publicAPI = {
+  doshaPreview: (data) => API.post('/public/dosha-preview', data),
+}
+
 export const profileAPI = {
   getMe:           ()     => API.get('/profile/me'),
   updateMe:        (data) => API.put('/profile/me', data),

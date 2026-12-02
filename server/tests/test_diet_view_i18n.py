@@ -1,4 +1,4 @@
-"""The diet screen's strings, held in step across the eight locales.
+"""The diet screen's strings, held in step across the nine locales.
 
 `DietView.jsx` is the source of the English (`scripts/diet_view_strings.py` reads it),
 and i18next falls back to English for any key a locale lacks — silently. These keep
@@ -13,7 +13,7 @@ import pytest
 
 from scripts.diet_view_strings import LOCALES, extract, placeholders
 
-LANGS = ("hi", "kn", "ta", "sa", "es", "fr", "zh")
+LANGS = ("hi", "kn", "ta", "sa", "es", "fr", "de", "zh")
 EN = json.loads((LOCALES / "en.json").read_text())["diet"]
 
 

@@ -39,6 +39,15 @@ if (!existsSync(resolve(root, 'dist'))) {
 // at the home page. assertSingleHead below fails the build if it happens again.
 const ROUTES = [
   { path: '/dosha-test', selector: '.dt-hero-title',  out: 'dist/dosha-test.html' },
+  { path: '/vata',       selector: '.dp-hero .dt-hero-title', out: 'dist/vata.html' },
+  { path: '/pitta',      selector: '.dp-hero .dt-hero-title', out: 'dist/pitta.html' },
+  { path: '/kapha',      selector: '.dp-hero .dt-hero-title', out: 'dist/kapha.html' },
+  // German copies (lib/routeLocale.js). main.jsx loads German before rendering
+  // these, so the snapshot is German and hydrates as German.
+  { path: '/de/dosha-test', selector: '.dt-hero-title', out: 'dist/de/dosha-test.html' },
+  { path: '/de/vata',    selector: '.dp-hero .dt-hero-title', out: 'dist/de/vata.html' },
+  { path: '/de/pitta',   selector: '.dp-hero .dt-hero-title', out: 'dist/de/pitta.html' },
+  { path: '/de/kapha',   selector: '.dp-hero .dt-hero-title', out: 'dist/de/kapha.html' },
   { path: '/',           selector: '.lnd-hero-title', out: 'dist/index.html' },
   // Served by nginx to signed-out visitors (try_files $uri.html); main.jsx
   // adopts them only when the browser has never been signed in.
@@ -120,7 +129,12 @@ try {
   // Route-blocking the chunks instead would mean matching hashed filenames; a
   // flag read at init is stable. Route chunks (Landing, useTranslation) are NOT
   // suppressed — preloading those is exactly what the snapshot is for.
-  await page.addInitScript(() => { window.__PRERENDER__ = true })
+  // A /de/ capture may remember German (main.jsx does when nothing was saved);
+  // clear it so the next English route is not captured in German.
+  await page.addInitScript(() => {
+    window.__PRERENDER__ = true
+    try { localStorage.removeItem('ayura_lang') } catch { /* no storage */ }
+  })
 
   // Abort API calls → auth check throws immediately → user = null → public page renders
   await page.route('**/api/**', route => route.abort())
@@ -262,7 +276,7 @@ try {
     const errors = []
     page.on('console', (m) => { if (m.type() === 'error' && m.text().includes('[hydrate]')) errors.push(m.text().slice(0, 200)) })
     await page.addInitScript(({ sel, theme, clientRender }) => {
-      try { localStorage.setItem('ayura_theme', theme) } catch { /* private mode */ }
+      try { localStorage.setItem('ayura_theme', theme); localStorage.removeItem('ayura_lang') } catch { /* private mode */ }
       document.addEventListener('readystatechange', () => {
         if (document.readyState !== 'interactive') return
         window.__snapshotNode = document.querySelector(sel)

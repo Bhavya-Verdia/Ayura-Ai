@@ -1274,6 +1274,32 @@ practitioners". Comparing our scorer against theirs compares two rule engines ov
 two different questionnaires. Clinical accuracy needs a blind Vaidya study, specified
 as Part 7 of `data/golden/vaidya_reviewer_packet.md`.
 
+### The dosha test without an account, the dosha pages, and /de/
+Search sends people to `/dosha-test` ("vata pitta kapha test", "free dosha quiz no email")
+and it used to end in a sign-up form, ranking ~55. Now:
+
+- **The test is on the page.** `pages/doshaTest/PublicDoshaQuiz.jsx` asks the 22
+  constitutional questions (not the Manasa block or symptoms, which need a profile) and
+  scores them through `POST /api/public/dosha-preview` (`routes/dosha_public.py`): the same
+  `_rule_based_assessment` the signed-in quiz uses, no LLM, nothing stored, default per-IP
+  rate limit. Prakriti only — never a Vikriti computed from nothing.
+- **Answers carry over.** They stay in `localStorage` (`doshaQuiz/pendingTraits.js`, 30
+  days, validated on read). `DoshaQuiz` starts at the first question they do not cover and
+  clears them once its assessment is saved, so signing up never restarts the quiz.
+- **`/vata`, `/pitta`, `/kapha`** (`DoshaPage.jsx`): text authored in
+  `doshaPages/content.js`; food lists are **generated** from `diet_foods.json`'s
+  `dosha_effect` ±2 by `server/scripts/build_dosha_page_foods.py` (`--check`, and a test),
+  so a public page cannot recommend what the engine marks aggravating. Never hand-edit
+  `foods.generated.js`.
+- **German URLs.** `/de/dosha-test` and `/de/{vata,pitta,kapha}` are prerendered in German
+  with hreflang (`lib/routeLocale.js`). `main.jsx` loads German **before** hydrating a
+  `/de/` path, or the snapshot would be redrawn. A path is named in five places
+  (routeLocale, App.jsx, nginx.conf, sitemap.xml, prerender.mjs) and
+  `test_localised_pages.py` holds them together.
+- **German is a full app language** (`de`). It addresses the reader as **du**: a first
+  pass mixed Sie and du about half and half, so the German glossary in
+  `translate_diet_view.GLOSSARY` says so. Read what the translator writes.
+
 ### Preferences forms
 `client/src/components/PreferencesModal.jsx` owns the state and save, and each feature's form
 is its own component in `components/preferences/` (option lists in `options.js`); the schemas in
