@@ -966,7 +966,7 @@
       "ctaTitle": "Bist du {{name}}?",
       "disclaimer": "Ayurvedische Wellness-Informationen, keine medizinische Beratung. Suche einen Arzt auf bei Beschwerden, die anhalten oder dich beunruhigen.",
       "foodNote": "Aus der Ayura AI-Lebensmitteldatenbank, die die Wirkung jedes Lebensmittels auf die drei Doshas anhand seiner klassischen Eigenschaften kennzeichnet. Das ist eine allgemeine Orientierung: Eine Erkrankung, ein Medikament, eine Allergie oder eine Schwangerschaft kann ändern, was für dich richtig ist, und dein Plan in Ayura AI prüft jedes Lebensmittel darauf.",
-      "hBody": "Der Körpertyp {{name}}",
+      "hBody": "Der {{name}}-Körpertyp",
       "hCauses": "Was {{name}} verschlimmert",
       "hDiet": "Ernährung für {{name}}",
       "hExercise": "Yoga und Bewegung",
@@ -1004,7 +1004,7 @@
         "faqQ3": "Ist Kapha dasselbe wie Übergewicht?",
         "h1": "Kapha-Dosha",
         "intro": "Kapha ist das Dosha der Struktur. Aus Prithvi (Erde) und Jala (Wasser) gebildet, baut es den Körper auf und hält ihn zusammen: Es schmiert die Gelenke, hält das Gewebe feucht und gibt Kraft, Ausdauer und Immunität. Im Gleichgewicht zeigt es sich als Ruhe und Ausdauer; im Überschuss als Schwere, Stauung und Trägheit.",
-        "metaDesc": "Was Kapha-Dosha ist, die Zeichen eines Kapha-Körpertyps und eines Kapha-Ungleichgewichts und wie man es mit Ernährung, Tagesroutine, Bewegung und den Jahreszeiten leichter macht. Mach den kostenlosen Dosha-Test.",
+        "metaDesc": "Was Kapha-Dosha ist, die Anzeichen eines Kapha-Körpertyps und eines Kapha-Ungleichgewichts und wie du es mit Ernährung, Tagesroutine, Bewegung und den Jahreszeiten leichter machst. Mach den kostenlosen Dosha-Test.",
         "q0": "schwer",
         "q1": "kalt",
         "q2": "weich",
@@ -1033,7 +1033,7 @@
         "sub3": "Kopf: nährt die Sinne",
         "sub4": "Gelenke: Schmierung",
         "tagline": "Die Energie der Struktur",
-        "title": "Kapha-Dosha: Zeichen, Ernährung, Routine und wie man es ausgleicht"
+        "title": "Kapha-Dosha: Anzeichen, Ernährung, Routine und wie du es ausgleichst"
       },
       "navTest": "Kostenloser Dosha-Test",
       "pitta": {
@@ -1054,14 +1054,14 @@
         "faqA0": "Hitze im Körper: Übersäuerung und Sodbrennen, Ausschlag und Akne, weicher Stuhl, starkes Schwitzen, brennende Augen und ein kurzes Temperament. Mehrere zusammen, stärker als sonst bei dir, deuten auf ein verstärktes Pitta hin.",
         "faqA1": "Kühlende, frische Nahrung zu regelmäßigen Zeiten: Reis, Weizen, Moong, süßes Obst, Blattgemüse und wasserreiches Gemüse wie Lauki und Gurke, Kokos, Milch und Ghee. Weniger Chili, saure und fermentierte Lebensmittel, Frittiertes, Alkohol und zu viel Salz.",
         "faqA2": "Mahlzeiten nicht auslassen, aus der Hitze gehen, kühles Wasser oder Kokoswasser trinken und Sheetali-Atmung üben. Kühlende Lebensmittel wie Gurke, süßes Obst und Kokos helfen.",
-        "faqA3": "Es ist das häufigste Pitta-Zeichen, aber anhaltendes Sodbrennen, schwarzer Stuhl oder Schmerzen sollten von einem Arzt angesehen werden.",
-        "faqQ0": "Was sind die Zeichen eines Pitta-Ungleichgewichts?",
+        "faqA3": "Es ist das häufigste Pitta-Anzeichen, aber anhaltendes Sodbrennen, schwarzer Stuhl oder Schmerzen sollten von einem Arzt angesehen werden.",
+        "faqQ0": "Was sind die Anzeichen eines Pitta-Ungleichgewichts?",
         "faqQ1": "Was sollte ein Pitta-Typ essen?",
         "faqQ2": "Wie kann ich Pitta schnell kühlen?",
         "faqQ3": "Ist Übersäuerung immer Pitta?",
         "h1": "Pitta-Dosha",
         "intro": "Pitta ist das Dosha der Umwandlung. Aus Agni (Feuer) mit Jala (Wasser) gebildet, steuert es Verdauung und Stoffwechsel, Körperwärme, Sehkraft, Hautfarbe und die Schärfe des Intellekts. Im Gleichgewicht gibt es starke Verdauung und klares Urteilsvermögen; im Überschuss wird es zu Hitze, Übersäuerung und Reizbarkeit.",
-        "metaDesc": "Was Pitta-Dosha ist, die Zeichen eines Pitta-Körpertyps und eines Pitta-Ungleichgewichts und wie man es mit Ernährung, Tagesroutine, Yoga und den Jahreszeiten kühlt. Mach den kostenlosen Dosha-Test.",
+        "metaDesc": "Was Pitta-Dosha ist, die Anzeichen eines Pitta-Körpertyps und eines Pitta-Ungleichgewichts und wie du es mit Ernährung, Tagesroutine, Yoga und den Jahreszeiten kühlst. Mach den kostenlosen Dosha-Test.",
         "q0": "leicht ölig",
         "q1": "scharf",
         "q2": "heiß",
@@ -1091,7 +1091,7 @@
         "sub3": "Augen: Sehen",
         "sub4": "Haut: Teint und Körperwärme",
         "tagline": "Die Energie der Transformation",
-        "title": "Pitta Dosha: Zeichen, Ernährung, Routine und wie man es ausgleicht"
+        "title": "Pitta-Dosha: Anzeichen, Ernährung, Routine und wie du es ausgleichst"
       },
       "readAlso": "Lies auch:",
       "vata": {
@@ -1114,13 +1114,13 @@
         "faqA1": "Warme, gekochte, feuchte Mahlzeiten zu regelmäßigen Zeiten: Suppen, Khichdi, gekochte Getreide, Ghee oder Sesamöl, eingeweichte Nüsse, süßes reifes Obst und wärmende Gewürze wie Ingwer. Reduziere rohe Salate, kalte Getränke, trockene Snacks und Bohnen, die Blähungen verursachen.",
         "faqA2": "Wärme, Öl und Routine: eine warme Mahlzeit zu einer festen Zeit essen, mit warmem Sesamöl massieren, warm halten und früh schlafen gehen. Langsames Atmen (Nadi Shodhana) beruhigt den Geist.",
         "faqA3": "Nein. Vata ist eine Konstitution, und jeder hat es. Angst ist eine Möglichkeit, wie sich verstärktes Vata zeigen kann, aber anhaltende Angst braucht einen Arzt und nicht nur eine Ernährungsumstellung.",
-        "faqQ0": "Was sind die Zeichen eines Vata-Ungleichgewichts?",
+        "faqQ0": "Was sind die Anzeichen eines Vata-Ungleichgewichts?",
         "faqQ1": "Was sollte ein Vata-Typ essen?",
         "faqQ2": "Wie kann ich Vata schnell ausgleichen?",
         "faqQ3": "Ist Vata dasselbe wie Angst?",
-        "h1": "Vata Dosha",
+        "h1": "Vata-Dosha",
         "intro": "Vata ist das Dosha der Bewegung. Aus Vayu (Luft) und Akasha (Raum) gebildet, steuert es Atmung, Kreislauf, das Nervensystem, Sprache, Ausscheidung und jede Bewegung von Körper und Geist. Von den drei Doshas ist es dasjenige, das die beiden anderen bewegt; deshalb betrachtet Ayurveda die Stabilisierung von Vata als den ersten Schritt, um alles andere im Gleichgewicht zu halten.",
-        "metaDesc": "Was Vata Dosha ist, die Zeichen eines Vata-Körpertyps und eines Vata-Ungleichgewichts und wie man es mit Ernährung, Tagesroutine, Yoga und den Jahreszeiten ausgleicht. Mach den kostenlosen Dosha-Test.",
+        "metaDesc": "Was Vata-Dosha ist, die Anzeichen eines Vata-Körpertyps und eines Vata-Ungleichgewichts und wie du es mit Ernährung, Tagesroutine, Yoga und den Jahreszeiten ausgleichst. Mach den kostenlosen Dosha-Test.",
         "q0": "trocken",
         "q1": "kalt",
         "q2": "leicht",
@@ -1150,7 +1150,7 @@
         "sub3": "der ganze Körper: Kreislauf und Bewegung",
         "sub4": "Becken: Ausscheidung, Menstruation und Geburt",
         "tagline": "Die Energie der Bewegung",
-        "title": "Vata Dosha: Anzeichen, Ernährung, Routine und wie man es ausgleicht"
+        "title": "Vata-Dosha: Anzeichen, Ernährung, Routine und wie du es ausgleichst"
       }
     },
     "doshaQuiz": {
@@ -1318,7 +1318,7 @@
         "yourResult": "Dein Ergebnis"
       },
       "signIn": "Anmelden",
-      "spotTheSignsOfVata": "Erkenne die Zeichen von Vata-, Pitta- oder Kapha-Überschuss, bevor sie zu Problemen werden.",
+      "spotTheSignsOfVata": "Erkenne die Anzeichen von Vata-, Pitta- oder Kapha-Überschuss, bevor sie zu Problemen werden.",
       "startTheFreeTest": "Starte den kostenlosen Test ↓",
       "step1Desc": "Über deinen Körper, deine Verdauung, Energie, Schlaf und dein Temperament, basierend auf der klassischen Ashtavidha Pariksha. Keine Anmeldung nötig.",
       "step1Title": "Beantworte hier 22 Fragen",
