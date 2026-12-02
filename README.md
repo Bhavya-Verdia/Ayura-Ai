@@ -1,5 +1,7 @@
 # 🧬 Ayura AI — AI-Powered Holistic Health Platform
 
+> Built by **[Bhavya Verdia](https://bhavyaverdia.me)** · [Portfolio](https://bhavyaverdia.me) · [LinkedIn](https://www.linkedin.com/in/bhavyaverdia) · [GitHub](https://github.com/Bhavya-Verdia)
+
 **Ayura AI** is a one-stop holistic health web application that provides AI-driven, highly personalized health recommendations spanning modern fitness, traditional Ayurvedic practices, and natural healing.
 
 ## ✨ Features
