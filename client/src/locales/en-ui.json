@@ -2301,6 +2301,17 @@
       "tooLong": "Too long",
       "tooShort": "Too short"
     },
+    "weekLoad": {
+      "clash": "Hard on both plans the same day: {{days}}. A strength session and a strong yoga session together leave little to recover with. On those days, keep the yoga gentle or move it.",
+      "easier": "Your gym recovery days suit it: {{days}}.",
+      "friday": "Friday",
+      "monday": "Monday",
+      "saturday": "Saturday",
+      "sunday": "Sunday",
+      "thursday": "Thursday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday"
+    },
     "whatsAppSettings": {
       "changeNumber": "Change number",
       "checking": "Checking…",

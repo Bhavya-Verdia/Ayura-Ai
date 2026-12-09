@@ -2735,6 +2735,17 @@
       "tooLong": "Trop long",
       "tooShort": "Trop court"
     },
+    "weekLoad": {
+      "clash": "Difficile pour les deux plans le même jour : {{days}}. Une séance de musculation et une séance de yoga intense ensemble laissent peu de temps pour récupérer. Ces jours-là, gardez le yoga doux ou déplacez-le.",
+      "easier": "Vos jours de récupération en salle lui conviennent : {{days}}.",
+      "friday": "Vendredi",
+      "monday": "Lundi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche",
+      "thursday": "Jeudi",
+      "tuesday": "Mardi",
+      "wednesday": "Mercredi"
+    },
     "whatsAppSettings": {
       "changeNumber": "Changer le numéro",
       "checking": "Vérification…",

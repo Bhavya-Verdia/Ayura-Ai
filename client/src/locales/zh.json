@@ -2735,6 +2735,17 @@
       "tooLong": "太长",
       "tooShort": "太短"
     },
+    "weekLoad": {
+      "clash": "两项计划同一天都很重：{{days}}。力量训练和高强度瑜伽一起做，恢复空间会很少。那几天把瑜伽放轻松些，或者改到别的时间。",
+      "easier": "你的健身房恢复日很合适：{{days}}。",
+      "friday": "星期五",
+      "monday": "星期一",
+      "saturday": "星期六",
+      "sunday": "星期日",
+      "thursday": "星期四",
+      "tuesday": "星期二",
+      "wednesday": "星期三"
+    },
     "whatsAppSettings": {
       "changeNumber": "更改号码",
       "checking": "检查中…",

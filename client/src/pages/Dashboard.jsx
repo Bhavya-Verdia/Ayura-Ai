@@ -594,6 +594,8 @@ const Dashboard = () => {
     },
     onSuccess: (result) => {
       const isFirstPlan = Object.keys(plans).length === 0
+      // A new gym or yoga plan changes which days clash.
+      queryClient.invalidateQueries({ queryKey: ['plans', 'week-load'] })
       queryClient.setQueryData(['plans-history'], old => ({
         ...old,
         [result.typeId]: { data: result.data, created_at: new Date().toISOString() }

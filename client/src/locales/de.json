@@ -2735,6 +2735,17 @@
       "tooLong": "Zu lang",
       "tooShort": "Zu kurz"
     },
+    "weekLoad": {
+      "clash": "An diesen Tagen fordern beide Pläne viel: {{days}}. Eine Krafteinheit und eine intensive Yogaeinheit zusammen lassen wenig Raum zur Erholung. Halte das Yoga an diesen Tagen sanft oder verlege es.",
+      "easier": "Deine Erholungstage im Gym passen dafür: {{days}}.",
+      "friday": "Freitag",
+      "monday": "Montag",
+      "saturday": "Samstag",
+      "sunday": "Sonntag",
+      "thursday": "Donnerstag",
+      "tuesday": "Dienstag",
+      "wednesday": "Mittwoch"
+    },
     "whatsAppSettings": {
       "changeNumber": "Nummer ändern",
       "checking": "Wird geprüft…",

@@ -2735,6 +2735,17 @@
       "tooLong": "Demasiado largo",
       "tooShort": "Demasiado corto"
     },
+    "weekLoad": {
+      "clash": "Duro para ambos planes el mismo día: {{days}}. Una sesión de fuerza y una sesión intensa de yoga juntas dejan poco para recuperarse. En esos días, mantén el yoga suave o muévelo.",
+      "easier": "Tus días de recuperación del gimnasio le van bien: {{days}}.",
+      "friday": "Viernes",
+      "monday": "Lunes",
+      "saturday": "Sábado",
+      "sunday": "Domingo",
+      "thursday": "Jueves",
+      "tuesday": "Martes",
+      "wednesday": "Miércoles"
+    },
     "whatsAppSettings": {
       "changeNumber": "Cambiar número",
       "checking": "Comprobando…",
