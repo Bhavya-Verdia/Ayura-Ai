@@ -6,6 +6,7 @@ import { plansAPI } from '../../api/client'
 import {
   Sun, PersonStanding, Pencil, RotateCcw, Plus, Trash2, Dumbbell, Leaf, Sparkles, Star, Droplets, ShieldCheck, Flame, ArrowRight, Moon, Zap, Activity, ChevronDown, ChevronUp, Wind, Flower2, Brain, UtensilsCrossed, Clock, CupSoda, BookOpen, TriangleAlert, BadgeCheck,
 } from 'lucide-react'
+import { manasGuidanceText, manasSlotText } from './manasText'
 import { DOSHA_COLOR, doshaInk } from '../../constants/dosha'
 import RoutinePdfButtons from '../RoutinePdfButtons'
 
@@ -283,6 +284,12 @@ function TimelineSlot({ slot, idx, dayName, onSave, onItem, busy }) {
             <span>{slot.agni_note}</span>
           </div>
         )}
+        {slot.manas_note && (
+          <div className="din-slot-occ-note">
+            <Brain size={11} />
+            <span>{manasSlotText(slot)}</span>
+          </div>
+        )}
         {slot.occupation_note && (
           <div className="din-slot-occ-note">
             <BookOpen size={11} />
@@ -420,6 +427,13 @@ export function RoutineView({ plan: initialPlan }) {
         <div className="din-wake-notice">
           <TriangleAlert size={12} />
           <span>{din.wake_notice}</span>
+        </div>
+      )}
+
+      {plan.manas_guidance && (
+        <div className="din-wake-notice">
+          <Brain size={12} />
+          <span>{manasGuidanceText('routine', plan.manas_guidance)}</span>
         </div>
       )}
 

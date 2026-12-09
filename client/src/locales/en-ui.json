@@ -1383,6 +1383,16 @@
       "timeline": "Timeline",
       "user": "User"
     },
+    "manas": {
+      "routineRajas": "Your answers lean Rajasika. Your routine adds a longer wind-down and short pauses in the working day, to settle an active mind.",
+      "routineTamas": "Your answers lean Tamasika. Your routine adds a firmer, brighter start to the day and no day sleep, to lift a heavy mind.",
+      "slotRajasWindDown": "Rajas: screens off an hour before bed, not at bedtime. Five minutes of Bhramari or slow breathing, and write tomorrow's tasks down so the mind can let go of them.",
+      "slotRajasWork": "Rajas: a two-minute pause between tasks keeps the drive from running you.",
+      "slotTamasMorning": "Tamas: up at the first alarm, no snooze. Daylight in the first fifteen minutes: open the curtains or step outside.",
+      "slotTamasRest": "Tamas: sit, do not lie down. Day sleep (Divaswapna) deepens Tamas.",
+      "yogaRajas2": "Your answers lean Rajasika: an active, driven mind. Unless a condition in your plan calls for a stronger breath, your breathwork ends with a slow, calming one rather than a fast pumping one. The final relaxation matters as much as the poses: do not cut it.",
+      "yogaTamas": "Your answers lean Tamasika: a heavy, slow-to-start mind. Practise in the morning if you can, keep your eyes open in standing poses, and treat the final relaxation as rest, not sleep."
+    },
     "medicineView": {
       "afi": "AFI:",
       "ama": "ama: {{ama_level}}",

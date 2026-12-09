@@ -1817,6 +1817,16 @@
       "timeline": "Zeitachse",
       "user": "Benutzer"
     },
+    "manas": {
+      "routineRajas": "Deine Antworten neigen zu Rajasika. Deine Routine fügt eine längere Ausklangphase und kurze Pausen im Arbeitstag hinzu, um einen aktiven Geist zu beruhigen.",
+      "routineTamas": "Deine Antworten neigen zu Tamasika. Deine Routine fügt einen festeren, helleren Start in den Tag und keinen Tagschlaf hinzu, um einen schweren Geist zu beleben.",
+      "slotRajasWindDown": "Rajas: Bildschirme eine Stunde vor dem Schlafengehen aus, nicht erst im Bett. Fünf Minuten Bhramari oder langsames Atmen, und schreib die Aufgaben für morgen auf, damit der Geist sie loslassen kann.",
+      "slotRajasWork": "Rajas: Eine zweiminütige Pause zwischen Aufgaben verhindert, dass dich der Antrieb beherrscht.",
+      "slotTamasMorning": "Tamas: Steh beim ersten Wecker auf, nicht auf Schlummern drücken. Tageslicht in den ersten fünfzehn Minuten: Vorhänge auf oder nach draußen gehen.",
+      "slotTamasRest": "Tamas: Setz dich hin, leg dich nicht hin. Tagschlaf (Divaswapna) verstärkt Tamas.",
+      "yogaRajas2": "Deine Antworten neigen zu Rajasika: ein aktiver, angetriebener Geist. Sofern keine Erkrankung in deinem Plan einen stärkeren Atem verlangt, endet deine Atemübung mit einem langsamen, beruhigenden Atem statt mit einem schnellen, pumpenden. Die Endentspannung ist genauso wichtig wie die Haltungen: kürze sie nicht ab.",
+      "yogaTamas": "Deine Antworten neigen zu Tamasika: ein schwerer, langsam startender Geist. Übe wenn möglich morgens, halte in stehenden Haltungen die Augen offen, und betrachte die Endentspannung als Ruhe, nicht als Schlaf."
+    },
     "medicineView": {
       "afi": "AFI:",
       "ama": "Ama: {{ama_level}}",
