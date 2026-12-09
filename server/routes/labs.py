@@ -67,6 +67,37 @@ async def list_results(
     return {"latest": latest_by_test(results), "history": results}
 
 
+@router.get("/plan-effects")
+async def plan_effects(
+    user: UserDocument = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb),
+):
+    """What the user's recent results change in their plans (services/lab_plan_rules):
+    the conditions added, with the result and threshold behind each, and anything
+    withheld because a result is urgent. Shown beside every plan."""
+    from services.lab_plan_rules import URGENT_BLOCKED_FEATURES, lab_profile
+    from engine.condition_vocab import normalize_condition
+
+    found = await lab_profile(db, user)
+    own = {normalize_condition(str(c)) or str(c).lower() for c in (user.medical_history or [])}
+    findings = []
+    for f in found["findings"]:
+        recorded = f.get("recorded_at")
+        findings.append({
+            **f,
+            "recorded_at": recorded.isoformat() if hasattr(recorded, "isoformat") else recorded,
+            # Already declared by the user: the result confirms, it does not change the plan.
+            "already_declared": bool(f["condition"]) and f["condition"] in own,
+        })
+    return {
+        "findings": findings,
+        "urgent": [{**u, "recorded_at": u["recorded_at"].isoformat()
+                    if hasattr(u.get("recorded_at"), "isoformat") else u.get("recorded_at")}
+                   for u in found["urgent"]],
+        "blocked_features": sorted(URGENT_BLOCKED_FEATURES) if found["urgent"] else [],
+    }
+
+
 @router.post("")
 async def add_result(
     body: LabResultIn,

@@ -260,6 +260,7 @@ export const progressAPI = {
 export const labsAPI = {
   catalogue: ()     => API.get('/labs/catalogue'),
   list:      ()     => API.get('/labs'),
+  planEffects: ()   => API.get('/labs/plan-effects'),
   add:       (data) => API.post('/labs', data),
   remove:    (id)   => API.delete(`/labs/${id}`),
   read:      (file) => {

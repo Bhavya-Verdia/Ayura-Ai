@@ -9,10 +9,8 @@ the wrong advice.
 
 What it does NOT do is diagnose. A band is reported in the guideline's own terms —
 "in the range used to diagnose diabetes", never "you have diabetes" — because a
-single reading is not a diagnosis and the doctor confirms with a repeat test. And no
-plan engine reads these values yet: deciding, say, that a potassium of 5.6 should
-change a kidney patient's diet is a clinical rule, and it belongs in the Vaidya packet
-before it belongs in code.
+single reading is not a diagnosis and the doctor confirms with a repeat test. What a
+result changes in a plan is decided in `services/lab_plan_rules.py`, not here.
 
 Sex-specific ranges: `other` or unanswered takes the stricter limit of the two (the
 one that flags sooner). Over-flagging costs a conversation with a doctor; a falsely

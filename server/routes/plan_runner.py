@@ -142,6 +142,12 @@ async def _check_plan_cache(db: AsyncIOMotorDatabase, user_id: str, plan_type: s
         # Keyed only when there is one, so nobody else's cached diet moves.
         **({"gym_training_days": user_profile["gym_training_days"]}
            if user_profile.get("gym_training_days") else {}),
+        # Lab results reach the plan as conditions (in "conditions" above, by band, not
+        # raw value) and as narrow flags; an urgent result withholds rather than
+        # changes. Keyed only when present: a key that always carried these, empty,
+        # would change the hash of every user with no lab results, and every cached
+        # plan would bill a regeneration on the next request after the deploy.
+        **{k: sorted(user_profile[k]) for k in ("lab_flags", "lab_urgent") if user_profile.get(k)},
     }
     pref_hash = hashlib.sha256(json.dumps(relevant_data, sort_keys=True).encode()).hexdigest()
 
@@ -310,11 +316,28 @@ async def _load_feature_preferences(db: AsyncIOMotorDatabase, user_id: str, plan
 async def declared_profile(db: AsyncIOMotorDatabase, user: UserDocument,
                            prefs_doc: dict | None = None) -> dict:
     """The user's profile as every plan path must see it: the stored document plus
-    what the preference forms declared about health (`with_gut_condition`)."""
+    what the preference forms declared about health (`with_gut_condition`) plus what
+    their recent lab results imply (`lab_plan_rules`: stricter only, never looser)."""
     from services.diet_brief_builder import with_gut_condition
+    from services.lab_plan_rules import lab_profile, merge_into_profile
     if prefs_doc is None:
         prefs_doc = await db.user_preferences.find_one({"user_id": user.id}) or {}
-    return with_gut_condition(user.model_dump(), prefs_doc)
+    profile = with_gut_condition(user.model_dump(), prefs_doc)
+    try:
+        found = await lab_profile(db, user)
+    except Exception as exc:  # a lab read must never stop a plan
+        from core.logger import logger
+        logger.warning("lab findings unavailable for %s: %s", user.id, exc)
+        return profile
+    return merge_into_profile(profile, found)
+
+
+def assert_not_lab_blocked(profile: dict, plan_type: str) -> None:
+    """Raise 403 while an urgent lab result stands and the feature is one it withholds."""
+    from services.lab_plan_rules import lab_block_reason
+    reason = lab_block_reason(profile, plan_type)
+    if reason:
+        raise HTTPException(status_code=403, detail=reason)
 
 
 async def _generate_feature_via_engine(
@@ -346,6 +369,10 @@ async def _generate_feature_via_engine_impl(
     On failure returns a safe empty value so one feature failing never aborts a
     holistic plan.
     """
+    from services.lab_plan_rules import lab_block_reason
+    lab_reason = lab_block_reason(user_profile, plan_type)
+    if lab_reason:
+        return {"error": lab_reason, "blocked": True, "blocked_by": "lab_result"}
     from engine.seasonal import get_current_season
     season_info = get_current_season()
     profile = {**user_profile, "current_season": season_info.name.lower()}
@@ -671,6 +698,7 @@ async def _enqueue_plan(
 
     # ── Build User Profile Dict ───────────────────────────────────────────────
     declared = await declared_profile(db, user)
+    assert_not_lab_blocked(declared, plan_type)
     user_profile = {
         "_user_id": user.id,
         "name": user.name,
@@ -693,6 +721,10 @@ async def _enqueue_plan(
         "dosha_key_signals": user.dosha_key_signals or [],
         "checkin_count": user.checkin_count or 0,
         "medical_history": declared["medical_history"] or [],
+        "lab_conditions": declared.get("lab_conditions") or [],
+        "lab_flags": declared.get("lab_flags") or [],
+        "lab_urgent": declared.get("lab_urgent") or [],
+        "lab_findings": declared.get("lab_findings") or [],
         # Hard-exclusion lists — applied deterministically, never passed to LLM alone
         "allergies": user.allergies or [],
         "injuries_or_limitations": user.injuries_or_limitations or [],

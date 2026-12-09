@@ -90,6 +90,11 @@ def allowed_foods(user_profile: dict, diet_prefs: dict, extra_terms=None) -> dic
     if _is_renal(conditions):
         for fid in high_potassium_ids(foods):
             excluded.setdefault(fid, "high in potassium (kidney disease)")
+    elif "high_potassium" in (user_profile.get("lab_flags") or []):
+        # A recent blood potassium of 5.5 or more (lab_plan_rules), kidney function
+        # not known to be reduced: the potassium screen alone, not the renal diet.
+        for fid in high_potassium_ids(foods):
+            excluded.setdefault(fid, "high in potassium (your recent blood potassium was high)")
     # Foods the patient said caused trouble, in a weekly check-in. By id: the
     # patient picked the food from their own plan, so there is nothing to match.
     for fid in (user_profile.get("diet_log") or {}).get("trouble_foods") or []:

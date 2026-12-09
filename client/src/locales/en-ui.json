@@ -1273,6 +1273,34 @@
       "thisDeterministicScreenCoversDocumented": "This deterministic screen covers documented drug–herb interactions only — absence of a warning is not a guarantee of safety. Always consult a qualified physician or registered Vaidya before combining medications with Ayurvedic herbs.",
       "yourMedications": "Your medications"
     },
+    "labNudge": {
+      "cta": "Add lab results",
+      "dismiss": "Not now, hide this",
+      "text": "Add it to make your plans safer. A result such as HbA1c, kidney function or blood pressure lets your diet, workouts and herbs follow the right precautions. You can upload a photo or PDF of the report. Optional, and nothing changes without it.",
+      "title": "Have a recent blood test?"
+    },
+    "labPlan": {
+      "cond": {
+        "anaemia": "anaemia",
+        "b12": "vitamin B12 deficiency",
+        "cholesterol": "high cholesterol",
+        "diabetes": "diabetes",
+        "gout": "high uric acid (gout diet)",
+        "hypertension": "high blood pressure",
+        "hyperthyroid": "an overactive thyroid",
+        "hypothyroid": "an underactive thyroid",
+        "kidney": "kidney disease",
+        "potassium": "high potassium (potassium-rich foods held back)",
+        "triglycerides": "high triglycerides",
+        "vitaminD": "vitamin D deficiency"
+      },
+      "finding2": "Follows the rules for {{condition}}: your {{test}} was {{value}} {{unit}} on {{date}}.",
+      "foot": "A single result is not a diagnosis; your doctor confirms it. A newer normal result lifts these rules.",
+      "head": "Your lab results make this plan stricter",
+      "manage": "Your lab results",
+      "stale": "Added after this plan was made: regenerate the plan to apply it.",
+      "urgent": "A recent result ({{tests}}) is in the range where a doctor should see you today. We are not making new plans of this kind until you add a newer result. Follow this plan only if your doctor agrees."
+    },
     "labReportUpload": {
       "aPdfOrAPhoto": "A PDF or a photo. It is read by our AI provider to find the values and is not stored. You check every value before anything is saved.",
       "alsoOnTheReportNot": "Also on the report, not tracked by Ayura: {{value}} {{value2}}.",
@@ -1543,6 +1571,8 @@
       "irritability": "Irritability",
       "jointOrBodyAches": "Joint or body aches",
       "justYourBestGuessFor": "Just your best guess for now — right after this, a short Prakriti assessment confirms your true constitution, current imbalance (Vikriti), and Agni.",
+      "labHintText": "After setup you can add it, or upload the report, on the Progress page. Results such as HbA1c, kidney function and blood pressure make your plans safer. Optional: nothing changes without it.",
+      "labHintTitle": "Have a recent blood test?",
       "lessThan1Year": "Less than 1 year",
       "light": "Light",
       "littleOrNoExercise": "little or no exercise",

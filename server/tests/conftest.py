@@ -5,7 +5,7 @@ Ayura AI - Test Configuration and Fixtures (MongoDB Mocked)
 import pytest
 import sys
 import os
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -42,6 +42,10 @@ def mock_db():
     db.plan_history = AsyncMock()
     db.chat_sessions = AsyncMock()
     db.chat_messages = AsyncMock()
+    # Every plan path reads lab results (declared_profile); none recorded by default.
+    _labs = MagicMock()
+    _labs.find.return_value.sort.return_value.limit.return_value.to_list = AsyncMock(return_value=[])
+    db.lab_results = _labs
 
     app.dependency_overrides[get_mongodb] = lambda: db
     yield db

@@ -590,6 +590,9 @@ def energy_target(user_profile: dict, diet_prefs: dict) -> dict:
 
     from services.diet_clinical_notes import medication_matches
     k_raising = any(m["key"] == "potassium_raising" for m in medication_matches(user_profile)[0])
+    # A recent high blood potassium (lab_plan_rules) is the same instruction: no
+    # potassium minimum.
+    k_raising = k_raising or "high_potassium" in (user_profile.get("lab_flags") or [])
     targets = nutrient_targets(
         target, protein_target, protein_floor, conditions, age=age, weight_kg=weight_kg,
         pregnant_or_nursing=flag, gender=gender,

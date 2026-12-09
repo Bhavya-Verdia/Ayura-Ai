@@ -1707,6 +1707,34 @@
       "thisDeterministicScreenCoversDocumented": "Cet écran déterministe couvre uniquement les interactions médicament–plante documentées — l’absence d’avertissement ne garantit pas l’absence de risque. Consultez toujours un médecin qualifié ou un Vaidya agréé avant d’associer des médicaments à des plantes ayurvédiques.",
       "yourMedications": "Vos médicaments"
     },
+    "labNudge": {
+      "cta": "Ajouter les résultats d’analyse",
+      "dismiss": "Pas maintenant, masquer ceci",
+      "text": "Ajoutez-les pour rendre vos plans plus sûrs. Un résultat comme HbA1c, la fonction rénale ou la tension artérielle permet à votre alimentation, vos entraînements et vos plantes de suivre les bonnes précautions. Vous pouvez téléverser une photo ou un PDF du compte rendu. Facultatif, et rien ne change sans cela.",
+      "title": "Vous avez une analyse de sang récente ?"
+    },
+    "labPlan": {
+      "cond": {
+        "anaemia": "anémie",
+        "b12": "carence en vitamine B12",
+        "cholesterol": "cholestérol élevé",
+        "diabetes": "diabète",
+        "gout": "taux d’acide urique élevé (régime pour la goutte)",
+        "hypertension": "hypertension artérielle",
+        "hyperthyroid": "thyroïde hyperactive",
+        "hypothyroid": "thyroïde sous-active",
+        "kidney": "maladie rénale",
+        "potassium": "potassium élevé (aliments riches en potassium limités)",
+        "triglycerides": "triglycérides élevés",
+        "vitaminD": "carence en vitamine D"
+      },
+      "finding2": "Respecte les règles pour {{condition}} : votre {{test}} était de {{value}} {{unit}} le {{date}}.",
+      "foot": "Un seul résultat ne suffit pas pour poser un diagnostic ; c’est votre médecin qui le confirme. Un résultat normal plus récent annule ces règles.",
+      "head": "Vos résultats de laboratoire rendent ce plan plus strict",
+      "manage": "Vos résultats de laboratoire",
+      "stale": "Ajouté après la création de ce plan : régénérez le plan pour l’appliquer.",
+      "urgent": "Un résultat récent ({{tests}}) se situe dans la plage où un médecin devrait vous voir aujourd’hui. Nous ne créons pas de nouveaux plans de ce type tant que vous n’ajoutez pas un résultat plus récent. Suivez ce plan uniquement si votre médecin est d’accord."
+    },
     "labReportUpload": {
       "aPdfOrAPhoto": "Un PDF ou une photo. Il est lu par notre fournisseur d’IA pour trouver les valeurs et n’est pas stocké. Vous vérifiez chaque valeur avant l’enregistrement de quoi que ce soit.",
       "alsoOnTheReportNot": "Également sur le rapport, non suivi par Ayura : {{value}} {{value2}}.",
@@ -1977,6 +2005,8 @@
       "irritability": "Irritabilité",
       "jointOrBodyAches": "Douleurs articulaires ou corporelles",
       "justYourBestGuessFor": "Faites simplement votre meilleure estimation pour l’instant — juste après, une courte évaluation de Prakriti confirme votre constitution réelle, le déséquilibre actuel (Vikriti) et Agni.",
+      "labHintText": "Après la configuration, vous pourrez l’ajouter ou téléverser le compte rendu sur la page Progression. Des résultats comme HbA1c, la fonction rénale et la tension artérielle rendent vos plans plus sûrs. Facultatif : rien ne change sans cela.",
+      "labHintTitle": "Vous avez une analyse de sang récente ?",
       "lessThan1Year": "Moins de 1 an",
       "light": "Léger",
       "littleOrNoExercise": "peu ou pas d’exercice",

@@ -1707,6 +1707,34 @@
       "thisDeterministicScreenCoversDocumented": "此确定性筛查仅涵盖已记录的药物-草药相互作用 — 没有警告并不代表安全。将药物与阿育吠陀草药合用前，请务必咨询合格医生或注册 Vaidya。",
       "yourMedications": "您的药物"
     },
+    "labNudge": {
+      "cta": "添加化验结果",
+      "dismiss": "暂不，隐藏此项",
+      "text": "添加后可让你的方案更安全。像 HbA1c、肾功能或血压这样的结果，能让你的饮食、锻炼和草药遵循正确的注意事项。你可以上传报告照片或 PDF。可选，不添加也不会有任何变化。",
+      "title": "最近做过血检吗？"
+    },
+    "labPlan": {
+      "cond": {
+        "anaemia": "贫血",
+        "b12": "维生素B12缺乏",
+        "cholesterol": "高胆固醇",
+        "diabetes": "糖尿病",
+        "gout": "高尿酸（痛风饮食）",
+        "hypertension": "高血压",
+        "hyperthyroid": "甲状腺功能亢进",
+        "hypothyroid": "甲状腺功能减退",
+        "kidney": "肾病",
+        "potassium": "高钾（限制富钾食物）",
+        "triglycerides": "高甘油三酯",
+        "vitaminD": "维生素D缺乏"
+      },
+      "finding2": "符合{{condition}}的规则：您的{{test}}在{{date}}时为{{value}} {{unit}}。",
+      "foot": "单次结果不能作为诊断；需由医生确认。更新的正常结果会取消这些规则。",
+      "head": "您的化验结果使此计划更严格",
+      "manage": "您的化验结果",
+      "stale": "在制定此计划后添加：请重新生成计划以应用它。",
+      "urgent": "最近的结果（{{tests}}）处于需要医生今天就诊的范围内。在您添加更新的结果之前，我们不会再制定此类新计划。只有在医生同意时才遵循此计划。"
+    },
     "labReportUpload": {
       "aPdfOrAPhoto": "PDF 或照片。它会由我们的 AI 提供方读取以查找数值，且不会被存储。保存前请逐项核对每个数值。",
       "alsoOnTheReportNot": "报告中还有一项未被 Ayura 跟踪：{{value}} {{value2}}。",
@@ -1977,6 +2005,8 @@
       "irritability": "易怒",
       "jointOrBodyAches": "关节或身体疼痛",
       "justYourBestGuessFor": "先按您的最佳判断填写即可——接下来会通过简短的 Prakriti 评估确认您的真实体质、当前失衡（Vikriti）和 Agni。",
+      "labHintText": "设置完成后，你可以添加，或在进度页面上传报告。像 HbA1c、肾功能和血压这样的结果，能让你的方案更安全。可选：不添加也不会有任何变化。",
+      "labHintTitle": "最近做过血检吗？",
       "lessThan1Year": "少于 1 年",
       "light": "轻",
       "littleOrNoExercise": "很少或不运动",
