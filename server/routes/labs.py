@@ -6,7 +6,7 @@ One document per recorded result in `db.lab_results`. Results are read against
 corrected range applies to every result already recorded.
 """
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -51,6 +51,12 @@ async def user_results(db, user: UserDocument) -> list[dict]:
     cursor = db.lab_results.find({"user_id": user.id}).sort("taken_on", -1).limit(_MAX_RESULTS)
     docs = await cursor.to_list(length=_MAX_RESULTS)
     return [_out(d, user) for d in docs if d.get("test") in LAB_TESTS]
+
+
+def _latest_local_date() -> date:
+    """The latest date it is anywhere (UTC+14). The server runs on UTC, so a result an
+    Indian user took today was refused as 'in the future' until 05:30 IST."""
+    return (datetime.now(timezone.utc) + timedelta(hours=14)).date()
 
 
 @router.get("/catalogue")
@@ -112,7 +118,7 @@ async def add_result(
             status_code=422,
             detail=f"{spec['label']} is usually between {spec['min']} and {spec['max']} {spec['unit']} "
                    "— please check the value and the unit on your report.")
-    if body.taken_on > date.today() or body.taken_on.year < 1990:
+    if body.taken_on > _latest_local_date() or body.taken_on.year < 1990:
         raise HTTPException(status_code=422, detail="Enter the date the sample was taken.")
     if await db.lab_results.count_documents({"user_id": user.id}) >= _MAX_RESULTS:
         raise HTTPException(status_code=422, detail="Too many results recorded; delete some old ones first.")
@@ -164,7 +170,7 @@ async def add_results(
 ):
     """Save the rows the user confirmed from a report. Every row passes the same checks
     as a single result; one bad row refuses the batch, so nothing half-saves."""
-    if body.taken_on > date.today() or body.taken_on.year < 1990:
+    if body.taken_on > _latest_local_date() or body.taken_on.year < 1990:
         raise HTTPException(status_code=422, detail="Enter the date the sample was taken.")
     tests = [r.test for r in body.results]
     if len(set(tests)) != len(tests):

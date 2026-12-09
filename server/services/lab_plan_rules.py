@@ -136,7 +136,9 @@ def latest_recent(results: list[dict], today: Optional[date] = None) -> dict[str
         if cur is None or taken > cur["_taken"]:
             newest[r["test"]] = {**r, "_taken": taken}
     return {t: r for t, r in newest.items()
-            if timedelta(0) <= today - r["_taken"] <= timedelta(days=MAX_AGE_DAYS.get(t, _SLOW))}
+            # A day of slack: the date is the user's, `today` is UTC's, and in India a
+            # result taken today is 'tomorrow' to UTC until 05:30.
+            if timedelta(days=-1) <= today - r["_taken"] <= timedelta(days=MAX_AGE_DAYS.get(t, _SLOW))}
 
 
 def lab_findings(results: list[dict], *, sex: Optional[str] = None, pregnant: bool = False,
