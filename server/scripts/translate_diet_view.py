@@ -72,7 +72,7 @@ def ok(en: str, tr) -> bool:
             and en.count("·") == tr.count("·"))
 
 
-async def translate(lang: str, english: dict) -> dict:
+async def translate(lang: str, english: dict, system: str = SYSTEM, check=None) -> dict:
     from ai.llm_client import llm_client
 
     out: dict = {}
@@ -89,13 +89,13 @@ async def translate(lang: str, english: dict) -> dict:
                                          glossary=(f"\nUse these words: {GLOSSARY[lang]}."
                                                    if lang in GLOSSARY else ""),
                                          items=json.dumps(chunk, ensure_ascii=False, indent=1)),
-                    system_prompt=SYSTEM, json_mode=True, temperature=0.2, max_tokens=8000)
+                    system_prompt=system, json_mode=True, temperature=0.2, max_tokens=8000)
                 got = json.loads(raw).get("t") or {}
             except Exception as e:  # noqa: BLE001 — retried below
                 print(f"  {lang}: batch failed: {e}")
                 continue
             for k, v in got.items():
-                if k in chunk and ok(chunk[k], v):
+                if k in chunk and ok(chunk[k], v) and (check is None or check(v)):
                     out[k] = v.strip()
         todo = {k: v for k, v in english.items() if k not in out}
     if todo:

@@ -172,3 +172,27 @@ def test_the_prakriti_study_is_in_the_vaidya_packet():
     assert "without seeing the app's output" in packet
     # And the figures must come from the scorer, not be typed into the prose.
     assert f"currently {DOSHA_SCORING_VERSION}" in packet
+
+
+def test_every_language_translates_every_quiz_question():
+    """A self-report instrument is only as accurate as the reader's understanding of
+    it. Until 2026-12, six of the eight languages had 5 of 32 questions translated, so
+    a Kannada or Tamil speaker answered a mostly English quiz. The screen falls back to
+    English silently, so only this test notices."""
+    from scripts.translate_quiz_questions import in_script
+    locales = _SERVER.parent / "client" / "src" / "locales"
+    data = inst.instrument()
+    for lang in ("hi", "kn", "ta", "sa", "es", "fr", "de", "zh"):
+        quiz = json.loads((locales / f"{lang}.json").read_text(encoding="utf-8"))["quiz"]
+        check = in_script(lang)
+        for section, items in (("trait", data["traits"]), ("clarify", data["clarify"])):
+            for t in items:
+                got = quiz[section].get(t["id"])
+                assert got and got.get("q") and got.get("hint"), f"{lang}: {section}.{t['id']}"
+                for o in t["options"]:
+                    opt = got["opt"][o["value"]]
+                    assert opt.get("label") and opt.get("desc"), f"{lang}: {t['id']}.{o['value']}"
+                    assert check(opt["label"]) and check(opt["desc"]), f"{lang}: {t['id']}.{o['value']}"
+        for s in data["symptoms"]:
+            got = quiz["symptom"].get(s["id"])
+            assert got and got.get("label") and got.get("desc"), f"{lang}: symptom.{s['id']}"
