@@ -1390,22 +1390,48 @@ async def plan_freshness(
 ):
     """For each feature's latest plan: whether the person's health has changed since
     it was made in a way that feature reads, and what (services/plan_freshness)."""
-    from services.plan_freshness import FEATURE_KEYS, LABELS, changes, health_snapshot
+    from services.plan_freshness import (FEATURE_KEYS, LABELS, SEASON_FEATURES, changes,
+                                         health_snapshot, season_moved)
 
     now = health_snapshot(await declared_profile(db, user))
-    out = {}
+    latest = {}
     for plan_type in FEATURE_KEYS:
         doc = await db.plan_history.find_one(
             {"user_id": user.id, "plan_type": plan_type},
-            {"_id": 1, "health_snapshot": 1, "generated_at": 1}, sort=[("generated_at", -1)])
-        if not doc:
-            continue
-        moved = changes(plan_type, doc.get("health_snapshot"), now)
+            {"_id": 1, "health_snapshot": 1, "generated_at": 1, "plan_data.season": 1},
+            sort=[("generated_at", -1)])
+        if doc:
+            latest[plan_type] = doc
+
+    def _ts(doc):
+        g = doc.get("generated_at") if doc else None
+        if isinstance(g, str):
+            try:
+                g = datetime.fromisoformat(g.replace("Z", "+00:00"))
+            except ValueError:
+                return None
+        if isinstance(g, datetime) and g.tzinfo is None:
+            g = g.replace(tzinfo=timezone.utc)
+        return g if isinstance(g, datetime) else None
+
+    out = {}
+    for plan_type, doc in latest.items():
+        moved = list(changes(plan_type, doc.get("health_snapshot"), now) or [])
+        season = _season_context(doc) if plan_type in SEASON_FEATURES else None
+        if season_moved(season):
+            moved.append("season")
+        # The routine places the gym and yoga sessions in the day, so a gym or yoga
+        # plan made after it is one it has never seen.
+        if plan_type == "routine":
+            built = _ts(doc)
+            if built and any((_ts(latest.get(f)) or built) > built for f in ("gym", "yoga")):
+                moved.append("gym_yoga")
         out[plan_type] = {
             "plan_id": doc["_id"],
             "stale": bool(moved),
-            "changed": moved or [],
-            "changed_labels": [LABELS[k] for k in moved or []],
+            "changed": moved,
+            "changed_labels": [LABELS[k] for k in moved],
+            "season": season if "season" in moved else None,
         }
     return out
 

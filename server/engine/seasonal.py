@@ -86,3 +86,16 @@ def get_current_season(current_date: date = None) -> SeasonInfo:
             description="Early winter. Body strength and digestive fire are at their peak."
         )
 
+
+
+# The calendar above names three Ritus without their final -a (Hemant, Shishir,
+# Vasant); every season table in the engines is keyed on the classical form
+# (hemanta, shishira, vasanta). Looked up raw, those three seasons matched nothing,
+# so for half the year the diet brief said "no specific season provided" and yoga's
+# seasonal boost was silent. Read a season key through this.
+_RITU_KEYS = {"hemant": "hemanta", "shishir": "shishira", "vasant": "vasanta"}
+
+
+def ritu_key(season) -> str:
+    s = str(season or "").strip().lower()
+    return _RITU_KEYS.get(s, s)

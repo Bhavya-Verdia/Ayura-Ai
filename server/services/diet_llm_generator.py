@@ -8,6 +8,7 @@ plan with real Indian meal names, Pathya-Apathya, and classical text references.
 Knowledge constants, brief builder, and allergen scanner live in diet_brief_builder.py.
 The rule engine is retained as a fallback if the LLM call fails (see routes/plans.py).
 """
+from engine.seasonal import ritu_key
 from datetime import datetime, timezone
 
 from ai.llm_client import llm_client
@@ -192,7 +193,7 @@ async def _with_classical_context(brief: str, user_profile: dict, diet_prefs: di
     dominant_dosha_q = (user_profile.get("dominant_dosha") or "vata").lower()
     agni_type_q = (user_profile.get("agni_type") or "sama").lower()
     conditions_q = diet_conditions(user_profile, diet_prefs)
-    season = (user_profile.get("current_season") or "").lower()
+    season = ritu_key(user_profile.get("current_season"))
     rag_context_parts: list[str] = []
     try:
         # Query 1: dosha + agni general diet guidance

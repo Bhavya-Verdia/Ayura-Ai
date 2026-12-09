@@ -4,6 +4,7 @@ import random
 from datetime import datetime, timezone
 from pathlib import Path
 
+from engine.seasonal import ritu_key
 from services.diet_brief_builder import (
     diet_allergies as _diet_allergies,
     fasting_days_for as _fasting_days_for,
@@ -288,7 +289,7 @@ def filter_and_score_foods(user_profile: dict, diet_prefs: dict,
     agni_type = (user_profile.get("agni_type") or "sama").lower()
     ama = (user_profile.get("ama_indicator") or "none").lower()
     ojas = (user_profile.get("ojas_level") or "moderate").lower()
-    season = (user_profile.get("current_season") or "").lower()
+    season = ritu_key(user_profile.get("current_season"))
     bmi_cat = (user_profile.get("bmi_category") or "normal").lower()
     stress = (user_profile.get("stress_level") or "moderate").lower()
 
@@ -696,7 +697,7 @@ def generate_diet_plan(user_profile: dict, diet_prefs: dict,
     user_id = str(user_profile.get("id") or user_profile.get("_id") or "anon")
     dominant_dosha = (user_profile.get("dominant_dosha") or "vata").lower()
     agni_type = (user_profile.get("agni_type") or "sama").lower()
-    season = (user_profile.get("current_season") or "").lower()
+    season = ritu_key(user_profile.get("current_season"))
     fasting_days = {d.lower() for d in _fasting_days_for(user_profile, diet_prefs)}
 
     # The diet form's `gut_health_issue` is a disease too — acidity, constipation and

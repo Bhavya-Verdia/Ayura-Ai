@@ -210,3 +210,11 @@ def test_the_plan_effects_endpoint(mock_db):
     assert by["systolic_bp"]["already_declared"] is True
     assert [u["test"] for u in body["urgent"]] == ["potassium"]
     assert "gym" in body["blocked_features"] and "diet" not in body["blocked_features"]
+
+
+def test_a_result_taken_today_in_india_counts_before_utc_midnight():
+    """At 00:30 IST it is still yesterday in UTC; today's result must not be 'future'."""
+    utc_today = date(2026, 12, 9)
+    found = lr.lab_findings([_r("hba1c", 8.0, "2026-12-10")], today=utc_today)
+    assert found["conditions"] == ["diabetes_type2"]
+    assert lr.lab_findings([_r("hba1c", 8.0, "2026-12-12")], today=utc_today)["conditions"] == []

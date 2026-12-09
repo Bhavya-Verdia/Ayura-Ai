@@ -4,6 +4,7 @@ import random
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from engine.seasonal import ritu_key
 from services.plan_id import new_plan_id
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -1028,7 +1029,7 @@ _RITUCHARYA_YOGA = {
 def _get_season_boost(season_str) -> dict:
     if not season_str:
         return {}
-    s = str(season_str).lower()
+    s = ritu_key(season_str)
     for key, val in _RITUCHARYA_YOGA.items():
         if key in s:
             return val

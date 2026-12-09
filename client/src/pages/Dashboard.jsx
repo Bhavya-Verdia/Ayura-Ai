@@ -184,7 +184,7 @@ function RitucharyaCard() {
         </div>
         {data.risk_level && (
           <span className={`dash-ritu-risk dash-ritu-risk--${data.risk_level}`}>
-            {data.dominant_dosha ? `${data.dominant_dosha} season` : `${data.risk_level} risk`}
+            {data.dominant_dosha && data.dominant_dosha !== 'none' ? `${data.dominant_dosha} season` : `${data.risk_level} risk`}
           </span>
         )}
       </div>
@@ -367,7 +367,7 @@ function PrakritiRescoreBanner() {
       transition={{ duration: 0.3 }}
     >
       <span className="dash-verify-icon"><RefreshCw size={18} strokeWidth={2} /></span>
-      <div className="dash-verify-body"><Trans i18nKey="ui.dashboard.n0WeVeImprovedHow" defaults={"<0>We've improved how constitutions are scored.</0> Your Prakriti was calculated with an earlier version that could overstate a secondary dosha. Retake the 2-minute assessment to update it."} components={[<strong />]} /></div>
+      <div className="dash-verify-body"><Trans i18nKey="ui.dashboard.n0WeVeImprovedHow" defaults={"<0>We've improved how constitutions are scored.</0> Your Prakriti was calculated with an earlier version that could overstate a secondary dosha. Retake the 5-minute assessment to update it."} components={[<strong />]} /></div>
       <button className="dash-verify-btn" onClick={() => navigate('/dosha-quiz')}>{tr('ui.dashboard.retake', 'Retake')}</button>
       <button className="dash-verify-dismiss" onClick={() => setDismissed(true)} aria-label={tr('ui.dashboard.dismiss', 'Dismiss')}>✕</button>
     </m.div>

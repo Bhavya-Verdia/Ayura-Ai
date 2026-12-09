@@ -5,6 +5,7 @@ allergen-scanning utilities.  Extracted from diet_llm_generator.py so the
 knowledge constants and brief logic are independently testable and importable.
 """
 
+from engine.seasonal import ritu_key
 from services.ahara_safety import _canon_condition, _COND_CANON, _term_in_text
 from services.diet_condition_foods import condition_food_rules
 
@@ -770,7 +771,7 @@ def build_brief(user_profile: dict, diet_prefs: dict) -> str:
     age = user_profile.get("age") or "unknown"
     gender = (user_profile.get("gender") or "not specified").title()
     is_pregnant = user_profile.get("pregnancy_or_nursing") or False
-    season = (user_profile.get("current_season") or "").lower()
+    season = ritu_key(user_profile.get("current_season"))
     stress = (user_profile.get("stress_level") or "moderate").lower()
     sleep = (user_profile.get("sleep_quality") or "moderate").lower()
     bmi = (user_profile.get("bmi_category") or "normal").lower()

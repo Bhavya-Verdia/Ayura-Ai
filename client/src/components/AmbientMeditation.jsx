@@ -100,29 +100,40 @@ const random = () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
 const rnd = (a, b) => a + random() * (b - a)
-const SPRITES = Array.from({ length: 22 }, (_, i) => {
-  const kind = PATTERN[i % PATTERN.length]
-  // Auth/onboarding pages centre a form card and these glyphs float IN FRONT of
-  // the page (z-index 2), so keep them in the empty LEFT/RIGHT gutters — clear of
-  // the card. Tight ranges + small drift below keep them off the card edges.
-  // The right bound stops short of the edge because `left` positions the sprite's
-  // LEFT edge — pushing it past ~95vw clipped glyphs in half against the
-  // overflow:hidden container.
-  const left = i % 2 === 0 ? rnd(1.5, 18) : rnd(80, 94.5)
-  return {
-    id: i,
-    kind,
-    left,                                           // vw
-    // ONE size for both kinds: `size` is a HEIGHT, and both glyphs fill their
-    // viewBox vertically, so an Om and an asana drawn at the same value render at
-    // the same visual height (the asana is simply narrower, at ~0.83 aspect).
-    size: rnd(34, 54),
-    duration: rnd(22, 40),                          // s — slow float, but visibly moving
-    delay: -rnd(0, 40),                             // negative → mid-flight on first paint
-    drift: rnd(-26, 26),                            // px lateral sway (small — stay in the gutter)
-    spin: rnd(-10, 10),                             // deg gentle rotate
-    peak: kind === 'om' ? rnd(0.7, 0.95) : rnd(0.62, 0.85),
-  }
+// Lanes, not free placement. Twenty-two sprites dropped at random x with random
+// speeds in two 16vw gutters met each other constantly, and the overlaps read as
+// clumps (an Om sitting on a figure). Each gutter has three lanes; a lane's sprites
+// share one speed and are evenly spaced in time, so they never catch each other,
+// and neighbouring lanes are ~6.5vw apart with only a small sway.
+const LANES = [
+  [3, 9.5, 16],          // left gutter, vw
+  [81.5, 88, 94],        // right gutter (a sprite's LEFT edge: past ~95vw it clips)
+]
+const PER_LANE = [4, 4, 3]
+const SPRITES = []
+LANES.forEach((side, sideIdx) => {
+  side.forEach((x, laneIdx) => {
+    const n = PER_LANE[laneIdx]
+    const duration = rnd(28, 40)                    // s — one speed per lane
+    const phase = rnd(0, duration / n)              // lanes out of step with each other
+    for (let k = 0; k < n; k++) {
+      const i = SPRITES.length
+      const kind = PATTERN[(i + sideIdx) % PATTERN.length]
+      SPRITES.push({
+        id: i,
+        kind,
+        left: x + rnd(-0.8, 0.8),                   // vw
+        // ONE size for both kinds: `size` is a HEIGHT, and both glyphs fill their
+        // viewBox vertically, so an Om and an asana render at the same height.
+        size: rnd(34, 50),
+        duration,
+        delay: -(phase + (k * duration) / n),       // negative → mid-flight on first paint
+        drift: rnd(-10, 10),                        // px lateral sway (stay in the lane)
+        spin: rnd(-8, 8),                           // deg gentle rotate
+        peak: kind === 'om' ? rnd(0.7, 0.95) : rnd(0.62, 0.85),
+      })
+    }
+  })
 })
 
 export default function AmbientMeditation() {

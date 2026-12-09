@@ -26,7 +26,7 @@ USER_PROMPT_TEMPLATE = """
 Given this user profile, generated gym plan, and knowledge context, provide enrichment data in this exact JSON schema:
 
 {
-  "plan_title": "Personalized [dosha] [goal] Plan for [name]",
+  "plan_title": "a short title naming the dosha and the goal (no person's name)",
   "plan_description": "2-3 sentence motivating overview specific to this user's profile",
   "weekly_focus_notes": {
     "Monday": "1 sentence coaching tip for this day's focus",

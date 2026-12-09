@@ -187,3 +187,4 @@
 /* Selected chip is the deep green in light mode — black text is 3.48:1. See the
    matching override in HealthTimeline.css / Onboarding.css. Audit 2026-07-27. */
 [data-theme='light'] .onb-chip.selected { color: #fff; }
+.settings-field-note { font-size: 0.82rem; color: var(--text-secondary, inherit); opacity: 0.85; margin: 6px 0 4px; }
