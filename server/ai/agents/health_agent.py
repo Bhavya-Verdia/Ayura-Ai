@@ -267,12 +267,58 @@ def build_tools(db, user, active_plans: dict, actions: dict):
                             f"(V{sc.get('vata','?')}/P{sc.get('pitta','?')}/K{sc.get('kapha','?')})")
         return "Recent Vikriti check-ins:\n" + "\n".join(rows)
 
-    return [get_plan_detail, set_reminder, check_my_medicine_interactions, adapt_plan, get_health_trend]
+    @tool
+    async def log_meal(slot: str, status: str, swapped_with: str = "") -> str:
+        """Log one of TODAY's planned meals in the user's diet plan. slot is one of
+        breakfast, lunch, snack, dinner, special_drink. status is one of eaten,
+        partly, skipped, swapped (swapped_with = what they ate instead). Call only
+        when the user says they ate, skipped or replaced a meal today."""
+        from services.chat_logging import log_meal_today
+        try:
+            msg = await log_meal_today(db, user, slot, status, swapped_with)
+        except Exception as exc:
+            logger.error("agent log_meal failed: %s", exc)
+            return "Could not log the meal due to a server error."
+        if msg.startswith("Logged"):
+            actions.setdefault("logged", []).append("meal")
+        return msg
+
+    @tool
+    async def log_workout(exercise: str, sets: list[dict] | None = None,
+                          minutes: float | None = None, effort: str = "") -> str:
+        """Log an exercise from TODAY's gym session. exercise = its name as the user
+        said it. sets = [{"kg": 40, "reps": 8}, ...] (kg 0 for bodyweight); minutes
+        for cardio/conditioning. effort is easy, right or hard if they said how it
+        felt. Never invent sets the user did not state; ask instead."""
+        from services.chat_logging import log_workout_today
+        try:
+            msg = await log_workout_today(db, user, exercise, sets, minutes, effort)
+        except Exception as exc:
+            logger.error("agent log_workout failed: %s", exc)
+            return "Could not log the exercise due to a server error."
+        if msg.startswith("Logged"):
+            actions.setdefault("logged", []).append("workout")
+        return msg
+
+    @tool
+    async def get_lab_results() -> str:
+        """Read the user's recorded lab results (latest per test, with the published
+        range each falls in). Use for any question about their blood tests, sugar,
+        HbA1c, thyroid, cholesterol, vitamin D, haemoglobin, kidney values, BP."""
+        from services.chat_logging import lab_summary
+        try:
+            return await lab_summary(db, user)
+        except Exception as exc:
+            logger.error("agent get_lab_results failed: %s", exc)
+            return "Could not read lab results right now."
+
+    return [get_plan_detail, set_reminder, check_my_medicine_interactions, adapt_plan, get_health_trend,
+            log_meal, log_workout, get_lab_results]
 
 
 def build_system_prompt(user, active_plans: dict, knowledge: str = "", history_summary: str = "") -> str:
     from services.chat_service import summarize_user_health, summarize_plans_for_chat, build_today_detail
-    today = build_today_detail(active_plans)
+    today = build_today_detail(active_plans, getattr(user, "timezone", None))
     knowledge_block = f"\n=== RELEVANT AYURVEDIC KNOWLEDGE ===\n{knowledge.strip()}\n" if (knowledge or "").strip() else ""
     earlier_block = (
         f"\n=== EARLIER IN THIS CONVERSATION (summary) ===\n{history_summary.strip()}\n"
@@ -287,7 +333,12 @@ def build_system_prompt(user, active_plans: dict, knowledge: str = "", history_s
         "something: get_plan_detail (a specific week/day/item NOT already in the summary or TODAY block "
         "below), check_my_medicine_interactions (drug/herb safety — ALWAYS call it when they ask whether a "
         "herb is safe with their medicine, passing that herb, and report what it finds), set_reminder / adapt_plan (take an "
-        "action), get_health_trend (their check-in progress).\n"
+        "action), get_health_trend (their check-in progress), "
+        "log_meal / log_workout (when they tell you what they ate or trained TODAY — log it, then confirm "
+        "in one line), get_lab_results (any question about their blood tests or reports).\n"
+        "- Lab results are readings against published ranges, never a diagnosis: say 'in the range used to "
+        "diagnose X', never 'you have X'. Never change their plan or medicines because of a value; an "
+        "URGENT value means telling them to contact a doctor today.\n"
         "- Do NOT call a tool for general Ayurvedic knowledge questions (e.g. 'which yoga poses help "
         "ankylosing spondylitis', 'what is Vata', 'foods for better digestion'). Answer those DIRECTLY "
         "from your knowledge and the RELEVANT AYURVEDIC KNOWLEDGE block, in a single reply.\n"
@@ -375,6 +426,9 @@ async def stream_health_agent(db, user, active_plans: dict, user_message: str,
         "check_my_medicine_interactions": "Checking for drug-herb interactions…",
         "adapt_plan": "Regenerating your plan…",
         "get_health_trend": "Reviewing your check-in history…",
+        "log_meal": "Logging your meal…",
+        "log_workout": "Logging your workout…",
+        "get_lab_results": "Reading your lab results…",
     }
     agent = create_react_agent(_get_llm(), tools)
 

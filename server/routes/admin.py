@@ -91,3 +91,26 @@ async def admin_feedback(db: AsyncIOMotorDatabase = Depends(get_mongodb)):
         }
         for f in feedbacks
     ]
+
+
+@router.get("/chat-ratings")
+async def admin_chat_ratings(db: AsyncIOMotorDatabase = Depends(get_mongodb)):
+    """Rated assistant replies, newest first, each with the question it answered,
+    so a thumbs-down can be read against what was asked. Counts cover every rating."""
+    up = await db.chat_messages.count_documents({"feedback.rating": "up"})
+    down = await db.chat_messages.count_documents({"feedback.rating": "down"})
+    rated = await db.chat_messages.find(
+        {"feedback.rating": {"$in": ["up", "down"]}}).sort("feedback.at", -1).limit(100).to_list(length=100)
+    out = []
+    for m in rated:
+        question = await db.chat_messages.find_one(
+            {"session_id": m["session_id"], "user_id": m["user_id"], "role": "user",
+             "timestamp": {"$lt": m["timestamp"]}}, sort=[("timestamp", -1)])
+        fb = m.get("feedback") or {}
+        out.append({
+            "id": str(m["_id"]), "rating": fb.get("rating"), "comment": fb.get("comment"),
+            "rated_at": fb["at"].isoformat() if hasattr(fb.get("at"), "isoformat") else None,
+            "question": ((question or {}).get("content") or "")[:1000],
+            "reply": (m.get("content") or "")[:2000],
+        })
+    return {"up": up, "down": down, "ratings": out}

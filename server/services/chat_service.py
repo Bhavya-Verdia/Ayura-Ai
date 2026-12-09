@@ -6,6 +6,7 @@ endpoint (POST /chat/message) and the WebSocket handler (/chat/ws/{session_id}).
 
 from __future__ import annotations
 
+import uuid
 import re
 import asyncio
 from datetime import datetime, timezone
@@ -298,11 +299,13 @@ def summarize_plans_for_chat(active_plans: dict) -> str:
     return "\n".join(lines) if lines else "No wellness plans generated yet — suggest the user generate them from the dashboard."
 
 
-def build_today_detail(active_plans: dict) -> str:
+def build_today_detail(active_plans: dict, tz_name: str | None = None) -> str:
     """Today-specific detail (this weekday's actual workout + medicine schedule) so
     the assistant can answer 'what exactly is my workout / meds today' precisely,
     without a separate lookup round-trip."""
-    today = datetime.now(timezone.utc).strftime("%A")  # e.g. "Wednesday"
+    # The user's weekday, not the server's: in IST the UTC day is yesterday until 05:30.
+    from services.chat_logging import user_now
+    today = user_now(tz_name).strftime("%A")  # e.g. "Wednesday"
     out: list[str] = []
 
     g = _section(active_plans.get("gym") or {}, "gym")
@@ -337,14 +340,16 @@ def build_today_detail(active_plans: dict) -> str:
 
 
 async def save_message(db, user_id: str, session_id: str, role: str, content: str,
-                       sources: list | None = None, attachment: dict | None = None) -> None:
+                       sources: list | None = None, attachment: dict | None = None) -> str | None:
     """Persist a chat message and upsert the session document. An attachment's
     extracted text is kept on the message (never the file), so later turns can
     still refer to it and deleting the chat deletes it."""
     if db is None:
-        return
+        return None
     now = datetime.now(timezone.utc)
     doc = {
+        # A string id the client can send back with a rating (see /chat/messages/{id}/feedback).
+        "_id": uuid.uuid4().hex,
         "user_id": user_id,
         "session_id": session_id,
         "role": role,
@@ -364,6 +369,7 @@ async def save_message(db, user_id: str, session_id: str, role: str, content: st
         },
         upsert=True,
     )
+    return doc["_id"]
 
 
 # --- Rolling conversation summary (long-session memory) ----------------------
@@ -505,7 +511,7 @@ def build_chat_prompt(
     """Build the LLM prompt for the chat message."""
     health_profile = summarize_user_health(user)
     plans_summary = summarize_plans_for_chat(active_plans)
-    today_detail = build_today_detail(active_plans)
+    today_detail = build_today_detail(active_plans, getattr(user, "timezone", None))
 
     persona = (
         "You are Ayura, the user's personal Ayurvedic health assistant and agent. You have "
