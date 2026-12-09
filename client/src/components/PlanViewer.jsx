@@ -12,6 +12,7 @@ import { DietView } from './planViews/DietView'
 import { RemedyView } from './planViews/RemedyView'
 import { MedicineView } from './planViews/MedicineView'
 import { RoutineView } from './planViews/RoutineView'
+import { PlanStaleNote } from './planViews/PlanStaleNote'
 
 import { tr } from '../lib/tr'
 const SECTION_ICONS = {
@@ -170,6 +171,11 @@ export default function PlanViewer({ plan: rawPlan, planType, onRegenerate, onPl
             <span>{plan.daily_tip}</span>
           </div>
         </m.div>
+      )}
+
+      {planType && (
+        <PlanStaleNote planType={planType} onRegenerate={onRegenerate}
+          planIds={[rawPlan.id, rawPlan.plan_id, plan.id, plan.plan_id]} />
       )}
 
       {/* ── Panchakarma dedicated view ── */}

@@ -565,6 +565,7 @@ async def _run_plan_job(
             await cache_manager.set_plan(plan_type, cache_params, full_plan_data)
 
         history = PlanHistoryDocument(
+            health_snapshot=_health_snapshot(user_profile),
             _id=plan_id, user_id=user_id, plan_type=plan_type,
             generation_method=req_mode,
             model_used=full_plan_data.get("model_used"),
@@ -740,6 +741,7 @@ async def _enqueue_plan(
             cached_plan["generated_at"] = datetime.now(timezone.utc).isoformat()
             plan_id = str(uuid.uuid4())
             history = PlanHistoryDocument(
+                health_snapshot=_health_snapshot(user_profile),
                 _id=plan_id, user_id=user.id, plan_type=plan_type,
                 generation_method=req.mode,
                 model_used=cached_plan.get("model_used"),
@@ -839,3 +841,8 @@ async def _fetch_other_plans(db: AsyncIOMotorDatabase, user_id: str, current_typ
     async for doc in db.plan_history.aggregate(pipeline):
         context[f"{doc['_id']}_plan"] = doc.get("plan_data", {})
     return context
+
+
+def _health_snapshot(profile):
+    from services.plan_freshness import health_snapshot
+    return health_snapshot(profile)

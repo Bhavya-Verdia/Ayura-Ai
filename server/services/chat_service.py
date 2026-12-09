@@ -702,6 +702,7 @@ async def _adapt_plans(db, user_id: str, plan_types: list[str], feedback: str) -
             }
             plan_id = str(uuid.uuid4())
             history = PlanHistoryDocument(
+                health_snapshot=_health_snapshot(user_profile),
                 _id=plan_id, user_id=user_id, plan_type=plan_type,
                 generation_method="agentic", model_used=full_plan_data.get("model_used"),
                 plan_data=full_plan_data, generated_at=datetime.now(timezone.utc)
@@ -768,3 +769,8 @@ def extract_xml_tags(text: str) -> tuple[str, list[str], list[str], list[dict]]:
     text = re.sub(r"<reminder>.*?</reminder>", "", text, flags=re.IGNORECASE | re.DOTALL)
 
     return text.strip(), symptoms, plans, reminders
+
+
+def _health_snapshot(profile):
+    from services.plan_freshness import health_snapshot
+    return health_snapshot(profile)

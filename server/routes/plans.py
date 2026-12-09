@@ -110,6 +110,7 @@ async def generate_yoga_plan(
         model_used = enriched_plan.get("enrichment_model", "services.yoga_plan_engine")
 
         history = PlanHistoryDocument(
+            health_snapshot=_health_snapshot(user_profile),
             _id=plan_id,
             user_id=user.id,
             plan_type="yoga",
@@ -317,6 +318,7 @@ async def generate_diet_plan(
         model_used = enriched_plan.get("enrichment_model", "services.diet_plan_engine")
 
         history = PlanHistoryDocument(
+            health_snapshot=_health_snapshot(user_profile),
             _id=plan_id,
             user_id=user.id,
             plan_type="diet",
@@ -603,6 +605,7 @@ async def _build_routine(db, user, force_regenerate: bool = False, carry_coachin
         model_used = enriched_plan.get("enrichment_model", "services.routine_engine")
 
         history = PlanHistoryDocument(
+            health_snapshot=_health_snapshot(user_profile),
             _id=plan_id,
             user_id=user.id,
             plan_type="routine",
@@ -812,6 +815,7 @@ async def generate_gym_plan(
         model_used = enriched_plan.get("enrichment_model", "services.gym_plan_engine")
 
         history = PlanHistoryDocument(
+            health_snapshot=_health_snapshot(user_profile),
             _id=plan_id,
             user_id=user.id,
             plan_type="gym",
@@ -899,6 +903,7 @@ async def generate_panchakarma_plan(
         model_used = enriched_plan.get("enrichment_model", "services.panchakarma_engine")
 
         history = PlanHistoryDocument(
+            health_snapshot=_health_snapshot(user_profile),
             _id=plan_id,
             user_id=user.id,
             plan_type="panchakarma",
@@ -1027,6 +1032,7 @@ async def generate_remedies_plan(
         model_used = enriched_plan.get("enrichment_model", "rule_based")
 
         history = PlanHistoryDocument(
+            health_snapshot=_health_snapshot(user_profile),
             _id=plan_id,
             user_id=user.id,
             plan_type="remedies",
@@ -1091,6 +1097,7 @@ async def generate_medicines_plan(
         model_used = enriched_plan.get("enrichment_model", "services.remedy_engine")
 
         history = PlanHistoryDocument(
+            health_snapshot=_health_snapshot(user_profile),
             _id=plan_id,
             user_id=user.id,
             plan_type="medicines",
@@ -1222,6 +1229,7 @@ async def stream_holistic_plan(
                 "id": plan_id,
             }
             history = PlanHistoryDocument(
+                health_snapshot=_health_snapshot(user_profile),
                 _id=plan_id, user_id=user.id, plan_type="holistic",
                 generation_method="agentic", model_used="engine+enricher",
                 plan_data=full_plan_data, generated_at=datetime.now(timezone.utc)
@@ -1313,6 +1321,33 @@ def _season_context(doc: dict) -> dict | None:
     built = str(stamped).lower() if stamped else get_current_season(generated.date()).name.lower()
     now = get_current_season()
     return {"built_for": built, "now": now.name.lower(), "now_english": now.english_name}
+
+
+@router.get("/freshness")
+async def plan_freshness(
+    user: UserDocument = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb),
+):
+    """For each feature's latest plan: whether the person's health has changed since
+    it was made in a way that feature reads, and what (services/plan_freshness)."""
+    from services.plan_freshness import FEATURE_KEYS, LABELS, changes, health_snapshot
+
+    now = health_snapshot(await declared_profile(db, user))
+    out = {}
+    for plan_type in FEATURE_KEYS:
+        doc = await db.plan_history.find_one(
+            {"user_id": user.id, "plan_type": plan_type},
+            {"_id": 1, "health_snapshot": 1, "generated_at": 1}, sort=[("generated_at", -1)])
+        if not doc:
+            continue
+        moved = changes(plan_type, doc.get("health_snapshot"), now)
+        out[plan_type] = {
+            "plan_id": doc["_id"],
+            "stale": bool(moved),
+            "changed": moved or [],
+            "changed_labels": [LABELS[k] for k in moved or []],
+        }
+    return out
 
 
 @router.get("/history")
@@ -1613,3 +1648,7 @@ async def report_reaction(
     return {"status": "recorded", "severity": severity,
             "message": "Reaction logged. We've added it to your timeline — please consult a physician if symptoms persist or worsen."}
 
+
+def _health_snapshot(profile):
+    from services.plan_freshness import health_snapshot
+    return health_snapshot(profile)

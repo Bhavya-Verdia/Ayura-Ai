@@ -594,6 +594,8 @@ const Dashboard = () => {
     },
     onSuccess: (result) => {
       const isFirstPlan = Object.keys(plans).length === 0
+      // The new plan is built from today's health details, so it is no longer stale.
+      queryClient.invalidateQueries({ queryKey: ['plans', 'freshness'] })
       queryClient.setQueryData(['plans-history'], old => ({
         ...old,
         [result.typeId]: { data: result.data, created_at: new Date().toISOString() }

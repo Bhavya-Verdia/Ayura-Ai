@@ -2900,6 +2900,21 @@
       "yourMedication": "{{herb}} × आपकी दवा",
       "yourMedicinesAndThisPlan": "आपकी दवाएँ और यह योजना"
     },
+    "planStale": {
+      "agni": "आपका पाचन (अग्नि)",
+      "allergies": "आपकी एलर्जी",
+      "ama": "आपके शरीर में आम (Ama) का स्तर",
+      "conditions": "आपकी स्वास्थ्य स्थितियाँ",
+      "injuries": "आपकी चोटें",
+      "medications": "आपकी दवाएँ",
+      "ojas": "आपका ओजस स्तर",
+      "prakriti": "आपकी प्रकृति",
+      "pregnancy": "आपकी गर्भावस्था की स्थिति",
+      "text2": "इस योजना के बनने के बाद बदला है: {{what}}। योजना में अभी तक यह नहीं दिखता।",
+      "update": "योजना अपडेट करें",
+      "vikriti": "आपका वर्तमान असंतुलन (विकृति)",
+      "weight": "आपका वजन"
+    },
     "planViewer": {
       "classicalBasis": "शास्त्रीय आधार",
       "importantSafetyMedicalNotes": "महत्वपूर्ण सुरक्षा और चिकित्सीय नोट्स",
