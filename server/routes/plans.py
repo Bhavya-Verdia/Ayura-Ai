@@ -1346,6 +1346,20 @@ def _season_context(doc: dict) -> dict | None:
     return {"built_for": built, "now": now.name.lower(), "now_english": now.english_name}
 
 
+@router.get("/week-load")
+async def week_load(
+    user: UserDocument = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb),
+):
+    """Days where the current gym plan's strength session and the yoga plan's strong
+    session fall together (services/week_load). Empty unless both plans exist."""
+    from services.week_load import clashes, latest_pair
+    gym, yoga = await latest_pair(db, user.id)
+    if not gym or not yoga:
+        return {"clashes": [], "easier_days": []}
+    return clashes(gym, yoga)
+
+
 @router.get("/history")
 async def get_plan_history(
     user: UserDocument = Depends(get_current_user),

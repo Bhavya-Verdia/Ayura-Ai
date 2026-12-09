@@ -7118,3 +7118,13 @@
   line-height: 1.5;
   color: var(--ayura-muted);
 }
+
+/* ── Gym and yoga hard on the same day ── */
+.week-load-note {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin: 0 0 18px; padding: 12px 16px; border-radius: 12px;
+  background: rgba(230,162,60,0.07); border: 1px solid rgba(230,162,60,0.28);
+  font-size: 0.85rem; line-height: 1.5;
+}
+.week-load-note svg { color: var(--ayura-amber, #e6a23c); flex-shrink: 0; margin-top: 2px; }
+.week-load-note p { margin: 0; }
