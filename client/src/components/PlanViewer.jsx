@@ -12,6 +12,7 @@ import { DietView } from './planViews/DietView'
 import { RemedyView } from './planViews/RemedyView'
 import { MedicineView } from './planViews/MedicineView'
 import { RoutineView } from './planViews/RoutineView'
+import { LabPlanNote } from './planViews/LabPlanNote'
 
 import { tr } from '../lib/tr'
 const SECTION_ICONS = {
@@ -171,6 +172,8 @@ export default function PlanViewer({ plan: rawPlan, planType, onRegenerate, onPl
           </div>
         </m.div>
       )}
+
+      {planType && <LabPlanNote planType={planType} generatedAt={rawPlan.generated_at || plan.generated_at} />}
 
       {/* ── Panchakarma dedicated view ── */}
       {planType === 'panchakarma' && plan.clinical_decisions && (

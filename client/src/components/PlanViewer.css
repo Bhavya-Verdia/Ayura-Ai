@@ -7118,3 +7118,19 @@
   line-height: 1.5;
   color: var(--ayura-muted);
 }
+
+/* ── What recent lab results change in this plan ── */
+.lab-plan-note {
+  margin: 0 0 18px; padding: 12px 16px; border-radius: 12px;
+  background: rgba(92,171,116,0.07); border: 1px solid rgba(92,171,116,0.22);
+  font-size: 0.84rem; line-height: 1.5;
+}
+.lab-plan-note--urgent { background: rgba(251,113,133,0.07); border-color: rgba(251,113,133,0.3); }
+.lab-plan-note-urgent { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; color: var(--ayura-rose); font-weight: 600; }
+.lab-plan-note-urgent svg { flex-shrink: 0; margin-top: 3px; }
+.lab-plan-note-head { display: flex; gap: 7px; align-items: center; margin: 0 0 6px; font-weight: 600; color: var(--ayura-teal); }
+.lab-plan-note-list { margin: 0 0 6px; padding-left: 20px; }
+.lab-plan-note-list li { margin: 2px 0; }
+.lab-plan-note-stale { color: var(--ayura-amber); font-weight: 600; }
+.lab-plan-note-foot { margin: 0; color: var(--ayura-muted); font-size: 0.78rem; }
+.lab-plan-note-link { color: var(--ayura-teal); font-weight: 600; }

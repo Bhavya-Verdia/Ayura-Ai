@@ -89,6 +89,10 @@ async def _check_plan_cache(db: AsyncIOMotorDatabase, user_id: str, plan_type: s
         #
         # `medical_history` is the single largest input to a plan and belongs first.
         "conditions": sorted(str(c).lower() for c in (user_profile.get("medical_history") or [])),
+        # Lab results reach the plan as conditions (above, by band, not raw value) and
+        # as these narrow flags; an urgent result withholds rather than changes.
+        "lab_flags": sorted(user_profile.get("lab_flags") or []),
+        "lab_urgent": sorted(user_profile.get("lab_urgent") or []),
         "medications": sorted(str(m).lower() for m in (user_profile.get("current_medications") or [])),
 
         # The body. `weight_kg` is bucketed to 2 kg because it is the one field here
@@ -306,11 +310,28 @@ async def _load_feature_preferences(db: AsyncIOMotorDatabase, user_id: str, plan
 async def declared_profile(db: AsyncIOMotorDatabase, user: UserDocument,
                            prefs_doc: dict | None = None) -> dict:
     """The user's profile as every plan path must see it: the stored document plus
-    what the preference forms declared about health (`with_gut_condition`)."""
+    what the preference forms declared about health (`with_gut_condition`) plus what
+    their recent lab results imply (`lab_plan_rules`: stricter only, never looser)."""
     from services.diet_brief_builder import with_gut_condition
+    from services.lab_plan_rules import lab_profile, merge_into_profile
     if prefs_doc is None:
         prefs_doc = await db.user_preferences.find_one({"user_id": user.id}) or {}
-    return with_gut_condition(user.model_dump(), prefs_doc)
+    profile = with_gut_condition(user.model_dump(), prefs_doc)
+    try:
+        found = await lab_profile(db, user)
+    except Exception as exc:  # a lab read must never stop a plan
+        from core.logger import logger
+        logger.warning("lab findings unavailable for %s: %s", user.id, exc)
+        return profile
+    return merge_into_profile(profile, found)
+
+
+def assert_not_lab_blocked(profile: dict, plan_type: str) -> None:
+    """Raise 403 while an urgent lab result stands and the feature is one it withholds."""
+    from services.lab_plan_rules import lab_block_reason
+    reason = lab_block_reason(profile, plan_type)
+    if reason:
+        raise HTTPException(status_code=403, detail=reason)
 
 
 async def _generate_feature_via_engine(
@@ -342,6 +363,10 @@ async def _generate_feature_via_engine_impl(
     On failure returns a safe empty value so one feature failing never aborts a
     holistic plan.
     """
+    from services.lab_plan_rules import lab_block_reason
+    lab_reason = lab_block_reason(user_profile, plan_type)
+    if lab_reason:
+        return {"error": lab_reason, "blocked": True, "blocked_by": "lab_result"}
     from engine.seasonal import get_current_season
     season_info = get_current_season()
     profile = {**user_profile, "current_season": season_info.name.lower()}
@@ -665,6 +690,7 @@ async def _enqueue_plan(
 
     # ── Build User Profile Dict ───────────────────────────────────────────────
     declared = await declared_profile(db, user)
+    assert_not_lab_blocked(declared, plan_type)
     user_profile = {
         "_user_id": user.id,
         "name": user.name,
@@ -687,6 +713,10 @@ async def _enqueue_plan(
         "dosha_key_signals": user.dosha_key_signals or [],
         "checkin_count": user.checkin_count or 0,
         "medical_history": declared["medical_history"] or [],
+        "lab_conditions": declared.get("lab_conditions") or [],
+        "lab_flags": declared.get("lab_flags") or [],
+        "lab_urgent": declared.get("lab_urgent") or [],
+        "lab_findings": declared.get("lab_findings") or [],
         # Hard-exclusion lists — applied deterministically, never passed to LLM alone
         "allergies": user.allergies or [],
         "injuries_or_limitations": user.injuries_or_limitations or [],

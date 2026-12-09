@@ -1702,6 +1702,28 @@
       "thisDeterministicScreenCoversDocumented": "Esta pantalla determinista cubre solo interacciones documentadas entre fármacos y hierbas — la ausencia de una advertencia no garantiza seguridad. Consulte siempre a un médico cualificado o a un Vaidya registrado antes de combinar medicamentos con hierbas ayurvédicas.",
       "yourMedications": "Sus medicamentos"
     },
+    "labPlan": {
+      "cond": {
+        "anaemia": "anemia",
+        "b12": "deficiencia de vitamina B12",
+        "cholesterol": "colesterol alto",
+        "diabetes": "diabetes",
+        "gout": "ácido úrico alto (dieta para gota)",
+        "hypertension": "presión arterial alta",
+        "hyperthyroid": "tiroides hiperactiva",
+        "hypothyroid": "tiroides hipoactiva",
+        "kidney": "enfermedad renal",
+        "potassium": "potasio alto (se limitan los alimentos ricos en potasio)",
+        "triglycerides": "triglicéridos altos",
+        "vitaminD": "deficiencia de vitamina D"
+      },
+      "finding2": "Sigue las reglas para {{condition}}: tu {{test}} fue {{value}} {{unit}} el {{date}}.",
+      "foot": "Un solo resultado no es un diagnóstico; tu médico lo confirma. Un resultado normal más reciente anula estas reglas.",
+      "head": "Tus resultados de laboratorio hacen que este plan sea más estricto",
+      "manage": "Tus resultados de laboratorio",
+      "stale": "Añadido después de que se creó este plan: regenera el plan para aplicarlo.",
+      "urgent": "Un resultado reciente ({{tests}}) está en el rango en el que un médico debería verte hoy. No estamos creando nuevos planes de este tipo hasta que añadas un resultado más reciente. Sigue este plan solo si tu médico está de acuerdo."
+    },
     "labReportUpload": {
       "aPdfOrAPhoto": "Un PDF o una foto. Nuestro proveedor de IA lo lee para encontrar los valores y no se almacena. Usted revisa cada valor antes de guardar nada.",
       "alsoOnTheReportNot": "También en el informe, no rastreado por Ayura: {{value}} {{value2}}.",

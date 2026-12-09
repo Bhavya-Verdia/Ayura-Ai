@@ -31,6 +31,7 @@ from routes.plan_runner import (
     _plan_guard,
     PREGNANCY_BLOCKED_FEATURES,
     assert_not_pregnancy_blocked,
+    assert_not_lab_blocked,
 )
 
 import json
@@ -56,6 +57,7 @@ async def generate_yoga_plan(
     force_regenerate = req.get("force_regenerate", False)
     prefs_doc = await db.user_preferences.find_one({"user_id": user.id})
     user_profile = await declared_profile(db, user, prefs_doc or {})
+    assert_not_lab_blocked(user_profile, "yoga")
 
     if not prefs_doc or not prefs_doc.get("yoga"):
         raise HTTPException(status_code=422, detail="Complete yoga preferences first")
@@ -202,6 +204,7 @@ async def generate_next_yoga_week(
     yoga_prefs = with_declared_injuries("yoga", prefs_doc.get("yoga"), prefs_doc)
 
     user_profile = await declared_profile(db, user)
+    assert_not_lab_blocked(user_profile, "yoga")
     from engine.seasonal import get_current_season
     user_profile["current_season"] = get_current_season().name.lower()
 
@@ -772,6 +775,7 @@ async def generate_gym_plan(
     force_regenerate = req.get("force_regenerate", False)
     prefs_doc = await db.user_preferences.find_one({"user_id": user.id})
     user_profile = await declared_profile(db, user, prefs_doc or {})
+    assert_not_lab_blocked(user_profile, "gym")
 
     if not prefs_doc or not prefs_doc.get("gym"):
         raise HTTPException(status_code=422, detail="Complete gym preferences first")
@@ -869,6 +873,7 @@ async def generate_panchakarma_plan(
     force_regenerate = req.get("force_regenerate", False)
     prefs_doc = await db.user_preferences.find_one({"user_id": user.id})
     user_profile = await declared_profile(db, user, prefs_doc or {})
+    assert_not_lab_blocked(user_profile, "panchakarma")
 
     if not prefs_doc or not prefs_doc.get("panchakarma"):
         raise HTTPException(status_code=422, detail="Complete panchakarma preferences first")
@@ -1065,6 +1070,7 @@ async def generate_medicines_plan(
     force_regenerate = req.get("force_regenerate", False)
     prefs_doc = await db.user_preferences.find_one({"user_id": user.id})
     user_profile = await declared_profile(db, user, prefs_doc or {})
+    assert_not_lab_blocked(user_profile, "medicines")
 
     if not prefs_doc or not prefs_doc.get("remedies"):
         raise HTTPException(status_code=422, detail="Complete medicines preferences first")

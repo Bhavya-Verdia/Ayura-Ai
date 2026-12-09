@@ -1180,8 +1180,18 @@ never stored with them, so a corrected band applies to old results too.
   leaves TSH unclassified (trimester ranges not authored) rather than judging it
   against the non-pregnant range.
 - They go into the Vaidya PDF (latest per test, urgent first, with sources).
-- **No plan engine reads them yet.** Letting a value change a plan (potassium in a
-  kidney diet) is a clinical rule and goes through the Vaidya packet first.
+- **Plans read them, stricter only** (`services/lab_plan_rules.py`). A recent result in
+  a guideline's diagnostic band adds the condition the engines already handle
+  (HbA1c ≥ 6.5 → `diabetes_type2`, eGFR < 60 → `chronic_kidney_disease`, BP ≥ 140/90,
+  overt TSH, LDL ≥ 160, …) inside `plan_runner.declared_profile`, so every gate written
+  for that condition applies and the cache key moves with it. Never removes a declared
+  condition; borderline bands change nothing; only the latest result per test, within
+  90 days (potassium, glucose, BP) or 180. Potassium ≥ 5.5 is a narrow `high_potassium`
+  flag (the potassium screen, not the renal diet). An **urgent** result withholds gym,
+  yoga, Panchakarma and medicines (`assert_not_lab_blocked`) until a newer one is
+  recorded. `GET /api/labs/plan-effects` feeds `LabPlanNote` above every plan. These
+  are modern-medicine thresholds for a doctor to sign off; Ayurvedic readings of a lab
+  value are left to the Vaidya.
 - No analytics event: a test name alone says what someone is being checked for.
 - **Uploaded reports** (`services/lab_report_reader.py`, `POST /api/labs/read`): the model
   only **transcribes** value and unit as printed; conversion to the catalogue unit, the

@@ -1702,6 +1702,28 @@
       "thisDeterministicScreenCoversDocumented": "Dieser deterministische Bildschirm deckt nur dokumentierte Arzneimittel–Kraut-Wechselwirkungen ab — das Fehlen einer Warnung ist keine Garantie für Sicherheit. Konsultiere immer einen qualifizierten Arzt oder einen registrierten Vaidya, bevor du Medikamente mit ayurvedischen Kräutern kombinierst.",
       "yourMedications": "Deine Medikamente"
     },
+    "labPlan": {
+      "cond": {
+        "anaemia": "Anämie",
+        "b12": "Vitamin-B12-Mangel",
+        "cholesterol": "hoher Cholesterinspiegel",
+        "diabetes": "Diabetes",
+        "gout": "hohe Harnsäure (Gicht-Diät)",
+        "hypertension": "Bluthochdruck",
+        "hyperthyroid": "eine überaktive Schilddrüse",
+        "hypothyroid": "eine unteraktive Schilddrüse",
+        "kidney": "Nierenerkrankung",
+        "potassium": "hohes Kalium (kaliumreiche Lebensmittel eingeschränkt)",
+        "triglycerides": "hohe Triglyceride",
+        "vitaminD": "Vitamin-D-Mangel"
+      },
+      "finding2": "Folgt den Regeln für {{condition}}: Dein {{test}} war {{value}} {{unit}} am {{date}}.",
+      "foot": "Ein einzelner Wert ist keine Diagnose; dein Arzt bestätigt sie. Ein neuerer Normalwert hebt diese Regeln auf.",
+      "head": "Deine Laborwerte machen diesen Plan strenger",
+      "manage": "Deine Laborwerte",
+      "stale": "Nach der Erstellung dieses Plans hinzugefügt: Erstelle den Plan neu, um es anzuwenden.",
+      "urgent": "Ein aktueller Wert ({{tests}}) liegt in dem Bereich, in dem ein Arzt dich heute sehen sollte. Wir erstellen keine neuen Pläne dieser Art, bis du einen neueren Wert hinzufügst. Folge diesem Plan nur, wenn dein Arzt zustimmt."
+    },
     "labReportUpload": {
       "aPdfOrAPhoto": "Eine PDF oder ein Foto. Es wird von unserem KI-Anbieter gelesen, um die Werte zu finden, und nicht gespeichert. Du prüfst jeden Wert, bevor etwas gespeichert wird.",
       "alsoOnTheReportNot": "Auch auf dem Bericht, von Ayura nicht erfasst: {{value}} {{value2}}.",

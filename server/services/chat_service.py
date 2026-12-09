@@ -661,24 +661,13 @@ async def _adapt_plans(db, user_id: str, plan_types: list[str], feedback: str) -
 
     user = UserDocument(**user_dict)
     season_info = get_current_season()
+    # The same profile every other plan path builds: the stored document plus the
+    # gut condition the diet form declared and what recent lab results imply. This
+    # path used to list fields by hand and so missed both.
+    from routes.plan_runner import declared_profile
     user_profile = {
+        **(await declared_profile(db, user)),
         "_user_id": user.id,
-        "name": user.name, "gender": user.gender, "age": user.age,
-        "height_cm": user.height_cm, "weight_kg": user.weight_kg,
-        "bmi": user.bmi, "bmi_category": user.bmi_category,
-        "dosha_scores": user.dosha_scores, "dominant_dosha": user.dominant_dosha,
-        "secondary_dosha": user.secondary_dosha,
-        "vikriti_dominant": user.vikriti_dominant,
-        "vikriti_secondary": user.vikriti_secondary,
-        "medical_history": user.medical_history or [],
-        "current_symptoms": user.current_symptoms or [],
-        "current_medications": user.current_medications or [],
-        "allergies": user.allergies or [],
-        "injuries_or_limitations": user.injuries_or_limitations or [],
-        "fitness_level": user.fitness_level or "beginner",
-        "activity_level": user.activity_level or "moderate",
-        "pregnancy_or_nursing": user.pregnancy_or_nursing or False,
-        "goal": user.goal,
         "current_season": season_info.name.lower(),
         "rating_preferences": {},
     }
