@@ -3,17 +3,17 @@ Ayura AI - FastAPI Application Entry Point
 """
 
 from contextlib import asynccontextmanager
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from config import settings
 from core.metrics import metrics_registry
 from core.admin import require_admin_token
 from core.rate_limit import InMemoryRateLimitMiddleware
-from database.mongodb import init_mongodb, close_mongodb
+from database.mongodb import init_mongodb, close_mongodb, get_mongodb
 from database.chromadb_client import init_chromadb
 from routes import (
     admin,
@@ -41,6 +41,7 @@ from routes import (
     timeline,
 )
 import os
+import re
 import time
 import logging
 from core.logger import logger
@@ -231,10 +232,33 @@ app.include_router(whatsapp.router, prefix="/api/whatsapp", tags=["WhatsApp"])
 
 
 
-# --- Static Files (avatar uploads) ---
+# --- Avatar uploads ---
+# Avatars live in MongoDB (`db.avatars`, see routes/profile.store_avatar). Files
+# written to the uploads directory before that are still served from disk.
 uploads_dir = settings.UPLOADS_DIR
 os.makedirs(uploads_dir, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
+_AVATAR_NAME = re.compile(r"^[A-Za-z0-9_-]{1,80}\.(?:jpg|jpeg|png|webp)$")
+_AVATAR_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
+
+@app.get("/uploads/{name}", include_in_schema=False)
+async def serve_avatar(name: str):
+    if not _AVATAR_NAME.match(name):
+        raise HTTPException(status_code=404)
+    headers = {"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"}
+    try:
+        db = get_mongodb()
+    except RuntimeError:
+        db = None
+    if db is not None:
+        doc = await db.avatars.find_one({"_id": name})
+        if doc and doc.get("data"):
+            return Response(content=bytes(doc["data"]), media_type=doc.get("content_type") or "image/jpeg",
+                            headers=headers)
+    path = os.path.join(uploads_dir, name)
+    if os.path.isfile(path):
+        return FileResponse(path, media_type=_AVATAR_TYPES[os.path.splitext(name)[1].lower()], headers=headers)
+    raise HTTPException(status_code=404)
 
 
 @app.get("/api/health", tags=["Health Check"])

@@ -65,6 +65,18 @@ async def export_user_data(
     )
 
 
+def _delete_legacy_avatar_files(user_id: str) -> None:
+    """Avatars written to disk before they moved to Mongo are named <user_id>_<hex>.<ext>."""
+    import glob
+    import os
+    from config import settings
+    for path in glob.glob(os.path.join(settings.UPLOADS_DIR, f"{glob.escape(user_id)}_*")):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
 @router.delete("/account", status_code=200)
 async def delete_account(
     user: UserDocument = Depends(get_current_user),
@@ -104,6 +116,8 @@ async def delete_account(
     await db.user_badges.delete_many({"user_id": user_id})
     await db.whatsapp_verifications.delete_many({"user_id": user_id})
     await db.login_codes.delete_many({"user_id": user_id})
+    await db.avatars.delete_many({"user_id": user_id})
+    _delete_legacy_avatar_files(user_id)
     # Feedback is free text written by the user and keyed to them.
     await db.feedback.delete_many({"user_id": user_id})
     # OTP records are keyed by phone number, not user_id

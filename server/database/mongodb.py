@@ -88,6 +88,7 @@ async def _create_indexes(db):
         await db.otps.create_index("expires_at", expireAfterSeconds=0)
         # Email sign-in codes: one per address, gone 10 minutes after issue.
         await db.login_codes.create_index("expires_at", expireAfterSeconds=0)
+        await db.avatars.create_index("user_id")
 
         # Plan History
         await db.plan_history.create_index([("user_id", 1), ("generated_at", -1)])
