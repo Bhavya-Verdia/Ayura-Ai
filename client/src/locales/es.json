@@ -851,6 +851,14 @@
       "pitta": "Pitta",
       "vata": "Vata"
     },
+    "doshaAssess": {
+      "cta": "Hacer la evaluación →",
+      "ctaResume": "Terminar la evaluación →",
+      "later": "Recordármelo más tarde",
+      "text": "Haz la evaluación de dosha (unos 5 minutos) para que tu dieta, yoga, Panchakarma y remedios sigan tu constitución real, tu desequilibrio actual (Vikriti) y tu digestión (Agni).",
+      "textResumed": "Ya respondiste parte del test de dosha. Termina la evaluación para que tu dieta, yoga, Panchakarma y remedios sigan tu constitución real, tu desequilibrio actual (Vikriti) y tu digestión (Agni).",
+      "title": "Tus planes se basan en una suposición rápida"
+    },
     "doshaFoods": {
       "ajwain": "Yavani (ajwain)",
       "almonds": "Badama (almendras)",

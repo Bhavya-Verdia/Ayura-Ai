@@ -851,6 +851,14 @@
       "pitta": "Pitta",
       "vata": "Vata"
     },
+    "doshaAssess": {
+      "cta": "Mach die Einschätzung →",
+      "ctaResume": "Beende die Einschätzung →",
+      "later": "Später erinnern",
+      "text": "Mach die Dosha-Einschätzung (ca. 5 Minuten), damit deine Ernährung, Yoga, Panchakarma und Mittel zu deiner echten Konstitution, deinem aktuellen Ungleichgewicht (Vikriti) und deiner Verdauung (Agni) passen.",
+      "textResumed": "Du hast schon einen Teil des Dosha-Tests beantwortet. Beende die Einschätzung, damit deine Ernährung, Yoga, Panchakarma und Mittel zu deiner echten Konstitution, deinem aktuellen Ungleichgewicht (Vikriti) und deiner Verdauung (Agni) passen.",
+      "title": "Deine Pläne basieren auf einer schnellen Schätzung"
+    },
     "doshaFoods": {
       "ajwain": "Yavani (Ajwain)",
       "almonds": "Badama (Mandeln)",

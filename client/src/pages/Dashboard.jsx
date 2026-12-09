@@ -15,6 +15,7 @@ import DoshaArcRings from '../components/DoshaArcRings'
 import PreferencesModal from '../components/PreferencesModal'
 import SectionBoundary from '../components/SectionBoundary'
 import EmptyState from '../components/EmptyState'
+import DoshaAssessCard from '../components/DoshaAssessCard'
 import { DOSHA_COLOR } from '../constants/dosha'
 import useLowPowerMode from '../hooks/useLowPowerMode'
 import { useRewards } from '../hooks/useRewards'
@@ -841,6 +842,9 @@ const Dashboard = () => {
           }
         />
       )}
+
+      {/* ── Not yet assessed: plans run on onboarding's quick dosha guess ── */}
+      <DoshaAssessCard />
 
       {/* ── Streak Card ── */}
       <StreakCard />
