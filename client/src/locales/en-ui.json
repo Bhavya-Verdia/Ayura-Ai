@@ -424,6 +424,14 @@
       "pitta": "Pitta",
       "vata": "Vata"
     },
+    "doshaAssess": {
+      "cta": "Take the assessment →",
+      "ctaResume": "Finish the assessment →",
+      "later": "Remind me later",
+      "text": "Take the dosha assessment (about 5 minutes) so your diet, yoga, Panchakarma and remedies follow your real constitution, your current imbalance (Vikriti) and your digestion (Agni).",
+      "textResumed": "You already answered part of the dosha test. Finish the assessment so your diet, yoga, Panchakarma and remedies follow your real constitution, your current imbalance (Vikriti) and your digestion (Agni).",
+      "title": "Your plans are based on a quick guess"
+    },
     "doshaFoods": {
       "ajwain": "Yavani (Ajwain)",
       "almonds": "Badama (Almonds)",

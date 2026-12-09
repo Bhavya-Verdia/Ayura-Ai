@@ -166,6 +166,10 @@ export const EVENTS = {
   DOSHA_TEST_STARTED: 'dosha_test_started',
   DOSHA_TEST_COMPLETED: 'dosha_test_completed',
   DOSHA_TEST_SIGNUP_CLICKED: 'dosha_test_signup_clicked',
+  /* The Dashboard card inviting someone who skipped the assessment back to it.
+   * Only whether they had partial answers saved — never an answer or a dosha. */
+  DOSHA_ASSESS_CARD_SHOWN: 'dosha_assess_card_shown',
+  DOSHA_ASSESS_CARD_CLICKED: 'dosha_assess_card_clicked',
   PLAN_GENERATED: 'plan_generated',
   CHAT_MESSAGE_SENT: 'chat_message_sent',
   CHECKIN_SUBMITTED: 'checkin_submitted',

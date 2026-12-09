@@ -858,6 +858,14 @@
       "pitta": "Pitta",
       "vata": "Vata"
     },
+    "doshaAssess": {
+      "cta": "开始评估 →",
+      "ctaResume": "完成评估 →",
+      "later": "稍后提醒我",
+      "text": "进行体质评估（约 5 分钟），让您的饮食、瑜伽、Panchakarma 和调理方案符合您的真实体质、当前失衡（Vikriti）和消化（Agni）。",
+      "textResumed": "您已经回答了体质测试的一部分。完成评估，让您的饮食、瑜伽、Panchakarma 和调理方案符合您的真实体质、当前失衡（Vikriti）和消化（Agni）。",
+      "title": "您的方案只是基于快速猜测"
+    },
     "doshaFoods": {
       "ajwain": "Yavani（Ajwain）",
       "almonds": "Badama（杏仁）",
