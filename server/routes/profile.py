@@ -137,9 +137,11 @@ async def update_profile(
 
     # Check if onboarding is complete (all essential fields filled)
     # Does NOT require goal — goals are now per-feature via preferences API
+    # The dosha is not required: onboarding offers "Not sure", and someone who picks it
+    # goes straight to the assessment. Plans are what need a dosha, and they ask for
+    # one (`plan_runner.assert_dosha_known`) rather than silently assuming Vata.
     if all([user.gender, user.age, user.height_cm, user.weight_kg]):
-        if user.dosha_scores or user.dominant_dosha:
-            user.onboarding_complete = True
+        user.onboarding_complete = True
 
     user.updated_at = datetime.now(timezone.utc)
 
@@ -339,7 +341,7 @@ async def change_password(
 
 
 def _compute_manasa_prakriti(manasa_traits: dict) -> dict:
-    """Score Satva/Rajas/Tamas from the 5 Manasa Prakriti quiz answers."""
+    """Score Satva/Rajas/Tamas from the Manasa Prakriti quiz answers (10 since 2026-12, 5 before)."""
     counts = {'satva': 0, 'rajas': 0, 'tamas': 0}
     for v in manasa_traits.values():
         if v in counts:
@@ -481,7 +483,13 @@ async def submit_dosha_assessment(
     _stored_version = user.dosha_scoring_version or 1
     _recompute_stale = _stored_version < DOSHA_SCORING_VERSION
 
-    if user.prakriti_locked and not _recompute_stale:
+    # One full retake per account, for someone who rushed the first assessment: the
+    # lock exists because Prakriti does not change, not because a careless first set
+    # of answers should be permanent.
+    _full_retake = bool(req.full_retake and user.prakriti_locked and not _recompute_stale
+                        and not user.prakriti_full_retake_used)
+
+    if user.prakriti_locked and not _recompute_stale and not _full_retake:
         update_fields = vikriti_only_update
         if manasa_prakriti_scores:
             update_fields["manasa_prakriti"] = manasa_prakriti_scores
@@ -501,6 +509,8 @@ async def submit_dosha_assessment(
             "prakriti_locked": True,
             "dosha_scoring_version": DOSHA_SCORING_VERSION,
         }
+        if _full_retake:
+            update_fields["prakriti_full_retake_used"] = True
         if manasa_prakriti_scores:
             update_fields["manasa_prakriti"] = manasa_prakriti_scores
 

@@ -87,8 +87,13 @@ export default function DoshaQuiz() {
   const [error, setError] = useState('')
   const [rejectedSignals, setRejectedSignals] = useState([])
   const [clarifyAnswers, setClarifyAnswers] = useState({})
-  const { updateProfile, user } = useAuth()
+  const { updateProfile, user, profile } = useAuth()
   const queryClient = useQueryClient()
+  // One full retake per account (server: prakriti_full_retake_used). Offered only to
+  // someone whose Prakriti is locked and not already due a rescore.
+  const canFullRetake = Boolean(profile?.prakriti_locked && !profile?.prakriti_full_retake_used
+                                && !profile?.prakriti_recompute_available)
+  const [fullRetake, setFullRetake] = useState(false)
   const navigate = useNavigate()
   // Holds the pending auto-advance so a second tap (to add a blend) can cancel it.
   const advanceTimerRef = useRef(null)
@@ -381,6 +386,7 @@ export default function DoshaQuiz() {
         manasa_traits: Object.keys(manasaTraits).length > 0 ? manasaTraits : undefined,
         // Edited (or prefilled-unchanged) conditions — persisted + fed into Vikriti.
         medical_history: conditions,
+        full_retake: canFullRetake && fullRetake,
       })
       const assessResult = response.data
       // Saved server-side from here on, so leaving is no longer abandonment —
@@ -1073,6 +1079,16 @@ export default function DoshaQuiz() {
             <m.div className="da-error" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               {error}
             </m.div>
+          )}
+
+          {canFullRetake && (
+            <label className="da-full-retake">
+              <input type="checkbox" checked={fullRetake} onChange={e => setFullRetake(e.target.checked)} />
+              <span>
+                <strong>{tr('ui.doshaQuiz.fullRetakeTitle', 'Also redo my constitution (Prakriti)')}</strong>{' '}
+                {tr('ui.doshaQuiz.fullRetakeText', 'Prakriti is fixed for life, so normally only your current imbalance is updated. If you rushed your first assessment, you can redo your constitution once.')}
+              </span>
+            </label>
           )}
 
           <div className="da-symptom-footer">

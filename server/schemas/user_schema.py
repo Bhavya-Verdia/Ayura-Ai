@@ -37,6 +37,7 @@ class UserDocument(BaseModel):
     dosha_confidence: Optional[int] = None          # 0-100 — set after quiz
     prakriti_locked: bool = False                   # True after first Prakriti assessment — Prakriti is lifelong per Charaka
     dosha_assessed_at: Optional[datetime] = None    # last full assessment (first or retake), for the 14-day validation card
+    prakriti_full_retake_used: bool = False         # the one unlocked retake has been spent
     # Which scoring algorithm produced the stored Prakriti. Lets a corrected
     # scorer identify results it should offer to recompute, without which a
     # locked constitution is permanent — see DOSHA_SCORING_VERSION.
@@ -287,6 +288,7 @@ class UserProfileResponse(BaseModel):
     dosha_confidence: Optional[int] = None
     prakriti_locked: bool = False
     dosha_assessed_at: Optional[datetime] = None
+    prakriti_full_retake_used: bool = False
     dosha_scoring_version: Optional[int] = None
     # True when the stored Prakriti predates the current scorer, so the UI can
     # offer a recompute instead of showing the flat "set for life" notice.
@@ -406,6 +408,21 @@ class DoshaAssessmentRequest(BaseModel):
     physical_traits: PhysicalTraitAnswers
     current_symptoms: list[str] = Field(default_factory=list)
     manasa_traits: Optional[dict] = Field(None, description="Triguna answers: {trait_id: 'satva'|'rajas'|'tamas'}")
+    # Recompute Prakriti even though it is locked: allowed once per account, for
+    # someone who rushed the first assessment (`prakriti_full_retake_used`).
+    full_retake: bool = False
+
+    @field_validator("manasa_traits")
+    @classmethod
+    def _manasa_answers(cls, v):
+        if v is None:
+            return v
+        if len(v) > 20:
+            raise ValueError("Too many Manasa answers")
+        for key, answer in v.items():
+            if not isinstance(key, str) or len(key) > 40 or answer not in ("satva", "rajas", "tamas"):
+                raise ValueError("Manasa answers must be satva, rajas or tamas")
+        return v
     # Optional edited medical conditions from the quiz (prefilled from the stored
     # profile, but the user can change them here). When present, this overwrites the
     # stored medical_history and feeds the assessment. None = leave the profile as-is.

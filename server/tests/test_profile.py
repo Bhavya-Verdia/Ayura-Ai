@@ -53,5 +53,7 @@ def test_unanswered_pickers_do_not_reject_the_whole_profile(mock_db):
     set_doc = mock_db.users.update_one.call_args.args[1]["$set"]
     assert set_doc["age"] == 24 and set_doc["height_cm"] == 175
     assert set_doc["goal"] is None and set_doc["dominant_dosha"] is None
-    # No dosha and no scores means onboarding is genuinely not finished yet.
-    assert "onboarding_complete" not in set_doc
+    # Since 2026-12 the dosha is not required to finish onboarding: "Not sure" is an
+    # answer, the person goes straight to the assessment, and plans ask for a dosha
+    # themselves (plan_runner.assert_dosha_known) instead of assuming Vata.
+    assert set_doc["onboarding_complete"] is True

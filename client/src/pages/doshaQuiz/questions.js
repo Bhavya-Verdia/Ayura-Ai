@@ -282,6 +282,60 @@ export const TRAIT_QUESTIONS = [
       { value: 'tamas', label: 'Let it sit', desc: 'Step back and give it time rather than taking it up immediately.' },
     ],
   },
+  // Five more Manasa questions (2026-12). Five answers left the Triguna reading at
+  // the mercy of one question, so a guna could not "lead" without 3 of 5. Each keeps
+  // the rule the first five follow: no option reads as the right answer — Sattva is
+  // described as plainly as the others, never as calm-and-wise.
+  {
+    id: 'free_time',
+    question: 'On a free day with nothing planned, you tend to:',
+    hint: 'What you usually end up doing, not what you mean to do',
+    options: [
+      { value: 'satva', label: 'Something quiet', desc: 'Read, walk, cook or see a few people I am close to, and finish the day rested.' },
+      { value: 'rajas', label: 'Fill it', desc: 'Errands, plans, a project or going out — an empty day gets busy quickly.' },
+      { value: 'tamas', label: 'Let it drift', desc: 'Sleep in, stay in, put something on a screen; the day passes without much in it.' },
+    ],
+  },
+  {
+    id: 'food_choice',
+    question: 'When you choose your own food, you usually reach for:',
+    hint: 'Your default on an ordinary day',
+    options: [
+      { value: 'satva', label: 'Simple and fresh', desc: 'Home-cooked, mild, made the same day.' },
+      { value: 'rajas', label: 'Strong flavours', desc: 'Spicy, salty or sour, often with tea or coffee, often eaten on the move.' },
+      { value: 'tamas', label: 'Whatever is easiest', desc: 'Heavy, fried, leftover or packaged — what is at hand.' },
+    ],
+  },
+  {
+    id: 'criticism_response',
+    question: 'When someone criticises something you have done:',
+    hint: 'Your reaction in the first hour',
+    options: [
+      { value: 'satva', label: 'Weigh it', desc: 'I consider whether it is fair and keep the part that is useful.' },
+      { value: 'rajas', label: 'Push back', desc: 'I defend my position, or set out to show them they were wrong.' },
+      { value: 'tamas', label: 'Withdraw', desc: 'It stays with me quietly and I pull back for a while.' },
+    ],
+  },
+  {
+    id: 'unwelcome_task',
+    question: 'With a task you do not feel like doing:',
+    hint: 'Something dull but necessary',
+    options: [
+      { value: 'satva', label: 'Do it when due', desc: 'I start when it needs starting, without much fuss either way.' },
+      { value: 'rajas', label: 'Burst at it', desc: 'I attack it all at once, often at the last moment and under pressure.' },
+      { value: 'tamas', label: 'Put it off', desc: 'It waits, sometimes until it becomes a problem.' },
+    ],
+  },
+  {
+    id: 'conversation_style',
+    question: 'In a conversation, you usually:',
+    hint: 'With people you know reasonably well',
+    options: [
+      { value: 'satva', label: 'Listen and say it plainly', desc: 'Listen about as much as I talk, and say what I mean without much decoration.' },
+      { value: 'rajas', label: 'Lead it', desc: 'Talk quickly and a fair amount, steering toward the point I want to make.' },
+      { value: 'tamas', label: 'Say little', desc: 'Speak when asked; joining in takes energy I do not always have.' },
+    ],
+  },
 ]
 
 // ── Symptom clusters — Vikriti indicators ─────────────────────────────────────
@@ -326,7 +380,10 @@ export const CLARIFY_QUESTIONS = [
   },
 ]
 
-export const MANASA_TRAIT_IDS = ['motivation_source', 'mind_clarity', 'emotional_quality', 'daily_discipline', 'conflict_approach']
+export const MANASA_TRAIT_IDS = [
+  'motivation_source', 'mind_clarity', 'emotional_quality', 'daily_discipline', 'conflict_approach',
+  'free_time', 'food_choice', 'criticism_response', 'unwelcome_task', 'conversation_style',
+]
 
 // ── Localisation ──────────────────────────────────────────────────────────────
 // The constants above stay the source of truth for ids, option values and order

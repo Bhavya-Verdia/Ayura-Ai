@@ -53,6 +53,23 @@ def assert_not_pregnancy_blocked(user: UserDocument, plan_type: str) -> None:
         )
 
 
+def assert_dosha_known(profile_or_user, plan_type: str) -> None:
+    """Raise 409 when there is no dosha to build on. Every engine falls back to Vata
+    when the field is empty, so without this a person who answered "Not sure" in
+    onboarding and skipped the assessment would get a Vata plan presented as theirs.
+    Remedies are matched to symptoms and conditions and do not need one."""
+    if plan_type == "remedies":
+        return
+    dosha = (profile_or_user.get("dominant_dosha") if isinstance(profile_or_user, dict)
+             else getattr(profile_or_user, "dominant_dosha", None))
+    if not dosha:
+        raise HTTPException(
+            status_code=409,
+            detail=("Take the dosha assessment first: your plans are built on your constitution, "
+                    "and we do not have it yet."),
+        )
+
+
 def _sanitize_prompt_input(text: str, max_len: int = 200) -> str:
     """Strip common prompt-injection patterns and cap length."""
     text = re.sub(r'(?i)(system\s*:|assistant\s*:|<<\s*SYS\s*>>|<\|.*?\|>)', '', text)
@@ -379,6 +396,8 @@ async def _generate_feature_via_engine_impl(
     lab_reason = lab_block_reason(user_profile, plan_type)
     if lab_reason:
         return {"error": lab_reason, "blocked": True, "blocked_by": "lab_result"}
+    if not user_profile.get("dominant_dosha") and plan_type != "remedies":
+        return {"error": "Take the dosha assessment first.", "blocked": True, "blocked_by": "no_dosha"}
     from engine.seasonal import get_current_season
     season_info = get_current_season()
     profile = {**user_profile, "current_season": season_info.name.lower()}
@@ -688,6 +707,7 @@ async def _enqueue_plan(
     # ── Pregnancy Safety Gate ─────────────────────────────────────────────────
     # Block sensitive features BEFORE any LLM call if user is pregnant/nursing
     assert_not_pregnancy_blocked(user, plan_type)
+    assert_dosha_known(user, plan_type)
 
     # ── Load Feature-Specific Preferences ────────────────────────────────────
     feature_prefs = await _load_feature_preferences(db, user.id, plan_type)

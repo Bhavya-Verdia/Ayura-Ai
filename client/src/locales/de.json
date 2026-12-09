@@ -781,6 +781,8 @@
       "seasonalCleansesTailoredToYour": "Saisonale Reinigungen, abgestimmt auf deine Prakriti.",
       "sent": "Gesendet ✓",
       "severity": "Schweregrad",
+      "takeAssessment": "Mach es jetzt",
+      "takeAssessmentFirst": "Mach zuerst die Dosha-Bestimmung: Deine Pläne basieren auf deiner Konstitution.",
       "tellUsWhatYouTook": "Sag uns, was du genommen oder gemacht hast und was du bemerkt hast. Das wird in deiner Gesundheits-Timeline protokolliert; eine schwere Reaktion löst eine erneute Profilbeurteilung aus.",
       "there": "dort",
       "timeForYourWeeklyCheck": "Zeit für deinen wöchentlichen Check-in",
@@ -1189,6 +1191,8 @@
       "doshaAssessmentAyuraAi": "Dosha-Bewertung | Ayura AI",
       "doshaQuizCurrentState": "Dosha-Quiz: aktueller Zustand",
       "doshaQuizPhysicalTraits": "Dosha-Quiz: körperliche Merkmale",
+      "fullRetakeText": "Prakriti ist fürs Leben festgelegt, daher wird normalerweise nur dein aktuelles Ungleichgewicht aktualisiert. Wenn du deine erste Einschätzung überstürzt hast, kannst du deine Konstitution einmal neu bestimmen.",
+      "fullRetakeTitle": "Auch meine Konstitution (Prakriti) neu bestimmen",
       "generateMyPlans": "Meine Pläne erstellen →",
       "howAreYouFeelingRight": "Wie fühlst du dich gerade?",
       "keySignalsFromYourAssessment": "Wichtige Hinweise aus deiner Einschätzung",
@@ -1991,6 +1995,8 @@
       "deskBound": "Schreibtischgebunden",
       "detoxAndCleanse": "Entgiften und reinigen",
       "doshaBalance": "Dosha-Gleichgewicht",
+      "doshaNotSure": "Nicht sicher",
+      "doshaNotSureDesc": "Die als Nächstes folgende Einschätzung wird es herausfinden. Deine Pläne warten darauf, statt zu raten.",
       "drynessOrConstipation": "Trockenheit oder Verstopfung",
       "eGMaya": "z. B. Maya",
       "eGMetforminAspirin": "z. B. Metformin, Aspirin",
@@ -3469,6 +3475,96 @@
           }
         },
         "q": "Wie gehst du von Natur aus?"
+      },
+      "conversation_style": {
+        "hint": "Mit Menschen, die du recht gut kennst",
+        "opt": {
+          "rajas": {
+            "desc": "Ich spreche schnell und recht viel und lenke das Gespräch auf den Punkt, den ich machen will.",
+            "label": "Es führen"
+          },
+          "satva": {
+            "desc": "Ich höre ungefähr so viel zu, wie ich spreche, und sage, was ich meine, ohne viel Ausschmückung.",
+            "label": "Zuhören und es klar sagen"
+          },
+          "tamas": {
+            "desc": "Ich spreche, wenn ich gefragt werde; mitzumachen kostet mich Energie, die ich nicht immer habe.",
+            "label": "Wenig sagen"
+          }
+        },
+        "q": "In einem Gespräch:"
+      },
+      "criticism_response": {
+        "hint": "Deine Reaktion in der ersten Stunde",
+        "opt": {
+          "rajas": {
+            "desc": "Ich verteidige meinen Standpunkt oder versuche zu zeigen, dass sie im Unrecht waren.",
+            "label": "Dagegenhalten"
+          },
+          "satva": {
+            "desc": "Ich überlege, ob es fair ist, und behalte den Teil, der nützlich ist.",
+            "label": "Es abwägen"
+          },
+          "tamas": {
+            "desc": "Es bleibt still bei mir, und ich ziehe mich eine Weile zurück.",
+            "label": "Mich zurückziehen"
+          }
+        },
+        "q": "Wenn jemand etwas kritisiert, das du getan hast:"
+      },
+      "food_choice": {
+        "hint": "Deine Standardwahl an einem gewöhnlichen Tag",
+        "opt": {
+          "rajas": {
+            "desc": "Scharf, salzig oder sauer, oft mit Tee oder Kaffee, oft unterwegs gegessen.",
+            "label": "Kräftigen Aromen"
+          },
+          "satva": {
+            "desc": "Hausgemacht, mild, am selben Tag zubereitet.",
+            "label": "Einfach und frisch"
+          },
+          "tamas": {
+            "desc": "Schwer, frittiert, aufgewärmt oder verpackt — das, was gerade da ist.",
+            "label": "Dem, was am einfachsten ist"
+          }
+        },
+        "q": "Wenn du dein Essen selbst wählst, greifst du meist zu:"
+      },
+      "free_time": {
+        "hint": "Was du am Ende meist tust, nicht was du tun willst",
+        "opt": {
+          "rajas": {
+            "desc": "Erledigungen, Pläne, ein Projekt oder ausgehen — ein leerer Tag wird schnell voll.",
+            "label": "Ihn zu füllen"
+          },
+          "satva": {
+            "desc": "Lesen, spazieren gehen, kochen oder ein paar Menschen sehen, die mir nahestehen, und den Tag ausgeruht beenden.",
+            "label": "Etwas Ruhiges"
+          },
+          "tamas": {
+            "desc": "Ausschlafen, zu Hause bleiben, etwas auf dem Bildschirm laufen lassen; der Tag vergeht, ohne dass viel darin passiert.",
+            "label": "Ihn treiben zu lassen"
+          }
+        },
+        "q": "An einem freien Tag ohne Pläne:"
+      },
+      "unwelcome_task": {
+        "hint": "Etwas Langweiliges, aber Notwendiges",
+        "opt": {
+          "rajas": {
+            "desc": "Ich stürze mich auf sie auf einmal, oft im letzten Moment und unter Druck.",
+            "label": "Mit Schwung loslegen"
+          },
+          "satva": {
+            "desc": "Ich fange an, wenn es losgehen muss, ohne großes Aufheben in die eine oder andere Richtung.",
+            "label": "Sie rechtzeitig erledigen"
+          },
+          "tamas": {
+            "desc": "Sie wartet, manchmal bis sie zum Problem wird.",
+            "label": "Sie aufschieben"
+          }
+        },
+        "q": "Bei einer Aufgabe, auf die du keine Lust hast:"
       }
     }
   }

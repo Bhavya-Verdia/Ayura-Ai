@@ -166,7 +166,9 @@ export default function Onboarding() {
         // a strict enum pattern server-side, where an empty string is a 422, not
         // a "not answered".
         goal: goal || undefined,
-        dominant_dosha: dosha || undefined,
+        // "Not sure" sends no dosha: the assessment comes next, and plans ask for it
+        // rather than assuming one.
+        dominant_dosha: (dosha && dosha !== 'unsure') ? dosha : undefined,
         pregnancy_or_nursing: gender === 'female' ? pregnancyOrNursing : false,
         pregnancy_status: gender === 'female' && pregnancyOrNursing
           ? (pregnancyStatus || undefined) : undefined,
@@ -224,7 +226,7 @@ export default function Onboarding() {
     }
     if (which === 2) {
       if (!goal)  return 'Please choose your primary wellness goal.'
-      if (!dosha) return 'Please select your dosha.'
+      if (!dosha) return 'Please select your dosha, or "Not sure".'
     }
     return ''
   }
@@ -636,6 +638,15 @@ export default function Onboarding() {
                         </m.button>
                       ))}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setDosha('unsure')}
+                      aria-pressed={dosha === 'unsure'}
+                      className={`onb-unsure ${dosha === 'unsure' ? 'selected' : ''}`}
+                    >
+                      <strong>{tr('ui.onboarding.doshaNotSure', 'Not sure')}</strong>{' '}
+                      <span>{tr('ui.onboarding.doshaNotSureDesc', 'The assessment that comes next will find it. Your plans wait for it rather than guess.')}</span>
+                    </button>
                   </div>
                   <p className="onb-help" style={{ fontSize: '0.78rem', marginTop: 4, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <Lock size={13} strokeWidth={2} />{' '}{tr('ui.onboarding.weTakeYourPrivacySeriously', 'We take your privacy seriously — your health data is encrypted and never sold.')}

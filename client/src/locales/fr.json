@@ -781,6 +781,8 @@
       "seasonalCleansesTailoredToYour": "Cures saisonnières adaptées à votre prakriti.",
       "sent": "Envoyé ✓",
       "severity": "Gravité",
+      "takeAssessment": "Faites-le maintenant",
+      "takeAssessmentFirst": "Commencez par l’évaluation des doshas : vos plans sont construits sur votre constitution.",
       "tellUsWhatYouTook": "Dites-nous ce que vous avez pris ou fait et ce que vous avez remarqué. Cela est consigné dans votre chronologie de santé ; une réaction grave déclenche une réévaluation du profil.",
       "there": "là",
       "timeForYourWeeklyCheck": "C’est l’heure de votre bilan hebdomadaire",
@@ -1189,6 +1191,8 @@
       "doshaAssessmentAyuraAi": "Évaluation du Dosha | Ayura AI",
       "doshaQuizCurrentState": "Quiz Dosha : état actuel",
       "doshaQuizPhysicalTraits": "Quiz Dosha : traits physiques",
+      "fullRetakeText": "La Prakriti est fixée pour la vie, donc normalement seul votre déséquilibre actuel est mis à jour. Si vous avez fait votre première évaluation trop vite, vous pouvez refaire votre constitution une fois.",
+      "fullRetakeTitle": "Refaire aussi ma constitution (Prakriti)",
       "generateMyPlans": "Générer mes plans →",
       "howAreYouFeelingRight": "Comment vous sentez-vous en ce moment ?",
       "keySignalsFromYourAssessment": "Signaux clés de votre évaluation",
@@ -1991,6 +1995,8 @@
       "deskBound": "Sédentaire",
       "detoxAndCleanse": "Détox et purification",
       "doshaBalance": "Équilibre des Dosha",
+      "doshaNotSure": "Pas sûr",
+      "doshaNotSureDesc": "L’évaluation qui suit le déterminera. Vos plans attendent cela plutôt que de deviner.",
       "drynessOrConstipation": "Sécheresse ou constipation",
       "eGMaya": "p. ex. Maya",
       "eGMetforminAspirin": "p. ex. metformine, aspirine",
@@ -2876,6 +2882,100 @@
       "skipOnTheDaysOf": "Sauter pendant les jours de vos règles",
       "withheldMany": "{{count}} lignes du coaching de l’IA ont été retenues parce qu’elles nommaient une pratique que ce plan vous exclut.",
       "withheldOne": "1 ligne du coaching de l’IA a été retenue parce qu’elle nommait une pratique que ce plan vous exclut."
+    }
+  },
+  "quiz": {
+    "trait": {
+      "conversation_style": {
+        "hint": "Avec des personnes que vous connaissez assez bien",
+        "opt": {
+          "rajas": {
+            "desc": "Je parle vite et assez, en orientant vers le point que je veux faire passer.",
+            "label": "Mener la conversation"
+          },
+          "satva": {
+            "desc": "J’écoute à peu près autant que je parle, et je dis ce que je pense sans trop d’embellissement.",
+            "label": "Écouter et parler clairement"
+          },
+          "tamas": {
+            "desc": "Je parle quand on me le demande ; participer demande une énergie que je n’ai pas toujours.",
+            "label": "Dire peu"
+          }
+        },
+        "q": "Dans une conversation, vous faites généralement :"
+      },
+      "criticism_response": {
+        "hint": "Votre réaction dans la première heure",
+        "opt": {
+          "rajas": {
+            "desc": "Je défends ma position, ou je cherche à montrer qu’ils avaient tort.",
+            "label": "Répliquer"
+          },
+          "satva": {
+            "desc": "Je réfléchis à savoir si c’est juste et je garde ce qui est utile.",
+            "label": "Peser le pour et le contre"
+          },
+          "tamas": {
+            "desc": "Cela reste en moi en silence et je prends un peu de distance.",
+            "label": "Me retirer"
+          }
+        },
+        "q": "Quand quelqu’un critique quelque chose que vous avez fait :"
+      },
+      "food_choice": {
+        "hint": "Votre choix par défaut un jour ordinaire",
+        "opt": {
+          "rajas": {
+            "desc": "Épicé, salé ou acide, souvent avec du thé ou du café, souvent mangé sur le pouce.",
+            "label": "Des saveurs fortes"
+          },
+          "satva": {
+            "desc": "Fait maison, doux, préparé le jour même.",
+            "label": "Simple et frais"
+          },
+          "tamas": {
+            "desc": "Lourd, frit, restant ou emballé — ce qui est à portée de main.",
+            "label": "Ce qui est le plus facile"
+          }
+        },
+        "q": "Quand vous choisissez vous-même votre nourriture, vous prenez généralement :"
+      },
+      "free_time": {
+        "hint": "Ce que vous finissez généralement par faire, pas ce que vous comptez faire",
+        "opt": {
+          "rajas": {
+            "desc": "Courses, projets, rendez-vous ou sortie — une journée vide se remplit vite.",
+            "label": "Le remplir"
+          },
+          "satva": {
+            "desc": "Lire, marcher, cuisiner ou voir quelques personnes qui me sont proches, puis terminer la journée reposé.",
+            "label": "Quelque chose de calme"
+          },
+          "tamas": {
+            "desc": "Faire la grasse matinée, rester à la maison, mettre quelque chose sur un écran ; la journée passe sans grand-chose.",
+            "label": "Le laisser dériver"
+          }
+        },
+        "q": "Lors d’un jour libre sans rien de prévu, vous avez tendance à :"
+      },
+      "unwelcome_task": {
+        "hint": "Quelque chose d’ennuyeux mais nécessaire",
+        "opt": {
+          "rajas": {
+            "desc": "Je m’y attaque d’un seul coup, souvent au dernier moment et sous pression.",
+            "label": "M’y jeter d’un coup"
+          },
+          "satva": {
+            "desc": "Je commence quand il faut commencer, sans trop de chichis d’un côté ou de l’autre.",
+            "label": "La faire au moment voulu"
+          },
+          "tamas": {
+            "desc": "Elle attend, parfois jusqu’à devenir un problème.",
+            "label": "La remettre à plus tard"
+          }
+        },
+        "q": "Face à une tâche que vous n’avez pas envie de faire :"
+      }
     }
   }
 }

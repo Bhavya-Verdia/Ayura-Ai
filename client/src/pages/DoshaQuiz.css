@@ -1222,3 +1222,13 @@
   font-size: 0.84rem; color: var(--ayura-ink);
   margin-bottom: 16px;
 }
+
+/* One full Prakriti retake */
+.da-full-retake {
+  display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 4px;
+  padding: 12px 14px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--border-subtle, rgba(255,255,255,0.12));
+  font-size: 0.85rem; line-height: 1.5; color: var(--ayura-muted);
+}
+.da-full-retake input { margin-top: 3px; accent-color: var(--ayura-teal); }
+.da-full-retake strong { color: var(--ayura-text, inherit); }
