@@ -575,6 +575,10 @@ const Dashboard = () => {
 
   const generateMutation = useMutation({
     mutationFn: async ({ typeId, forceRegenerate = false }) => {
+      // No dosha yet ("Not sure" at onboarding, assessment skipped): every plan but
+      // remedies needs one, and the server refuses rather than assume Vata. Asked
+      // here so nobody fills in a preferences form only to be turned away.
+      if (!user?.dominant_dosha && typeId !== 'remedies') throw new Error('NO_DOSHA')
       // 0. Check if preferences are set for this feature
       const prefRes = await preferencesAPI.getFeature(typeId)
       if (!prefRes.data.is_set) {
@@ -606,6 +610,13 @@ const Dashboard = () => {
       if (isFirstPlan) fireConfetti()
     },
     onError: (err, { typeId }) => {
+      if (err.message === 'NO_DOSHA' || err.response?.status === 409) {
+        toast.error(tr('ui.dashboard.takeAssessmentFirst', 'Take the dosha assessment first: your plans are built on your constitution.'), {
+          id: `gen-${typeId}`,
+          action: { label: tr('ui.dashboard.takeAssessment', 'Take it now'), onClick: () => navigate('/dosha-quiz') },
+        })
+        return
+      }
       if (err.message === "PREF_REQUIRED") {
         toast.dismiss(`gen-${typeId}`)
         setPrefModalConfig({ isOpen: true, typeId: err.typeId })

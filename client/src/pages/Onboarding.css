@@ -242,3 +242,16 @@
 @supports (min-height: 100dvh) {
   .onb-page { min-height: 100dvh; }
 }
+
+/* "Not sure" under the three dosha tiles */
+.onb-unsure {
+  display: block; width: 100%; margin-top: 10px; padding: 12px 14px; text-align: left;
+  border-radius: 12px; border: 1px dashed var(--border-subtle, rgba(255,255,255,0.18));
+  background: transparent; color: var(--ayura-muted); font: inherit; font-size: 0.85rem;
+  line-height: 1.5; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.onb-unsure strong { color: var(--ayura-text, inherit); font-weight: 600; }
+.onb-unsure:hover { border-color: var(--ayura-teal); }
+.onb-unsure.selected {
+  border-style: solid; border-color: var(--ayura-teal); background: rgba(92,171,116,0.08);
+}

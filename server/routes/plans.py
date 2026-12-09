@@ -31,6 +31,7 @@ from routes.plan_runner import (
     _plan_guard,
     PREGNANCY_BLOCKED_FEATURES,
     assert_not_pregnancy_blocked,
+    assert_dosha_known,
 )
 
 import json
@@ -70,6 +71,7 @@ async def generate_yoga_plan(
     user_profile["current_season"] = season_info.name.lower()
 
     # 1. Check Cache
+    assert_dosha_known(user_profile, "yoga")
     cached_plan, pref_hash = await _check_plan_cache(db, user.id, "yoga", user_profile, yoga_prefs, force_regenerate)
     if cached_plan:
         return cached_plan
@@ -289,6 +291,7 @@ async def generate_diet_plan(
     user_profile["diet_log"] = history["adaptation"]
 
     # 1. Check Cache
+    assert_dosha_known(user_profile, "diet")
     cached_plan, pref_hash = await _check_plan_cache(db, user.id, "diet", user_profile, diet_prefs, force_regenerate)
     if cached_plan:
         return cached_plan
@@ -564,6 +567,7 @@ async def _build_routine(db, user, force_regenerate: bool = False, carry_coachin
     user_profile["current_season"] = get_current_season().name.lower()
 
     # 1. Check Cache
+    assert_dosha_known(user_profile, "routine")
     cached_plan, pref_hash = await _check_plan_cache(db, user.id, "routine", user_profile, prefs_to_pass, force_regenerate)
     if cached_plan:
         return cached_plan
@@ -786,6 +790,7 @@ async def generate_gym_plan(
     history = await gym_history(db, user.id)
 
     # 1. Check Cache
+    assert_dosha_known(user_profile, "gym")
     cached_plan, pref_hash = await _check_plan_cache(
         db, user.id, "gym", user_profile, {**gym_prefs, "_log": history["fingerprint"]},
         force_regenerate)
@@ -878,6 +883,7 @@ async def generate_panchakarma_plan(
                          "current_ayurvedic_medicines": declared_ayurvedic(prefs_doc)}
 
     # 1. Check Cache
+    assert_dosha_known(user_profile, "panchakarma")
     cached_plan, pref_hash = await _check_plan_cache(db, user.id, "panchakarma", user_profile, panchakarma_prefs, force_regenerate)
     if cached_plan:
         return cached_plan
@@ -1076,6 +1082,7 @@ async def generate_medicines_plan(
                        "current_ayurvedic_medicines": declared_ayurvedic(prefs_doc)}
 
     # 1. Check Cache
+    assert_dosha_known(user_profile, "medicines")
     cached_plan, pref_hash = await _check_plan_cache(db, user.id, "medicines", user_profile, medicines_prefs, force_regenerate)
     if cached_plan:
         return cached_plan
@@ -1120,6 +1127,7 @@ async def generate_medicines_plan(
 async def generate_holistic_plan(req: PlanGenerationRequest, background_tasks: BackgroundTasks, user: UserDocument = Depends(get_current_user), db: AsyncIOMotorDatabase = Depends(get_mongodb)):
     # A holistic run fans out to every feature engine + enricher, so it bills
     # for the whole fan-out rather than a single generation.
+    assert_dosha_known(user, "holistic")
     await consume_plan_quota(db, user, cost=HOLISTIC_QUOTA_COST)
     return await _enqueue_plan("holistic", req, user, db, background_tasks)
 
@@ -1159,6 +1167,7 @@ async def stream_holistic_plan(
 
     # Charged up front, before the SSE stream opens — once we start streaming we
     # can no longer return a 429 status to the client.
+    assert_dosha_known(user, "holistic")
     await consume_plan_quota(db, user, cost=HOLISTIC_QUOTA_COST)
 
     season_info = get_current_season()

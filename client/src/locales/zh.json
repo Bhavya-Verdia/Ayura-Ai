@@ -776,6 +776,8 @@
       "seasonalCleansesTailoredToYour": "根据您的 prakriti 定制的季节性净化。",
       "sent": "已发送 ✓",
       "severity": "严重程度",
+      "takeAssessment": "立即测评",
+      "takeAssessmentFirst": "请先进行 दोष 评估：你的方案是基于你的体质制定的。",
       "tellUsWhatYouTook": "请告诉我们您服用了什么或做了什么，以及您注意到了什么。这会记录到您的健康时间线；若反应严重，将提示重新评估个人资料。",
       "there": "你",
       "timeForYourWeeklyCheck": "该做每周检查了",
@@ -1184,6 +1186,8 @@
       "doshaAssessmentAyuraAi": "Dosha 评估 | Ayura AI",
       "doshaQuizCurrentState": "Dosha 测验：当前状态",
       "doshaQuizPhysicalTraits": "Dosha 测验：身体特征",
+      "fullRetakeText": "Prakriti 一生固定，所以通常只会更新你当前的失衡。如果你第一次评估时太匆忙，可以重新做一次你的体质评估。",
+      "fullRetakeTitle": "也重新评估我的体质（Prakriti）",
       "generateMyPlans": "生成我的计划 →",
       "howAreYouFeelingRight": "你现在感觉如何？",
       "keySignalsFromYourAssessment": "评估中的关键信号",
@@ -1938,6 +1942,8 @@
       "deskBound": "久坐办公",
       "detoxAndCleanse": "排毒与净化",
       "doshaBalance": "Dosha 平衡",
+      "doshaNotSure": "不确定",
+      "doshaNotSureDesc": "接下来的评估会帮你找出来。你的方案会等它，而不是猜测。",
       "drynessOrConstipation": "干燥或便秘",
       "eGMaya": "例如 Maya",
       "eGMetforminAspirin": "例如 二甲双胍、阿司匹林",
@@ -2799,6 +2805,100 @@
       "skipOnTheDaysOf": "在经期的日子跳过",
       "withheldMany": "由于这些 AI 指导中的 {{count}} 行提到了此计划为你排除的练习，因此已隐藏。",
       "withheldOne": "由于这 1 行 AI 指导提到了此计划为你排除的练习，因此已隐藏。"
+    }
+  },
+  "quiz": {
+    "trait": {
+      "conversation_style": {
+        "hint": "和你比较熟的人在一起时",
+        "opt": {
+          "rajas": {
+            "desc": "我说得快，也说得不少，会把话题带向我想表达的重点。",
+            "label": "主导谈话"
+          },
+          "satva": {
+            "desc": "我听的时间和说的时间差不多，说话时也会直接表达意思，不太修饰。",
+            "label": "倾听并直说"
+          },
+          "tamas": {
+            "desc": "别人问我才说；参与进去需要我不一定总有的精力。",
+            "label": "少说话"
+          }
+        },
+        "q": "在交谈中，你通常会："
+      },
+      "criticism_response": {
+        "hint": "你在最初一小时里的反应",
+        "opt": {
+          "rajas": {
+            "desc": "我会为自己的立场辩护，或者设法证明他们错了。",
+            "label": "顶回去"
+          },
+          "satva": {
+            "desc": "我会考虑这是否公平，并保留其中有用的部分。",
+            "label": "权衡一下"
+          },
+          "tamas": {
+            "desc": "这件事会安静地留在我心里，我会暂时退开一阵。",
+            "label": "退缩"
+          }
+        },
+        "q": "当有人批评你做过的事时："
+      },
+      "food_choice": {
+        "hint": "你在普通日子里的默认选择",
+        "opt": {
+          "rajas": {
+            "desc": "辛辣、咸或酸，常配茶或咖啡，也常在路上吃。",
+            "label": "味道浓烈的"
+          },
+          "satva": {
+            "desc": "家里做的、口味清淡、当天做好的。",
+            "label": "简单而新鲜的"
+          },
+          "tamas": {
+            "desc": "油腻、油炸、剩菜或包装食品——手边有什么就吃什么。",
+            "label": "最省事的"
+          }
+        },
+        "q": "当你自己选择食物时，你通常会拿起："
+      },
+      "free_time": {
+        "hint": "你实际常常会做什么，而不是你打算做什么",
+        "opt": {
+          "rajas": {
+            "desc": "跑腿、安排计划、做项目或出门——空白的一天很快就会变得忙碌。",
+            "label": "把它填满"
+          },
+          "satva": {
+            "desc": "读书、散步、做饭，或见几个亲近的人，然后带着休息好的感觉结束一天。",
+            "label": "安静地待着"
+          },
+          "tamas": {
+            "desc": "睡到很晚、待在家里、打开屏幕看点什么；一天就这样没什么内容地过去了。",
+            "label": "任它漂着"
+          }
+        },
+        "q": "在没有任何安排的空闲日里，你通常会："
+      },
+      "unwelcome_task": {
+        "hint": "无聊但必要的事",
+        "opt": {
+          "rajas": {
+            "desc": "我会一下子猛做，常常拖到最后一刻，在压力下完成。",
+            "label": "猛冲去做"
+          },
+          "satva": {
+            "desc": "该开始时我就开始，不会太纠结。",
+            "label": "到点就做"
+          },
+          "tamas": {
+            "desc": "它会一直被搁置，有时直到变成问题。",
+            "label": "先拖着"
+          }
+        },
+        "q": "面对一件你不想做的任务时："
+      }
     }
   }
 }
