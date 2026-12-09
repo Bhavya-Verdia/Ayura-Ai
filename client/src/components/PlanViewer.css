@@ -7143,3 +7143,12 @@
 .lab-plan-note-stale { color: var(--ayura-amber); font-weight: 600; }
 .lab-plan-note-foot { margin: 0; color: var(--ayura-muted); font-size: 0.78rem; }
 .lab-plan-note-link { color: var(--ayura-teal); font-weight: 600; }
+/* ── "Since this plan was made, … changed" ── */
+.plan-stale-note {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 18px; padding: 12px 16px; border-radius: 12px;
+  background: rgba(230,162,60,0.08); border: 1px solid rgba(230,162,60,0.3);
+  font-size: 0.85rem; line-height: 1.5;
+}
+.plan-stale-note svg { color: var(--ayura-amber, #e6a23c); flex-shrink: 0; }
+.plan-stale-note p { margin: 0; flex: 1 1 220px; }

@@ -14,6 +14,7 @@ import { MedicineView } from './planViews/MedicineView'
 import { RoutineView } from './planViews/RoutineView'
 import { WeekLoadNote } from './planViews/WeekLoadNote'
 import { LabPlanNote } from './planViews/LabPlanNote'
+import { PlanStaleNote } from './planViews/PlanStaleNote'
 
 import { tr } from '../lib/tr'
 const SECTION_ICONS = {
@@ -176,6 +177,10 @@ export default function PlanViewer({ plan: rawPlan, planType, onRegenerate, onPl
 
       {(planType === 'gym' || planType === 'yoga') && <WeekLoadNote />}
       {planType && <LabPlanNote planType={planType} generatedAt={rawPlan.generated_at || plan.generated_at} />}
+      {planType && (
+        <PlanStaleNote planType={planType} onRegenerate={onRegenerate}
+          planIds={[rawPlan.id, rawPlan.plan_id, plan.id, plan.plan_id]} />
+      )}
 
       {/* ── Panchakarma dedicated view ── */}
       {planType === 'panchakarma' && plan.clinical_decisions && (

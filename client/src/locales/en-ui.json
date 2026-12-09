@@ -1828,6 +1828,21 @@
       "yourMedication": "{{herb}} × your medication",
       "yourMedicinesAndThisPlan": "Your medicines and this plan"
     },
+    "planStale": {
+      "agni": "your digestion (Agni)",
+      "allergies": "your allergies",
+      "ama": "your Ama level",
+      "conditions": "your health conditions",
+      "injuries": "your injuries",
+      "medications": "your medicines",
+      "ojas": "your Ojas level",
+      "prakriti": "your constitution (Prakriti)",
+      "pregnancy": "your pregnancy status",
+      "text2": "Changed since this plan was made: {{what}}. The plan does not reflect it yet.",
+      "update": "Update the plan",
+      "vikriti": "your current imbalance (Vikriti)",
+      "weight": "your weight"
+    },
     "planViewer": {
       "classicalBasis": "Classical basis",
       "importantSafetyMedicalNotes": "Important Safety & Medical Notes",

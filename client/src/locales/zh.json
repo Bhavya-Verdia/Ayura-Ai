@@ -2262,6 +2262,21 @@
       "yourMedication": "{{herb}} × 你的药物",
       "yourMedicinesAndThisPlan": "您的药物与此方案"
     },
+    "planStale": {
+      "agni": "你的消化（Agni）",
+      "allergies": "你的过敏",
+      "ama": "你的Ama水平",
+      "conditions": "你的健康状况",
+      "injuries": "你的受伤情况",
+      "medications": "你的药物",
+      "ojas": "你的Ojas水平",
+      "prakriti": "你的体质（Prakriti）",
+      "pregnancy": "你的怀孕状态",
+      "text2": "自制定此计划以来已更改：{{what}}。该计划尚未反映这一变化。",
+      "update": "更新计划",
+      "vikriti": "你当前的不平衡（Vikriti）",
+      "weight": "你的体重"
+    },
     "planViewer": {
       "classicalBasis": "经典依据",
       "importantSafetyMedicalNotes": "重要安全与医疗说明",

@@ -363,6 +363,9 @@ class PlanHistoryDocument(BaseModel):
     model_used: Optional[str] = None
     plan_data: dict = Field(default_factory=dict)
     preference_hash: Optional[str] = None
+    # The health inputs the plan was built from (services/plan_freshness), so a plan
+    # read later can say what has changed since. None on plans saved before 2026-12.
+    health_snapshot: Optional[dict] = None
     generated_at: datetime
 
 

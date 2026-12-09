@@ -2262,6 +2262,21 @@
       "yourMedication": "{{herb}} × dein Medikament",
       "yourMedicinesAndThisPlan": "Deine Medikamente und dieser Plan"
     },
+    "planStale": {
+      "agni": "deine Verdauung (Agni)",
+      "allergies": "deine Allergien",
+      "ama": "dein Ama-Wert",
+      "conditions": "deine Gesundheitszustände",
+      "injuries": "deine Verletzungen",
+      "medications": "deine Medikamente",
+      "ojas": "dein Ojas-Wert",
+      "prakriti": "deine Konstitution (Prakriti)",
+      "pregnancy": "dein Schwangerschaftsstatus",
+      "text2": "Seit dieser Plan erstellt wurde, hat sich Folgendes geändert: {{what}}. Der Plan berücksichtigt das noch nicht.",
+      "update": "Plan aktualisieren",
+      "vikriti": "dein aktuelles Ungleichgewicht (Vikriti)",
+      "weight": "dein Gewicht"
+    },
     "planViewer": {
       "classicalBasis": "Klassische Grundlage",
       "importantSafetyMedicalNotes": "Wichtige Sicherheits- und medizinische Hinweise",

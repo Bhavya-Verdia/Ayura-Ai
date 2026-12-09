@@ -191,6 +191,7 @@ export const plansAPI = {
   getLatest:          ()      => API.get('/plans/latest'),
   starterRoutine:     ()      => API.post('/plans/routine/starter', {}, { timeout: 90000 }),
   weekLoad:           ()      => API.get('/plans/week-load'),
+  freshness:          ()      => API.get('/plans/freshness'),
   getHistory:         (limit = 20, beforeId = null) => API.get('/plans/history', { params: { limit, ...(beforeId ? { before_id: beforeId } : {}) } }),
   rate:               (planId, data) => API.post(`/plans/${planId}/rating`, data),
   getSeasonal:        ()      => API.get('/plans/seasonal'),
