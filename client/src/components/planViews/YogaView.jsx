@@ -413,7 +413,12 @@ export function YogaView({ plan: planProp, seasonContext, onRegenerate }) {
               <div className="yoga-protocol-body">
                 {proto.sequence_note && <p className="yoga-protocol-seq">{proto.sequence_note}</p>}
                 {proto.lifestyle_note && <p className="yoga-protocol-life">{proto.lifestyle_note}</p>}
-                {proto.research_note && <p className="yoga-protocol-research">{proto.research_note}</p>}
+                {/* `research_note` (condition_protocols.json) is not shown: the 31 notes cite
+                    studies with exact percentages that were never checked, and several do
+                    not match any study we can find ("Harvard Medical School (2018)
+                    systematic review", "UCSF (2011): yoga superior to low-FODMAP"). A
+                    precise number with a famous name reads as evidence. Show them again
+                    once each one is verified against its source. */}
                 {proto.classical_reference && (
                   <p className="yoga-protocol-ref">{proto.classical_reference}</p>
                 )}

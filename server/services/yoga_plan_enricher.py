@@ -15,7 +15,7 @@ USER_PROMPT_TEMPLATE = """
 Given this user profile, generated yoga plan, and Ayurvedic knowledge context, provide enrichment data in this exact JSON schema:
 
 {
-  "plan_title": "Personalized [dosha] [goal] Yoga Plan for [name]",
+  "plan_title": "a short title naming the dosha and the goal, e.g. Cooling Pitta Stress-Relief Practice (no person's name)",
   "plan_description": "2-3 sentence motivating overview specific to this user's profile and dosha",
   "daily_intention": {
     "Monday": "1 short mindful intention for this day's sequence",
