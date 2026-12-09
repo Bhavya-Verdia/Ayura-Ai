@@ -36,6 +36,7 @@ class UserDocument(BaseModel):
     secondary_dosha: Optional[str] = None
     dosha_confidence: Optional[int] = None          # 0-100 — set after quiz
     prakriti_locked: bool = False                   # True after first Prakriti assessment — Prakriti is lifelong per Charaka
+    dosha_assessed_at: Optional[datetime] = None    # last full assessment (first or retake), for the 14-day validation card
     # Which scoring algorithm produced the stored Prakriti. Lets a corrected
     # scorer identify results it should offer to recompute, without which a
     # locked constitution is permanent — see DOSHA_SCORING_VERSION.
@@ -285,6 +286,7 @@ class UserProfileResponse(BaseModel):
     secondary_dosha: Optional[str] = None
     dosha_confidence: Optional[int] = None
     prakriti_locked: bool = False
+    dosha_assessed_at: Optional[datetime] = None
     dosha_scoring_version: Optional[int] = None
     # True when the stored Prakriti predates the current scorer, so the UI can
     # offer a recompute instead of showing the flat "set for life" notice.
