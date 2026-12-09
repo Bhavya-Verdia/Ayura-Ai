@@ -2715,15 +2715,18 @@
       "loadingDashboard": "Chargement du tableau de bord"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "Votre e-mail est vérifié. Connectez-vous pour continuer.",
       "ayura0Ai0": "Ayura <0>IA</0>",
       "backToLogin": "Retour à la connexion",
+      "continueSetup": "Continuer la configuration →",
       "emailVerified": "E-mail vérifié !",
       "goToDashboard": "Aller au tableau de bord",
       "pleaseWaitAMoment": "Veuillez patienter un instant.",
+      "signIn": "Se connecter",
+      "signedInNext": "Vous êtes connecté. Ensuite, quelques questions pour adapter vos programmes.",
       "verificationFailed": "Échec de la vérification",
       "verifyEmailAyuraAi": "Vérifier l’e-mail | Ayura AI",
-      "verifyingYourEmail": "Vérification de votre e-mail...",
-      "yourAccountIsFullyActivated": "Votre compte est entièrement activé."
+      "verifyingYourEmail": "Vérification de votre e-mail..."
     },
     "weekFeedbackCard": {
       "drained": "Épuisé",

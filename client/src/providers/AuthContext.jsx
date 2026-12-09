@@ -8,7 +8,7 @@ import {
   setAuthTokens,
 } from '../api/client'
 import { resetQueryCache } from '../queryClient'
-import { identifyUser, resetAnalytics } from '../lib/analytics'
+import { identifyUser, resetAnalytics, track, EVENTS } from '../lib/analytics'
 import { markReturningUser, clearReturningUser, isReturningUser } from '../lib/sessionHint'
 
 export const AuthContext = createContext(null)
@@ -102,6 +102,7 @@ export function AuthProvider({ children }) {
     await resetQueryCache()
     setAuthTokens(data.access_token, data.refresh_token)
     await fetchProfile()
+    track(EVENTS.LOGGED_IN, { method: 'password' })
   }
 
   async function register(name, email, password, consent_given = false) {
@@ -116,6 +117,7 @@ export function AuthProvider({ children }) {
     await resetQueryCache()
     setAuthTokens(data.access_token, data.refresh_token)
     await fetchProfile()
+    track(EVENTS.LOGGED_IN, { method: 'google' })
   }
 
   async function loginWithGithub(code, state, redirectUri = `${window.location.origin}/auth/github/callback`) {
@@ -123,6 +125,7 @@ export function AuthProvider({ children }) {
     await resetQueryCache()
     setAuthTokens(data.access_token, data.refresh_token)
     await fetchProfile()
+    track(EVENTS.LOGGED_IN, { method: 'github' })
   }
 
   async function loginWithOtp(phone_number, code) {
@@ -137,6 +140,13 @@ export function AuthProvider({ children }) {
     setProfile(data)
     setUser(mapProfileToUser(data))
     return data
+  }
+
+  // The server has already set the session cookies (email verification signs the
+  // person in): load the new identity the same way every login does.
+  async function adoptCookieSession() {
+    await resetQueryCache()
+    await fetchProfile()
   }
 
   async function logout() {
@@ -157,7 +167,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user, profile, loading,
-      login, register, loginWithGoogle, loginWithGithub, loginWithOtp, logout, updateProfile, fetchProfile,
+      login, register, loginWithGoogle, loginWithGithub, loginWithOtp, adoptCookieSession, logout, updateProfile, fetchProfile,
     }}>
       {children}
     </AuthContext.Provider>

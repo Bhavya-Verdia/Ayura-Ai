@@ -2715,15 +2715,18 @@
       "loadingDashboard": "डैशबोर्डः लोड् क्रियते"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "तव ईमेल् सत्यापितम्। अग्रे गन्तुं प्रवेशं कुरु।",
       "ayura0Ai0": "Ayura <0>AI</0>",
       "backToLogin": "प्रवेशाय प्रत्यागच्छतु",
+      "continueSetup": "स्थापनं निरन्तरं कुरु →",
       "emailVerified": "ईमेल् सत्यापितम्!",
       "goToDashboard": "डैशबोर्डं गच्छतु",
       "pleaseWaitAMoment": "किञ्चित् क्षणं प्रतीक्षताम्।",
+      "signIn": "प्रवेशः",
+      "signedInNext": "त्वं प्रविष्टः असि। अनन्तरं, तव योजनाः रूपयितुं किञ्चित् प्रश्नाः।",
       "verificationFailed": "सत्यापनं विफलम्",
       "verifyEmailAyuraAi": "ईमेल् सत्यापयतु | Ayura AI",
-      "verifyingYourEmail": "भवतः ईमेल् सत्याप्यते...",
-      "yourAccountIsFullyActivated": "भवतः खाता पूर्णतया सक्रियीकृता।"
+      "verifyingYourEmail": "भवतः ईमेल् सत्याप्यते..."
     },
     "weekFeedbackCard": {
       "drained": "क्षीणः",

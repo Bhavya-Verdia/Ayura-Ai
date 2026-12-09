@@ -3422,15 +3422,18 @@
       "loadingDashboard": "डैशबोर्ड लोड हो रहा है"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "आपका ईमेल सत्यापित है। जारी रखने के लिए साइन इन करें।",
       "ayura0Ai0": "Ayura <0>AI</0>",
       "backToLogin": "लॉगिन पर वापस जाएँ",
+      "continueSetup": "सेटअप जारी रखें →",
       "emailVerified": "ईमेल सत्यापित!",
       "goToDashboard": "डैशबोर्ड पर जाएँ",
       "pleaseWaitAMoment": "कृपया एक क्षण प्रतीक्षा करें।",
+      "signIn": "साइन इन करें",
+      "signedInNext": "आप साइन इन हैं। आगे, आपकी योजनाएँ बनाने के लिए कुछ प्रश्न।",
       "verificationFailed": "सत्यापन विफल",
       "verifyEmailAyuraAi": "ईमेल सत्यापित करें | Ayura AI",
-      "verifyingYourEmail": "आपका ईमेल सत्यापित किया जा रहा है...",
-      "yourAccountIsFullyActivated": "आपका खाता पूरी तरह सक्रिय हो गया है।"
+      "verifyingYourEmail": "आपका ईमेल सत्यापित किया जा रहा है..."
     },
     "weekFeedbackCard": {
       "drained": "थका हुआ",

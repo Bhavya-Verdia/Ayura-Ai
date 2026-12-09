@@ -2715,15 +2715,18 @@
       "loadingDashboard": "正在加载仪表板"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "您的电子邮件已验证。请登录继续。",
       "ayura0Ai0": "Ayura <0>AI</0>",
       "backToLogin": "返回登录",
+      "continueSetup": "继续设置 →",
       "emailVerified": "邮箱已验证！",
       "goToDashboard": "前往仪表板",
       "pleaseWaitAMoment": "请稍候。",
+      "signIn": "登录",
+      "signedInNext": "您已登录。接下来，几个问题将帮助我们制定您的计划。",
       "verificationFailed": "验证失败",
       "verifyEmailAyuraAi": "验证邮箱 | Ayura AI",
-      "verifyingYourEmail": "正在验证您的邮箱...",
-      "yourAccountIsFullyActivated": "您的账户已完全激活。"
+      "verifyingYourEmail": "正在验证您的邮箱..."
     },
     "weekFeedbackCard": {
       "drained": "精疲力尽",

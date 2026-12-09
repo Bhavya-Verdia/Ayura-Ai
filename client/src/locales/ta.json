@@ -2715,15 +2715,18 @@
       "loadingDashboard": "டாஷ்போர்டு ஏற்றப்படுகிறது"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "உங்கள் மின்னஞ்சல் சரிபார்க்கப்பட்டது. தொடர உள்நுழைக.",
       "ayura0Ai0": "Ayura <0>AI</0>",
       "backToLogin": "உள்நுழைவுக்கு திரும்பவும்",
+      "continueSetup": "அமைப்பைத் தொடரவும் →",
       "emailVerified": "மின்னஞ்சல் சரிபார்க்கப்பட்டது!",
       "goToDashboard": "டாஷ்போர்டுக்குச் செல்லவும்",
       "pleaseWaitAMoment": "தயவுசெய்து ஒரு நிமிடம் காத்திருக்கவும்.",
+      "signIn": "உள்நுழைக",
+      "signedInNext": "நீங்கள் உள்நுழைந்துள்ளீர்கள். அடுத்து, உங்கள் திட்டங்களை வடிவமைக்க சில கேள்விகள்.",
       "verificationFailed": "சரிபார்ப்பு தோல்வியடைந்தது",
       "verifyEmailAyuraAi": "மின்னஞ்சலைச் சரிபார்க்கவும் | Ayura AI",
-      "verifyingYourEmail": "உங்கள் மின்னஞ்சலைச் சரிபார்க்கிறது...",
-      "yourAccountIsFullyActivated": "உங்கள் கணக்கு முழுமையாக செயல்படுத்தப்பட்டுள்ளது."
+      "verifyingYourEmail": "உங்கள் மின்னஞ்சலைச் சரிபார்க்கிறது..."
     },
     "weekFeedbackCard": {
       "drained": "சோர்ந்த",
