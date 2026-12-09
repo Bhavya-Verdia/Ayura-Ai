@@ -9,7 +9,6 @@ in place (the server still falls back to them); delete them by hand once checked
     docker compose exec api python scripts/migrate_avatars_to_mongo.py --write
 """
 import asyncio
-import os
 import re
 import sys
 from pathlib import Path

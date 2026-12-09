@@ -111,7 +111,6 @@ def test_prakriti_is_never_a_legal_constitution():
     """Hindi, Sanskrit and Kannada translated 'constitution' (Prakriti, the body-mind
     type) as संविधान / ಸಂವಿಧಾನ — the word for a country's constitution — in 34
     strings, including the dosha test's own result screen."""
-    import json
     from pathlib import Path
     locales = Path(__file__).resolve().parents[2] / "client" / "src" / "locales"
     for lang, word in (("hi", "संविधान"), ("sa", "संविधान"), ("kn", "ಸಂವಿಧಾನ")):

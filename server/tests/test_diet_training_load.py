@@ -1,5 +1,4 @@
 """A current gym plan's training days raise the diet's activity level, never lower it."""
-from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest

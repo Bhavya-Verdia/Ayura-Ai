@@ -180,6 +180,9 @@ test.describe('dosha assessment funnel', () => {
   })
 
   test('a completed assessment is not counted as abandoned', async ({ page }) => {
+    // Walks every question (32 since the Manasa block went from 5 to 10): about 30 s
+    // alone, more beside other workers, against the 30 s default.
+    test.setTimeout(90_000)
     await page.route(isApiUrl, (route) => {
       const url = route.request().url()
       if (url.includes('/profile/dosha-assessment')) {
