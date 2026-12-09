@@ -2538,6 +2538,7 @@
       "skipped": "Ignoré",
       "sleep": "Sommeil",
       "start": "Commencer",
+      "starterNotice": "Votre première routine, créée à partir de votre évaluation avec les réglages standard. Définissez votre heure de réveil, votre type de travail et tout jeûne dans les préférences de ce plan pour l’adapter à votre journée.",
       "suggestedTime": "Heure suggérée",
       "tapATimeToChange": "Touchez une heure pour la modifier afin qu'elle s'adapte à votre journée.",
       "wake": "Réveil",

@@ -2,7 +2,8 @@ import { useState, useEffect, useLayoutEffect, useMemo, Suspense, useRef } from 
 import { m, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../providers/AuthContext'
-import { profileAPI } from '../api/client'
+import { profileAPI, plansAPI } from '../api/client'
+import { useQueryClient } from '@tanstack/react-query'
 import { Helmet } from 'react-helmet-async'
 import { Search, Leaf, Zap, TriangleAlert, ScrollText } from 'lucide-react'
 import React from 'react'
@@ -87,6 +88,7 @@ export default function DoshaQuiz() {
   const [rejectedSignals, setRejectedSignals] = useState([])
   const [clarifyAnswers, setClarifyAnswers] = useState({})
   const { updateProfile, user } = useAuth()
+  const queryClient = useQueryClient()
   const navigate = useNavigate()
   // Holds the pending auto-advance so a second tap (to add a blend) can cancel it.
   const advanceTimerRef = useRef(null)
@@ -387,6 +389,14 @@ export default function DoshaQuiz() {
       clearPendingTraits()
       setResult(assessResult)
       await updateProfile({})
+      // The first assessment makes the first plan, so the Dashboard does not open
+      // empty: a daily routine from the result, on standard settings. Not awaited —
+      // the result screen comes first, and the server makes it only once.
+      if (!user?.prakriti_locked) {
+        plansAPI.starterRoutine()
+          .then(() => queryClient.invalidateQueries({ queryKey: ['plans-history'] }))
+          .catch(() => { /* the Dashboard still offers the routine by hand */ })
+      }
       // The API returns dosha_confidence as a 0-100 score and dosha_contradictions
       // as a list — derive the qualitative state from those (not the non-existent
       // `confidence`/`contradictions` fields). When the read is shaky — conflicting

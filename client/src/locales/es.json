@@ -2538,6 +2538,7 @@
       "skipped": "Omitido",
       "sleep": "Dormir",
       "start": "Empezar",
+      "starterNotice": "Tu primera rutina, creada a partir de tu evaluación con ajustes estándar. Configura tu hora de despertar, tipo de trabajo y cualquier ayuno en las preferencias de este plan para adaptarlo a tu día.",
       "suggestedTime": "Hora sugerida",
       "tapATimeToChange": "Toca una hora para cambiarla y adaptarla a tu día.",
       "wake": "Despertar",
