@@ -1702,6 +1702,12 @@
       "thisDeterministicScreenCoversDocumented": "此确定性筛查仅涵盖已记录的药物-草药相互作用 — 没有警告并不代表安全。将药物与阿育吠陀草药合用前，请务必咨询合格医生或注册 Vaidya。",
       "yourMedications": "您的药物"
     },
+    "labNudge": {
+      "cta": "添加化验结果",
+      "dismiss": "暂不，隐藏此项",
+      "text": "添加后可让你的方案更安全。像 HbA1c、肾功能或血压这样的结果，能让你的饮食、锻炼和草药遵循正确的注意事项。你可以上传报告照片或 PDF。可选，不添加也不会有任何变化。",
+      "title": "最近做过血检吗？"
+    },
     "labPlan": {
       "cond": {
         "anaemia": "贫血",
@@ -1984,6 +1990,8 @@
       "irritability": "易怒",
       "jointOrBodyAches": "关节或身体疼痛",
       "justYourBestGuessFor": "先按您的最佳判断填写即可——接下来会通过简短的 Prakriti 评估确认您的真实体质、当前失衡（Vikriti）和 Agni。",
+      "labHintText": "设置完成后，你可以添加，或在进度页面上传报告。像 HbA1c、肾功能和血压这样的结果，能让你的方案更安全。可选：不添加也不会有任何变化。",
+      "labHintTitle": "最近做过血检吗？",
       "lessThan1Year": "少于 1 年",
       "light": "轻",
       "littleOrNoExercise": "很少或不运动",

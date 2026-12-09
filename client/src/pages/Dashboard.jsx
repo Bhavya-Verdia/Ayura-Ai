@@ -15,6 +15,7 @@ import DoshaArcRings from '../components/DoshaArcRings'
 import PreferencesModal from '../components/PreferencesModal'
 import SectionBoundary from '../components/SectionBoundary'
 import EmptyState from '../components/EmptyState'
+import LabNudgeCard from '../components/LabNudgeCard'
 import { DOSHA_COLOR } from '../constants/dosha'
 import useLowPowerMode from '../hooks/useLowPowerMode'
 import { useRewards } from '../hooks/useRewards'
@@ -847,6 +848,9 @@ const Dashboard = () => {
 
       {/* ── Ritucharya (seasonal) Card ── */}
       <RitucharyaCard />
+
+      {/* ── No lab results yet: an optional invitation ── */}
+      <LabNudgeCard />
 
       {/* ── Weekly check-in prompt → the unified Check-In screen ── */}
       {needsCheckin && showCheckin && (

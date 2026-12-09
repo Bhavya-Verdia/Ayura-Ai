@@ -242,3 +242,14 @@
 @supports (min-height: 100dvh) {
   .onb-page { min-height: 100dvh; }
 }
+
+/* Optional lab results, mentioned under the conditions question */
+.onb-lab-hint {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 14px; border-radius: 12px;
+  background: rgba(92,171,116,0.06); border: 1px solid rgba(92,171,116,0.2);
+  color: var(--ayura-muted); font-size: 0.82rem; line-height: 1.55;
+}
+.onb-lab-hint svg { color: var(--ayura-teal); flex-shrink: 0; margin-top: 3px; }
+.onb-lab-hint p { margin: 0; }
+.onb-lab-hint strong { color: var(--ayura-text, inherit); font-weight: 600; }

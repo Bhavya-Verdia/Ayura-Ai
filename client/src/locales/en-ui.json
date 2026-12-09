@@ -1268,6 +1268,12 @@
       "thisDeterministicScreenCoversDocumented": "This deterministic screen covers documented drug–herb interactions only — absence of a warning is not a guarantee of safety. Always consult a qualified physician or registered Vaidya before combining medications with Ayurvedic herbs.",
       "yourMedications": "Your medications"
     },
+    "labNudge": {
+      "cta": "Add lab results",
+      "dismiss": "Not now, hide this",
+      "text": "Add it to make your plans safer. A result such as HbA1c, kidney function or blood pressure lets your diet, workouts and herbs follow the right precautions. You can upload a photo or PDF of the report. Optional, and nothing changes without it.",
+      "title": "Have a recent blood test?"
+    },
     "labPlan": {
       "cond": {
         "anaemia": "anaemia",
@@ -1550,6 +1556,8 @@
       "irritability": "Irritability",
       "jointOrBodyAches": "Joint or body aches",
       "justYourBestGuessFor": "Just your best guess for now — right after this, a short Prakriti assessment confirms your true constitution, current imbalance (Vikriti), and Agni.",
+      "labHintText": "After setup you can add it, or upload the report, on the Progress page. Results such as HbA1c, kidney function and blood pressure make your plans safer. Optional: nothing changes without it.",
+      "labHintTitle": "Have a recent blood test?",
       "lessThan1Year": "Less than 1 year",
       "light": "Light",
       "littleOrNoExercise": "little or no exercise",

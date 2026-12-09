@@ -533,6 +533,13 @@ export default function Onboarding() {
                       />
                     </div>
                   </div>
+                  <div className="onb-lab-hint" role="note">
+                    <FlaskConical size={16} strokeWidth={2} aria-hidden="true" />
+                    <p>
+                      <strong>{tr('ui.onboarding.labHintTitle', 'Have a recent blood test?')}</strong>{' '}
+                      {tr('ui.onboarding.labHintText', 'After setup you can add it, or upload the report, on the Progress page. Results such as HbA1c, kidney function and blood pressure make your plans safer. Optional: nothing changes without it.')}
+                    </p>
+                  </div>
                   <div>
                     <label>{tr('ui.onboarding.currentSymptomsOptional', 'Current Symptoms (optional)')}</label>
                     <div className="onb-chip-wrap">

@@ -1702,6 +1702,12 @@
       "thisDeterministicScreenCoversDocumented": "Esta pantalla determinista cubre solo interacciones documentadas entre fármacos y hierbas — la ausencia de una advertencia no garantiza seguridad. Consulte siempre a un médico cualificado o a un Vaidya registrado antes de combinar medicamentos con hierbas ayurvédicas.",
       "yourMedications": "Sus medicamentos"
     },
+    "labNudge": {
+      "cta": "Añadir resultados de laboratorio",
+      "dismiss": "Ahora no, ocultar esto",
+      "text": "Añádelo para que tus planes sean más seguros. Un resultado como HbA1c, función renal o presión arterial permite que tu dieta, tus ejercicios y tus hierbas sigan las precauciones adecuadas. Puedes subir una foto o un PDF del informe. Es opcional, y nada cambia sin ello.",
+      "title": "¿Tienes un análisis de sangre reciente?"
+    },
     "labPlan": {
       "cond": {
         "anaemia": "anemia",
@@ -1984,6 +1990,8 @@
       "irritability": "Irritabilidad",
       "jointOrBodyAches": "Dolores articulares o corporales",
       "justYourBestGuessFor": "Solo tu mejor estimación por ahora — justo después, una breve evaluación de Prakriti confirma tu constitución real, el desequilibrio actual (Vikriti) y Agni.",
+      "labHintText": "Después de la configuración puedes añadirlo, o subir el informe, en la página de Progreso. Resultados como HbA1c, función renal y presión arterial hacen que tus planes sean más seguros. Opcional: nada cambia sin ello.",
+      "labHintTitle": "¿Tienes un análisis de sangre reciente?",
       "lessThan1Year": "Menos de 1 año",
       "light": "Ligero",
       "littleOrNoExercise": "poco o ningún ejercicio",

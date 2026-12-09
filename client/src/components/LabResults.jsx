@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { FlaskConical, Plus, X, Trash2, ChevronDown, ChevronUp, TriangleAlert } from 'lucide-react'
@@ -36,6 +37,13 @@ export default function LabResults() {
   const [open, setOpen] = useState(null)
   const [form, setForm] = useState({ test: '', value: '', taken_on: today(), note: '' })
   const [error, setError] = useState('')
+  const sectionRef = useRef(null)
+  const location = useLocation()
+  // Arrived from "Add lab results" (/progress#labs): the router does not scroll to a
+  // hash, and this section renders below the progress summary.
+  useEffect(() => {
+    if (location.hash === '#labs') sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [location.hash])
 
   // Both payloads are guarded: an error body or a cached junk value must reach the
   // empty state, not throw and take the whole Progress page into the error boundary.
@@ -91,7 +99,7 @@ export default function LabResults() {
   }
 
   return (
-    <section className="lab-section" aria-labelledby="lab-title">
+    <section className="lab-section" id="labs" ref={sectionRef} aria-labelledby="lab-title">
       <div className="lab-head">
         <h2 id="lab-title" className="lab-title"><FlaskConical size={18} />{' '}{tr('ui.labResults.labResults', 'Lab results')}</h2>
         <button type="button" className="btn btn-secondary lab-add-btn" onClick={() => { setAdding(v => !v); setError('') }}>

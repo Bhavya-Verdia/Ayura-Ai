@@ -1702,6 +1702,12 @@
       "thisDeterministicScreenCoversDocumented": "Dieser deterministische Bildschirm deckt nur dokumentierte Arzneimittel–Kraut-Wechselwirkungen ab — das Fehlen einer Warnung ist keine Garantie für Sicherheit. Konsultiere immer einen qualifizierten Arzt oder einen registrierten Vaidya, bevor du Medikamente mit ayurvedischen Kräutern kombinierst.",
       "yourMedications": "Deine Medikamente"
     },
+    "labNudge": {
+      "cta": "Laborergebnisse hinzufügen",
+      "dismiss": "Nicht jetzt, ausblenden",
+      "text": "Füge ihn hinzu, damit deine Pläne sicherer sind. Ein Ergebnis wie HbA1c, Nierenfunktion oder Blutdruck hilft dabei, dass deine Ernährung, Workouts und Kräuter den richtigen Vorsichtsmaßnahmen folgen. Du kannst ein Foto oder PDF des Berichts hochladen. Optional, und ohne ihn ändert sich nichts.",
+      "title": "Hast du einen aktuellen Bluttest?"
+    },
     "labPlan": {
       "cond": {
         "anaemia": "Anämie",
@@ -1984,6 +1990,8 @@
       "irritability": "Reizbarkeit",
       "jointOrBodyAches": "Gelenk- oder Körperschmerzen",
       "justYourBestGuessFor": "Erst einmal nur deine beste Schätzung — direkt danach bestätigt eine kurze Prakriti-Bewertung deine wahre Konstitution, dein aktuelles Ungleichgewicht (Vikriti) und Agni.",
+      "labHintText": "Nach dem Einrichten kannst du ihn hinzufügen oder den Bericht auf der Fortschrittsseite hochladen. Ergebnisse wie HbA1c, Nierenfunktion und Blutdruck machen deine Pläne sicherer. Optional: Ohne sie ändert sich nichts.",
+      "labHintTitle": "Hast du einen aktuellen Bluttest?",
       "lessThan1Year": "Weniger als 1 Jahr",
       "light": "Leicht",
       "littleOrNoExercise": "wenig oder keine Bewegung",
