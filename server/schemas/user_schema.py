@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Optional
 from datetime import datetime
 
+from engine.dosha_instrument import manas_ids
+
 
 class UserDocument(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
@@ -422,8 +424,12 @@ class DoshaAssessmentRequest(BaseModel):
             return v
         if len(v) > 20:
             raise ValueError("Too many Manasa answers")
-        for key, answer in v.items():
-            if not isinstance(key, str) or len(key) > 40 or answer not in ("satva", "rajas", "tamas"):
+        known = set(manas_ids())
+        # Unknown keys are dropped, not refused: a tab opened before a question was
+        # retired must still be able to save its assessment.
+        v = {k: a for k, a in v.items() if k in known}
+        for answer in v.values():
+            if answer not in ("satva", "rajas", "tamas"):
                 raise ValueError("Manasa answers must be satva, rajas or tamas")
         return v
     # Optional edited medical conditions from the quiz (prefilled from the stored

@@ -46,29 +46,6 @@ export const AMA_COLORS = {
   high:     '#f87171',
 }
 
-export const TRAIT_PRIORITY_LABEL = {
-  body_frame: 'Primary', digestion: 'Primary', stress_response: 'Primary',
-  memory: 'Primary', agni_type: 'Primary',
-  temperature: 'Strong', sleep: 'Strong',
-  decision_making: 'Strong', emotional_nature: 'Strong', anger_style: 'Strong', stool_pattern: 'Strong',
-  nadi_rhythm: 'Strong',
-  energy: 'Moderate', skin: 'Moderate', eating_habits: 'Moderate', speech: 'Moderate',
-  eye_quality: 'Moderate', voice_quality: 'Moderate', mutra_pattern: 'Moderate',
-  walk_pace: 'Secondary', hair: 'Secondary',
-  motivation_source: 'Manasa', mind_clarity: 'Manasa', emotional_quality: 'Manasa',
-  daily_discipline: 'Manasa', conflict_approach: 'Manasa',
-}
-
-export const TRAIT_DISPLAY_NAMES = {
-  body_frame: 'Body Frame', skin: 'Skin', digestion: 'Digestion', sleep: 'Sleep',
-  temperature: 'Temperature', hair: 'Hair', energy: 'Energy',
-  stress_response: 'Stress Response', memory: 'Memory', decision_making: 'Decisions',
-  speech: 'Speech', emotional_nature: 'Emotions', eating_habits: 'Eating',
-  walk_pace: 'Walk', anger_style: 'Anger',
-  agni_type: 'Agni (Digestive Fire)', stool_pattern: 'Bowel Pattern (Mala)',
-  nadi_rhythm: 'Pulse (Nadi)', mutra_pattern: 'Urine (Mutra)',
-  eye_quality: 'Eyes (Drik)', voice_quality: 'Voice (Shabda)',
-  motivation_source: 'Motivation (Manasa)', mind_clarity: 'Mental Clarity (Manasa)',
-  emotional_quality: 'Emotions (Manasa)', daily_discipline: 'Discipline (Manasa)',
-  conflict_approach: 'Conflict Style (Manasa)',
-}
+// Generated from the instrument: the priority label is derived from each answer's
+// scoring weight, so it cannot disagree with how the answer is actually counted.
+export { TRAIT_PRIORITY_LABEL, TRAIT_DISPLAY_NAMES } from './instrument.generated'

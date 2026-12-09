@@ -1,85 +1,121 @@
 """
-The Prakriti instrument and the scorer that reads it must stay in step.
+The Prakriti instrument is defined once, and everything that asks or scores it reads
+that definition.
 
-Prakriti is the root input to every engine in this app — diet, yoga, gym, routine and
-Panchakarma all branch on it — so a trait the quiz stops asking, or one the scorer
-stops weighting, propagates everywhere and shows up nowhere. Nothing goes red: an
-unasked trait is simply absent from the answers, and `_TRAIT_WEIGHTS.get(trait, 1.0)`
-gives an unweighted one the default.
+Prakriti is the root input to every engine in this app, so a trait the quiz stops
+asking, or one the scorer stops weighting, propagates everywhere and shows up nowhere:
+an unasked trait is simply absent from the answers.
 
-The check has to cross the front/back boundary because that is where the risk lives:
-the questions are authored in `client/src/pages/DoshaQuiz.jsx` and the weights in
-`server/engine/dosha_analyzer.py`, with no shared schema between them. Parsing JSX
-from a Python test is not elegant, and the structural fix is to serve the instrument
-from the backend so one definition feeds both. Until that happens this is the only
-place the two can be compared at all.
+Until 2026-12 the questions were authored in the frontend and the weights in
+`engine/dosha_analyzer.py`, and this file parsed JSX to compare them. Now both come
+from `data/knowledge_base/dosha_instrument.json`: the scorer loads its weights from
+it, and `client/src/pages/doshaQuiz/instrument.generated.js` is written from it by
+`scripts/build_dosha_instrument.py`. These tests hold the JSON internally consistent,
+the generated file in sync, and the request schema and other symptom lists in step.
 
-What made this worth writing: `data/knowledge_base/dosha_profiles.json` carried a
-superseded 20-item instrument under `doshaQuizQuestions`, seeded into a collection
-nothing read. Its trait ids differed from the live ones — `skin_type` for `skin`,
-`body_temperature` for `temperature`, `learning` for `memory` — so comparing that copy
-against `_TRAIT_WEIGHTS` showed 15 weighted axes never asked and 14 asked axes
-unweighted. It reads exactly like a severe scoring bug and is entirely an artefact of
-reading the dead file. The stale set is gone; this test pins the live one.
+`dosha_profiles.json` once carried a superseded 20-item instrument nothing read, and
+comparing it against the weights produced a convincing false scoring bug. Two tests
+below keep it from returning.
 """
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
-import pytest
-
+from engine import dosha_instrument as inst
 from engine.dosha_analyzer import (
     DOSHA_SCORING_VERSION, _CONSISTENCY_CHECKS, _MENTAL_TRAITS, _PHYSICAL_TRAITS,
-    _TRAIT_WEIGHTS,
+    _SYMPTOM_DOSHA_WEIGHTS, _TRAIT_WEIGHTS,
 )
+from schemas.user_schema import PhysicalTraitAnswers
 
-_QUIZ = Path(__file__).resolve().parents[2] / "client" / "src" / "pages" / "DoshaQuiz.jsx"
-# The question data moved out of the page into its own module; both are read, so
-# a question authored in either place counts and neither can hide one.
-_QUESTIONS = _QUIZ.parent / "doshaQuiz" / "questions.js"
-
-
-@pytest.fixture(scope="module")
-def quiz_ids() -> set[str]:
-    """Every `id:` declared in the quiz page.
-
-    Deliberately not scoped to one array. The page holds the constitution items, the
-    Manas Prakriti block and the Vikriti symptom list, and a trait moving between
-    those blocks is a change of meaning but not a loss of collection — this test is
-    about whether the scorer's inputs are gathered at all.
-    """
-    if not _QUIZ.exists():
-        pytest.skip(f"quiz page not found at {_QUIZ}")
-    text = "".join(p.read_text(encoding="utf-8") for p in (_QUIZ, _QUESTIONS) if p.exists())
-    return set(re.findall(r"id:\s*'([a-z_]+)'", text))
+_SERVER = Path(__file__).resolve().parent.parent
+_CLIENT = _SERVER.parent / "client" / "src" / "pages"
+_ANSWERS = {"dosha": {"vata", "pitta", "kapha"}, "agni": {"vata", "pitta", "kapha", "sama"},
+            "guna": {"satva", "rajas", "tamas"}}
 
 
-def test_every_weighted_trait_is_actually_asked(quiz_ids):
-    """A weighted trait the quiz never asks contributes nothing, silently. The heavy
-    ones make this concrete: `agni_type` carries 2.0 and `memory` 1.8, so losing
-    either skews a Prakriti far more than losing `mutra_pattern` at 0.7."""
-    missing = sorted(set(_TRAIT_WEIGHTS) - quiz_ids)
-    assert not missing, (
-        "weighted by `dosha_analyzer` but never collected by the quiz: "
-        + ", ".join(f"{t} (weight {_TRAIT_WEIGHTS[t]})" for t in missing)
-    )
+def test_the_scorer_reads_its_weights_from_the_instrument():
+    assert _TRAIT_WEIGHTS == inst.trait_weights()
+    assert len(_TRAIT_WEIGHTS) == 21
 
 
-def test_every_grouping_trait_is_asked(quiz_ids):
-    """`_PHYSICAL_TRAITS` and `_MENTAL_TRAITS` decide the body-versus-mind dominance
-    split that feeds Manas Prakriti. A trait missing from either group does not fail
-    the scoring — it narrows the group, so the split is computed from a subset and
-    still looks like an answer."""
-    missing = sorted((set(_PHYSICAL_TRAITS) | set(_MENTAL_TRAITS)) - quiz_ids)
-    assert not missing, f"used for the body/mind split but not collected: {missing}"
+def test_ids_are_unique_and_every_trait_is_well_formed():
+    traits = inst.traits()
+    ids = [t["id"] for t in traits]
+    assert len(ids) == len(set(ids)), "duplicate question id"
+    for t in traits:
+        assert t["block"] in ("deha", "manas"), t["id"]
+        assert t["display_name"] and t["question"] and t["hint"], t["id"]
+        values = [o["value"] for o in t["options"]]
+        assert len(values) == len(set(values)) and set(values) == _ANSWERS[t["answers"]], t["id"]
+        if t["block"] == "manas":
+            assert "weight" not in t and t["answers"] == "guna", t["id"]
+        else:
+            # A Deha question either scores or re-asks one that does; never neither.
+            assert ("weight" in t) != ("consistency_of" in t), t["id"]
 
 
-def test_the_consistency_probes_are_asked_and_their_sources_too(quiz_ids):
-    """A probe exists to be compared against the trait it shadows. Either half
-    missing makes the check vacuous rather than failing."""
-    for probe, source in _CONSISTENCY_CHECKS.items():
-        assert probe in quiz_ids, f"consistency probe {probe} is not asked"
-        assert source in quiz_ids, f"{probe} shadows {source}, which is not asked"
+def test_the_body_mind_split_uses_only_scored_traits():
+    """`_PHYSICAL_TRAITS`/`_MENTAL_TRAITS` decide the body-versus-mind dominance split."""
+    assert set(_PHYSICAL_TRAITS) | set(_MENTAL_TRAITS) <= set(_TRAIT_WEIGHTS)
+    assert not set(_PHYSICAL_TRAITS) & set(_MENTAL_TRAITS)
+    assert len(_PHYSICAL_TRAITS) == 12 and len(_MENTAL_TRAITS) == 6
+
+
+def test_the_consistency_probes_shadow_a_scored_trait():
+    assert _CONSISTENCY_CHECKS == {"temperature_check": "temperature"}
+    for source in _CONSISTENCY_CHECKS.values():
+        assert source in _TRAIT_WEIGHTS
+
+
+def test_the_request_schema_accepts_exactly_the_deha_questions():
+    """A question the schema does not declare would be dropped on save."""
+    assert set(PhysicalTraitAnswers.model_fields) == set(inst.deha_ids())
+
+
+def test_unknown_manas_answers_are_dropped_not_scored():
+    from schemas.user_schema import DoshaAssessmentRequest
+    traits = {t: "vata" for t, f in PhysicalTraitAnswers.model_fields.items() if f.is_required()}
+    r = DoshaAssessmentRequest(physical_traits=traits,
+                               manasa_traits={"mind_clarity": "satva", "made_up": "tamas"})
+    assert r.manasa_traits == {"mind_clarity": "satva"}
+
+
+def test_the_generated_quiz_module_is_in_sync():
+    out = subprocess.run([sys.executable, str(_SERVER / "scripts" / "build_dosha_instrument.py"),
+                          "--check"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+
+
+def test_the_quiz_reads_the_generated_module_and_authors_no_questions():
+    """The old hand-written arrays must not come back beside the generated ones."""
+    for name in ("doshaQuiz/questions.js", "doshaQuiz/doshaDisplay.js"):
+        text = (_CLIENT / name).read_text(encoding="utf-8")
+        assert "instrument.generated" in text, name
+        assert not re.search(r"export const (TRAIT_QUESTIONS|SYMPTOM_CLUSTERS|CLARIFY_QUESTIONS"
+                             r"|MANASA_TRAIT_IDS|TRAIT_PRIORITY_LABEL|TRAIT_DISPLAY_NAMES)\b", text), name
+
+
+def test_every_symptom_the_app_offers_is_one_the_scorer_knows():
+    """Onboarding and the weekly check-in offer shorter symptom lists of their own."""
+    known = set(inst.symptom_ids())
+    assert set(_SYMPTOM_DOSHA_WEIGHTS) == known - {"feeling_balanced"}
+    for page in ("Onboarding.jsx", "CheckIn.jsx"):
+        text = (_CLIENT / page).read_text(encoding="utf-8")
+        block = re.search(r"const (?:QUICK_)?SYMPTOMS = \[(.*?)\n\]", text, re.S).group(1)
+        offered = set(re.findall(r"id:\s*'([a-z_]+)'", block))
+        assert offered and offered <= known, f"{page}: {sorted(offered - known)}"
+
+
+def test_priority_labels_follow_the_weights():
+    """The result screen's "Primary/Strong/..." label is derived from the weight. When
+    it was typed by hand the pulse question read "Strong" at 0.8."""
+    labels = {t["id"]: inst.priority_label(t) for t in inst.traits()}
+    assert labels["nadi_rhythm"] == "Secondary"
+    assert labels["body_frame"] == "Primary"
+    assert labels["mind_clarity"] == "Manasa"
 
 
 def test_a_consistency_probe_is_never_scored_as_a_trait():
@@ -89,7 +125,7 @@ def test_a_consistency_probe_is_never_scored_as_a_trait():
     assert not doubled, f"consistency probes also carry scoring weight: {doubled}"
 
 
-def test_the_superseded_instrument_is_not_back(quiz_ids):
+def test_the_superseded_instrument_is_not_back():
     """`dosha_profiles.json` held a 20-item instrument under `doshaQuizQuestions` that
     nothing read, and reading it produced a convincing false positive. If it returns,
     this fails before it can mislead anyone again."""
@@ -98,7 +134,7 @@ def test_the_superseded_instrument_is_not_back(quiz_ids):
          / "dosha_profiles.json").read_text(encoding="utf-8"))
     assert "doshaQuizQuestions" not in profiles, (
         "the dead question set is back in dosha_profiles.json — the live instrument "
-        "is client/src/pages/doshaQuiz/questions.js"
+        "is data/knowledge_base/dosha_instrument.json"
     )
     assert set(profiles) == {"doshas"}
 
