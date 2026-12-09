@@ -185,6 +185,25 @@ async def update_profile(
 
 
 
+async def store_avatar(db, user_id: str, name: str, content_type: str, data: bytes) -> None:
+    from bson import Binary
+    await db.avatars.replace_one({"_id": name}, {
+        "_id": name, "user_id": user_id, "content_type": content_type,
+        "data": Binary(data), "created_at": datetime.now(timezone.utc),
+    }, upsert=True)
+
+
+async def delete_avatar(db, user_id: str, name: str) -> None:
+    """Remove an earlier avatar, from Mongo and from the legacy disk store."""
+    await db.avatars.delete_one({"_id": name, "user_id": user_id})
+    path = os.path.join(settings.UPLOADS_DIR, os.path.basename(name))
+    try:
+        if os.path.exists(path):
+            os.remove(path)
+    except OSError:
+        pass
+
+
 @router.post("/avatar")
 async def upload_avatar(
     file: UploadFile = File(...),
@@ -265,21 +284,13 @@ async def upload_avatar(
             raise HTTPException(status_code=500, detail="Failed to upload image to cloud storage")
 
     else:
-        # Fallback: Delete old avatar file if it was a local upload
+        # Stored in MongoDB, not on the server's disk. The disk copy was the one piece
+        # of user data on the VM, and when the droplet was destroyed (2026-09-06) every
+        # avatar went with it while Atlas kept everything else. Served at the same
+        # /uploads/<name> path, so stored URLs and nginx are unchanged.
+        await store_avatar(db, user.id, filename, detected, file_bytes)
         if user.avatar_url and user.avatar_url.startswith("/uploads/"):
-            old_path = os.path.join(settings.UPLOADS_DIR, os.path.basename(user.avatar_url))
-            try:
-                if os.path.exists(old_path):
-                    os.remove(old_path)
-            except OSError:
-                pass
-
-        # Save to uploads directory
-        file_path = os.path.join(settings.UPLOADS_DIR, filename)
-        os.makedirs(settings.UPLOADS_DIR, exist_ok=True)
-        with open(file_path, "wb") as f:
-            f.write(file_bytes)
-
+            await delete_avatar(db, user.id, os.path.basename(user.avatar_url))
         avatar_url = f"/uploads/{filename}"
 
     user.updated_at = datetime.now(timezone.utc)

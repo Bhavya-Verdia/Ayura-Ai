@@ -70,6 +70,7 @@ class ChatResponse(BaseModel):
     response: str
     sources: list[dict] = []
     session_id: str
+    message_id: Optional[str] = None
 
 
 class ProgressLogRequest(BaseModel):

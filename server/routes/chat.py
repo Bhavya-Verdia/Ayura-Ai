@@ -7,6 +7,8 @@ from collections import defaultdict
 import json
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect, Cookie
+from typing import Literal, Optional
+
 from pydantic import BaseModel, Field
 
 from schemas.plan_schema import ChatMessage, ChatResponse
@@ -173,8 +175,8 @@ async def send_message(msg: ChatMessage, user: UserDocument = Depends(get_curren
     if red_flags["has_red_flags"]:
         response_text = red_flags["message"]
         sources = [{"source": "Ayura AI safety triage", "red_flags": red_flags["matches"]}]
-        await save_message(db, user.id, session_id, "ai", response_text, sources)
-        return ChatResponse(response=response_text, sources=sources, session_id=session_id)
+        message_id = await save_message(db, user.id, session_id, "ai", response_text, sources)
+        return ChatResponse(response=response_text, sources=sources, session_id=session_id, message_id=message_id)
 
     # Past the safety short-circuit above (which answers without the LLM), so
     # this turn is a billed call and counts against the daily allowance.
@@ -233,12 +235,12 @@ async def send_message(msg: ChatMessage, user: UserDocument = Depends(get_curren
     note = chat_safety_notes(safe_content, response_text, user.allergies)
     if note:
         response_text = f"{response_text}\n\n{note}"
-    await save_message(db, user.id, session_id, "ai", response_text, sources)
+    message_id = await save_message(db, user.id, session_id, "ai", response_text, sources)
     logger.info("chat.http timing user=%s ctx=%dms gen=%dms agent=%s",
                 user.id, _ctx_ms, round((time.perf_counter() - _t_gen) * 1000), used_agent)
     # Refresh the long-session rolling summary off the reply path (best-effort).
     _spawn_bg(maybe_update_session_summary(db, session_id, user.id))
-    return ChatResponse(response=response_text, sources=sources, session_id=session_id)
+    return ChatResponse(response=response_text, sources=sources, session_id=session_id, message_id=message_id)
 
 @router.get("/sessions")
 async def get_chat_sessions(user: UserDocument = Depends(get_current_user)):
@@ -304,10 +306,13 @@ async def delete_chat_session(session_id: str, user: UserDocument = Depends(get_
 async def get_session_messages(session_id: str, user: UserDocument = Depends(get_current_user)):
     db = get_mongodb()
     if db is None: return []
-    cursor = db.chat_messages.find({"session_id": session_id, "user_id": user.id}, {"_id": 0}).sort("timestamp", 1).limit(200)
+    cursor = db.chat_messages.find({"session_id": session_id, "user_id": user.id}).sort("timestamp", 1).limit(200)
     messages = []
     async for doc in cursor:
         row = {
+            # Only string ids are rateable; messages saved before ids were strings have none.
+            "id": doc["_id"] if isinstance(doc.get("_id"), str) else None,
+            "feedback": (doc.get("feedback") or {}).get("rating"),
             "role": doc["role"], "content": doc["content"], "sources": doc.get("sources", []),
             "timestamp": doc.get("timestamp", "").isoformat() if doc.get("timestamp") else None,
         }
@@ -315,6 +320,34 @@ async def get_session_messages(session_id: str, user: UserDocument = Depends(get
             row["attachment"] = {"name": doc["attachment"].get("name"), "kind": doc["attachment"].get("kind")}
         messages.append(row)
     return messages
+
+
+class ReplyFeedback(BaseModel):
+    # None clears a rating.
+    rating: Optional[Literal["up", "down"]] = None
+    comment: Optional[str] = Field(None, max_length=500)
+
+
+@router.post("/messages/{message_id}/feedback")
+async def rate_reply(message_id: str, body: ReplyFeedback, user: UserDocument = Depends(get_current_user)):
+    """A thumbs up or down on one of the assistant's replies, kept on the message
+    itself so deleting the chat (or the account) deletes the rating with it."""
+    db = get_mongodb()
+    if db is None:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    if body.rating is None:
+        update = {"$unset": {"feedback": ""}}
+    else:
+        update = {"$set": {"feedback": {
+            "rating": body.rating,
+            "comment": (body.comment or "").strip() or None,
+            "at": datetime.now(timezone.utc),
+        }}}
+    res = await db.chat_messages.update_one(
+        {"_id": message_id, "user_id": user.id, "role": "ai"}, update)
+    if not res.matched_count:
+        raise HTTPException(status_code=404, detail="Message not found")
+    return {"id": message_id, "rating": body.rating}
 
 
 @router.websocket("/ws/{session_id}")
@@ -403,8 +436,8 @@ async def chat_websocket(websocket: WebSocket, session_id: str, ayura_access: st
             if red_flags["has_red_flags"]:
                 sources = [{"source": "Ayura AI safety triage", "red_flags": red_flags["matches"]}]
                 await websocket.send_json({"type": "chunk", "content": red_flags["message"]})
-                await websocket.send_json({"type": "done", "sources": sources})
-                await save_message(db, user.id, session_id, "ai", red_flags["message"], sources)
+                message_id = await save_message(db, user.id, session_id, "ai", red_flags["message"], sources)
+                await websocket.send_json({"type": "done", "sources": sources, "message_id": message_id})
                 continue
 
             # These reads are independent, so run them concurrently.
@@ -492,15 +525,17 @@ async def chat_websocket(websocket: WebSocket, session_id: str, ayura_access: st
             reminders_set = agent_actions.get("reminders_set", [])
             plans_adapting = [p for p in agent_actions.get("plans_adapting", [])
                               if p in ("gym", "yoga", "diet", "panchakarma", "remedies", "medicines")]
-            if reminders_set or plans_adapting:
+            logged = sorted(set(agent_actions.get("logged", [])))
+            if reminders_set or plans_adapting or logged:
                 await websocket.send_json({
                     "type": "actions",
                     "reminders_set": reminders_set,
                     "plans_adapting": plans_adapting,
+                    "logged": logged,
                 })
 
-            await websocket.send_json({"type": "done", "sources": sources})
-            await save_message(db, user.id, session_id, "ai", full_response, sources)
+            message_id = await save_message(db, user.id, session_id, "ai", full_response, sources)
+            await websocket.send_json({"type": "done", "sources": sources, "message_id": message_id})
             logger.info("chat.ws timing user=%s ctx=%dms gen=%dms agent=%s tools=%d",
                         user.id, _ctx_ms, round((time.perf_counter() - _t_gen) * 1000),
                         used_agent, _tool_count)

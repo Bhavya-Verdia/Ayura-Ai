@@ -20,6 +20,7 @@ from schemas.auth_schema import (
     TokenResponse, RefreshRequest,
     ForgotPasswordRequest, ResetPasswordRequest, VerifyEmailRequest,
     ResendVerificationRequest, SendOtpRequest, VerifyOtpRequest,
+    EmailCodeRequest, EmailCodeVerify,
 )
 from services.auth_service import (
     hash_password, verify_password,
@@ -29,7 +30,7 @@ from services.auth_service import (
     end_other_sessions, token_predates_password_change,
 )
 from core.logger import logger
-from services.email_service import send_verification_email, send_password_reset_email
+from services.email_service import send_verification_email, send_password_reset_email, send_login_code_email
 from services.sms_service import send_sms_otp
 
 router = APIRouter()
@@ -748,6 +749,13 @@ async def send_otp(req: SendOtpRequest, background_tasks: BackgroundTasks, db: A
     """Generate and send an OTP code to a mobile number."""
     otp_code = f"{secrets.randbelow(900000) + 100000}"
 
+    # One code a minute per number: each new code restarts the five tries, so an
+    # unthrottled resend would undo the attempt limit (and bill an SMS each time).
+    prev = await db.otps.find_one({"phone_number": req.phone_number}) or {}
+    created = _as_aware_utc(prev.get("created_at"))
+    if created and (_utc_now() - created).total_seconds() < 60:
+        raise HTTPException(status_code=429, detail="Please wait a minute before asking for another code.")
+
     # Store as a real datetime so MongoDB TTL index can expire it automatically
     expires_at = _utc_now() + timedelta(seconds=300)
 
@@ -756,7 +764,8 @@ async def send_otp(req: SendOtpRequest, background_tasks: BackgroundTasks, db: A
         {"$set": {
             "code_hash": _hash_otp(req.phone_number, otp_code),
             "expires_at": expires_at,
-            "created_at": _utc_now()
+            "created_at": _utc_now(),
+            "attempts": 0,
         }},
         upsert=True
     )
@@ -787,6 +796,12 @@ async def verify_otp(req: VerifyOtpRequest, response: Response, db: AsyncIOMotor
         is_valid_code = hmac.compare_digest(str(legacy_code or ""), req.code)
 
     if not is_valid_code:
+        # Unlimited guesses at a six-digit code is a brute force, not a login.
+        attempts = int(otp_doc.get("attempts", 0)) + 1
+        if attempts >= LOGIN_CODE_MAX_ATTEMPTS:
+            await db.otps.delete_one({"_id": otp_doc["_id"]})
+        else:
+            await db.otps.update_one({"_id": otp_doc["_id"]}, {"$set": {"attempts": attempts}})
         raise HTTPException(status_code=400, detail="Invalid OTP code")
 
     otp_expires = otp_doc["expires_at"]
@@ -820,4 +835,93 @@ async def verify_otp(req: VerifyOtpRequest, response: Response, db: AsyncIOMotor
     else:
         user = UserDocument(**user_dict)
 
+    return await _issue_tokens(user, response, db)
+
+
+# ── Sign in with an emailed code ─────────────────────────────────────────────
+# A six-digit code is a million guesses, so the code is the weak part and the
+# limits are the security: 10 minutes, 5 wrong tries and it is gone, one email a
+# minute and 5 a day per address. Asked for an address with no account, the reply
+# is the same and nothing is sent, so this cannot be used to learn who has one.
+
+LOGIN_CODE_TTL = timedelta(minutes=10)
+LOGIN_CODE_MAX_ATTEMPTS = 5
+LOGIN_CODE_RESEND_SECONDS = 60
+LOGIN_CODE_PER_DAY = 5
+_CODE_SENT = "If an account exists for that address, we have emailed it a sign-in code."
+
+
+def _hash_login_code(email: str, code: str) -> str:
+    return hmac.new(settings.SECRET_KEY.encode("utf-8"),
+                    f"login:{email.lower()}:{code}".encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+@router.post("/email-code/request")
+async def request_email_code(req: EmailCodeRequest, background_tasks: BackgroundTasks,
+                             db: AsyncIOMotorDatabase = Depends(get_mongodb)):
+    email = req.email.strip()
+    user_dict = await db.users.find_one({"email": email})
+    if not user_dict or not user_dict.get("is_active", True) or user_dict.get("phone_only"):
+        return {"message": _CODE_SENT}
+
+    key = email.lower()
+    now = _utc_now()
+    prev = await db.login_codes.find_one({"_id": key}) or {}
+    sent_at = _as_aware_utc(prev.get("sent_at"))
+    if sent_at and (now - sent_at).total_seconds() < LOGIN_CODE_RESEND_SECONDS:
+        wait = LOGIN_CODE_RESEND_SECONDS - int((now - sent_at).total_seconds())
+        raise HTTPException(status_code=429, detail=f"Please wait {wait} seconds before asking for another code.",
+                            headers={"Retry-After": str(wait)})
+    today = now.date().isoformat()
+    sent_today = prev.get("sent_today", 0) if prev.get("day") == today else 0
+    if sent_today >= LOGIN_CODE_PER_DAY:
+        raise HTTPException(status_code=429, detail="Too many codes today. Sign in with your password, or try tomorrow.")
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    await db.login_codes.replace_one({"_id": key}, {
+        "_id": key, "user_id": user_dict["_id"],
+        "code_hash": _hash_login_code(key, code), "attempts": 0,
+        "sent_at": now, "expires_at": now + LOGIN_CODE_TTL,
+        "day": today, "sent_today": sent_today + 1,
+    }, upsert=True)
+    background_tasks.add_task(send_login_code_email, user_dict["email"], code)
+    return {"message": _CODE_SENT}
+
+
+@router.post("/email-code/verify", response_model=TokenResponse)
+async def verify_email_code(req: EmailCodeVerify, response: Response,
+                            db: AsyncIOMotorDatabase = Depends(get_mongodb)):
+    key = req.email.strip().lower()
+    invalid = HTTPException(status_code=400, detail="That code is wrong or has expired. Ask for a new one.")
+    doc = await db.login_codes.find_one({"_id": key})
+    expires = _as_aware_utc((doc or {}).get("expires_at"))
+    if not doc or not doc.get("code_hash") or not expires or expires < _utc_now():
+        raise invalid
+    if not hmac.compare_digest(doc["code_hash"], _hash_login_code(key, req.code)):
+        attempts = int(doc.get("attempts", 0)) + 1
+        if attempts >= LOGIN_CODE_MAX_ATTEMPTS:
+            # Keep the row (for the daily count) but make the code unusable.
+            await db.login_codes.update_one({"_id": key}, {"$unset": {"code_hash": ""}, "$set": {"attempts": attempts}})
+        else:
+            await db.login_codes.update_one({"_id": key}, {"$set": {"attempts": attempts}})
+        raise invalid
+    # Single use: burn it before anything else can fail.
+    await db.login_codes.update_one({"_id": key}, {"$unset": {"code_hash": ""}})
+
+    user_dict = await db.users.find_one({"_id": doc.get("user_id")})
+    if not user_dict or not user_dict.get("is_active", True):
+        raise invalid
+    user = UserDocument(**user_dict)
+
+    # The code proves the mailbox, exactly as an OAuth provider does, so the same
+    # rule applies: an unverified password on this address was never shown to be
+    # the owner's (it may be a pre-registration by someone else), so it goes.
+    fields: dict = {"is_verified": True, "updated_at": _utc_now()}
+    if user.password_hash and not user.is_verified:
+        fields["password_hash"] = None
+        logger.warning("Dropped an unverified local password on email-code sign-in for %s", user.id)
+    if not user.is_verified or "password_hash" in fields:
+        await db.users.update_one({"_id": user.id}, {"$set": fields})
+        for k, v in fields.items():
+            setattr(user, k, v)
     return await _issue_tokens(user, response, db)

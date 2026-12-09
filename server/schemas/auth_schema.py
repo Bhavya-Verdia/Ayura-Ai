@@ -105,3 +105,12 @@ class VerifyOtpRequest(BaseModel):
     phone_number: str = Field(..., min_length=7, max_length=20, pattern=r"^\+?[1-9]\d{6,14}$")
     code: str = Field(..., min_length=6, max_length=6)
 
+
+
+class EmailCodeRequest(BaseModel):
+    email: str = Field(..., pattern=EMAIL_PATTERN, max_length=255)
+
+
+class EmailCodeVerify(BaseModel):
+    email: str = Field(..., pattern=EMAIL_PATTERN, max_length=255)
+    code: str = Field(..., pattern=r"^\d{6}$")

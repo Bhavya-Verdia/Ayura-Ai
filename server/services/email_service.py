@@ -135,3 +135,22 @@ async def send_password_reset_email(to_email: str, token: str):
     </html>
     """
     await send_email(to_email, subject, html)
+
+
+async def send_login_code_email(to_email: str, code: str):
+    """A six-digit sign-in code. The code is the whole message, so a mail client's
+    preview shows it without opening anything."""
+    subject = f"{code} is your Ayura AI sign-in code"
+    html = f"""
+    <html>
+      <body style="font-family: Arial, sans-serif; background-color: #0b1426; color: #e2e8f0; padding: 20px;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #0f1c32; padding: 30px; border-radius: 12px; border: 1px solid #1e293b;">
+          <h2 style="color: #6ee7b7; text-align: center;">Your sign-in code</h2>
+          <p style="text-align: center; font-size: 32px; letter-spacing: 8px; font-weight: bold; color: #ffffff; margin: 24px 0;">{code}</p>
+          <p style="text-align: center;">Enter it on the Ayura AI sign-in page. It expires in 10 minutes and works once.</p>
+          <p style="font-size: 12px; color: #94a3b8; text-align: center;">If you did not ask to sign in, ignore this email: nobody can use the code without your inbox.</p>
+        </div>
+      </body>
+    </html>
+    """
+    await send_email(to_email, subject, html)

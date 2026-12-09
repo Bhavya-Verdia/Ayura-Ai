@@ -281,6 +281,28 @@
 }
 [data-theme='light'] .auth-error { color: #be123c; }
 
+/* Live password rules under the sign-up field. */
+.auth-pw-rules {
+  list-style: none; margin: 8px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 4px 14px;
+  font-size: 0.75rem; color: var(--ayura-muted);
+}
+.auth-pw-rules li { display: inline-flex; align-items: center; gap: 5px; }
+.auth-pw-rules li.ok { color: var(--ayura-teal); }
+
+/* Email-code sign-in */
+.auth-notice { font-size: 0.8rem; color: var(--ayura-muted); text-align: center; line-height: 1.45; margin: 0; }
+.auth-code-input { letter-spacing: 0.4em; font-variant-numeric: tabular-nums; text-align: center; font-size: 1.1rem; }
+.auth-text-btn {
+  background: none; border: none; cursor: pointer; padding: 4px 6px;
+  color: var(--ayura-muted); font-size: 0.8rem; font-family: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 24px; align-self: center;
+}
+.auth-text-btn:hover:not(:disabled) { color: var(--ayura-teal); }
+.auth-text-btn:disabled { opacity: 0.5; cursor: default; }
+.auth-mode-switch { margin: 14px auto 0; display: flex; }
+
 /* Bottom links */
 .auth-links { margin-top: 18px; display: flex; flex-direction: column; gap: 9px; align-items: center; }
 .auth-links-text { font-size: 0.84rem; color: var(--ayura-muted); text-align: center; }

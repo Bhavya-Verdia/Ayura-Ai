@@ -1,9 +1,11 @@
 import { m, AnimatePresence } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../providers/AuthContext'
 import { Helmet } from 'react-helmet-async'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Mail, KeyRound } from 'lucide-react'
+import { authAPI } from '../api/client'
+import { track, EVENTS } from '../lib/analytics'
 import './Auth.css'
 import { usePrefilledInputs } from '../lib/usePrefilledInputs'
 
@@ -33,13 +35,52 @@ export default function Login() {
   const [loading,  setLoading]  = useState(false)
   const formRef = useRef(null)
   usePrefilledInputs(formRef, { '#email': setEmail, '#password': setPassword })
-  const { login }  = useAuth()
+  const { login, loginWithEmailCode }  = useAuth()
   const navigate   = useNavigate()
+  // 'password', or 'code': sign in with a six-digit code emailed to the address.
+  const [mode,     setMode]     = useState('password')
+  const [codeSent, setCodeSent] = useState(false)
+  const [code,     setCode]     = useState('')
+  const [notice,   setNotice]   = useState('')
+  const [cooldown, setCooldown] = useState(0)
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined
+    const t = setTimeout(() => setCooldown(c => c - 1), 1000)
+    return () => clearTimeout(t)
+  }, [cooldown])
+
+  function switchMode(next) {
+    setMode(next); setError(''); setNotice(''); setCode(''); setCodeSent(false)
+  }
 
   async function handleSubmit(e) {
     e.preventDefault(); setError(''); setLoading(true)
     try   { await login(email, password); navigate('/dashboard') }
     catch (err) { setError(err.response?.data?.detail || 'Invalid email or password.') }
+    finally { setLoading(false) }
+  }
+
+  async function sendCode(e) {
+    e?.preventDefault(); setError(''); setNotice(''); setLoading(true)
+    try {
+      const { data } = await authAPI.requestEmailCode(email.trim())
+      setCodeSent(true); setCooldown(60)
+      setNotice(data?.message || tr('ui.login.codeSent', 'If an account exists for that address, we have emailed it a sign-in code.'))
+      track(EVENTS.LOGIN_CODE_REQUESTED)
+    } catch (err) {
+      setError(err.response?.data?.detail || tr('ui.login.codeSendFailed', 'Could not send a code. Please try again.'))
+    } finally { setLoading(false) }
+  }
+
+  async function verifyCode(e) {
+    e.preventDefault(); setError(''); setLoading(true)
+    try   { await loginWithEmailCode(email.trim(), code); navigate('/dashboard') }
+    catch (err) {
+      let msg = err.response?.data?.detail
+      if (Array.isArray(msg)) msg = tr('ui.login.codeSixDigits', 'The code is six digits.')
+      setError(msg || tr('ui.login.codeWrong', 'That code is wrong or has expired.'))
+    }
     finally { setLoading(false) }
   }
 
@@ -105,37 +146,80 @@ export default function Login() {
           </AnimatePresence>
 
           {/* Form */}
-          <form className="auth-form" onSubmit={handleSubmit} ref={formRef}>
-            <div className="auth-field">
-              <label className="auth-label" htmlFor="email">{tr('ui.login.emailAddress', 'Email address')}</label>
-              <input id="email" className="auth-input" type="email"
-                autoComplete="email"
-                value={email} onChange={e => setEmail(e.target.value)}
-                placeholder={tr('ui.login.youExampleCom', 'you@example.com')} required />
-            </div>
-
-            <div className="auth-field">
-              <label className="auth-label" htmlFor="password">{tr('ui.login.password', 'Password')}</label>
-              <div className="auth-pw-row">
-                <input id="password" className="auth-input"
-                  type={showPw ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password} onChange={e => setPassword(e.target.value)}
-                  placeholder={tr('ui.login.yourPassword', 'Your password')} required />
-                <button type="button" className="auth-pw-eye"
-                  onClick={() => setShowPw(v => !v)}
-                  aria-label={showPw ? tr('ui.login.hidePassword', 'Hide password') : tr('ui.login.showPassword', 'Show password')}
-                  aria-pressed={showPw}>
-                  {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
+          {mode === 'code' ? (
+            <form className="auth-form" onSubmit={codeSent ? verifyCode : sendCode}>
+              <div className="auth-field">
+                <label className="auth-label" htmlFor="code-email">{tr('ui.login.emailAddress', 'Email address')}</label>
+                <input id="code-email" className="auth-input" type="email"
+                  autoComplete="email"
+                  value={email} onChange={e => { setEmail(e.target.value); setCodeSent(false) }}
+                  placeholder={tr('ui.login.youExampleCom', 'you@example.com')} required />
               </div>
-            </div>
+              {codeSent && (
+                <>
+                  {notice && <p className="auth-notice" role="status">{notice}</p>}
+                  <div className="auth-field">
+                    <label className="auth-label" htmlFor="login-code">{tr('ui.login.sixDigitCode', '6-digit code')}</label>
+                    <input id="login-code" className="auth-input auth-code-input"
+                      inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+                      value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="123456" required autoFocus />
+                  </div>
+                </>
+              )}
+              <m.button type="submit" className="auth-submit"
+                disabled={loading || (codeSent && code.length !== 6)} whileTap={{ scale: 0.97 }}>
+                {loading ? <span className="auth-spinner" />
+                  : codeSent ? tr('ui.login.signIn', 'Sign In →') : tr('ui.login.emailMeACode', 'Email me a code')}
+              </m.button>
+              {codeSent && (
+                <button type="button" className="auth-text-btn" onClick={sendCode} disabled={loading || cooldown > 0}>
+                  {cooldown > 0
+                    ? tr('ui.login.resendIn', 'Resend code in {{s}}s', { s: cooldown })
+                    : tr('ui.login.resendCode', 'Resend code')}
+                </button>
+              )}
+            </form>
+          ) : (
+            <form className="auth-form" onSubmit={handleSubmit} ref={formRef}>
+              <div className="auth-field">
+                <label className="auth-label" htmlFor="email">{tr('ui.login.emailAddress', 'Email address')}</label>
+                <input id="email" className="auth-input" type="email"
+                  autoComplete="email"
+                  value={email} onChange={e => setEmail(e.target.value)}
+                  placeholder={tr('ui.login.youExampleCom', 'you@example.com')} required />
+              </div>
 
-            <m.button type="submit" className="auth-submit"
-              disabled={loading} whileTap={{ scale: 0.97 }}>
-              {loading ? <span className="auth-spinner" /> : tr('ui.login.signIn', 'Sign In →')}
-            </m.button>
-          </form>
+              <div className="auth-field">
+                <label className="auth-label" htmlFor="password">{tr('ui.login.password', 'Password')}</label>
+                <div className="auth-pw-row">
+                  <input id="password" className="auth-input"
+                    type={showPw ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password} onChange={e => setPassword(e.target.value)}
+                    placeholder={tr('ui.login.yourPassword', 'Your password')} required />
+                  <button type="button" className="auth-pw-eye"
+                    onClick={() => setShowPw(v => !v)}
+                    aria-label={showPw ? tr('ui.login.hidePassword', 'Hide password') : tr('ui.login.showPassword', 'Show password')}
+                    aria-pressed={showPw}>
+                    {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              <m.button type="submit" className="auth-submit"
+                disabled={loading} whileTap={{ scale: 0.97 }}>
+                {loading ? <span className="auth-spinner" /> : tr('ui.login.signIn', 'Sign In →')}
+              </m.button>
+            </form>
+          )}
+
+          <button type="button" className="auth-text-btn auth-mode-switch"
+            onClick={() => switchMode(mode === 'code' ? 'password' : 'code')}>
+            {mode === 'code'
+              ? <><KeyRound size={14} /> {tr('ui.login.usePassword', 'Sign in with a password instead')}</>
+              : <><Mail size={14} /> {tr('ui.login.useEmailCode', 'Email me a sign-in code instead')}</>}
+          </button>
 
           {/* Links */}
           <div className="auth-links">

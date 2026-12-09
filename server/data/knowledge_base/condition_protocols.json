@@ -295,10 +295,8 @@
     "id": "constipation_protocol",
     "condition": "constipation",
     "alternate_conditions": [
-      "ibs",
       "digestive_issues",
-      "bloating",
-      "irritable_bowel"
+      "bloating"
     ],
     "name": "Apana Vayu (Digestive System) Activation Protocol",
     "classical_reference": "Charaka Samhita Chikitsa Sthana 15 — Grahani Chikitsa; twists (Parivrtta asanas) activate Apana Vayu, governing downward elimination",
@@ -1310,7 +1308,10 @@
     "alternate_conditions": [
       "ibs_d",
       "ibs_c",
-      "spastic_colon"
+      "spastic_colon",
+      "ibs",
+      "irritable_bowel",
+      "grahani"
     ],
     "name": "IBS / Grahani Specific Therapeutic Protocol",
     "classical_reference": "Charaka Samhita Chikitsa 15 — Grahani Roga (intestinal absorption disease); IBS classified under Grahani involving Agni dysfunction with all three dosha imbalance",

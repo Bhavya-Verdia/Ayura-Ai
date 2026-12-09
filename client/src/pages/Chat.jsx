@@ -3,7 +3,8 @@ import client from '../api/client';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { m, AnimatePresence } from 'framer-motion';
-import { Bot, Send, Sparkles, AlertTriangle, Loader2, Zap, Copy, Check, ChevronDown, Leaf, Soup, ClipboardList, Lightbulb, AlarmClock, Plus, Trash2, MessagesSquare, Paperclip, Mic, MicOff, X, FileText, Image as ImageIcon } from 'lucide-react';
+import { Bot, Send, Sparkles, AlertTriangle, Loader2, Zap, Copy, Check, ChevronDown, Leaf, Soup, ClipboardList, Lightbulb, AlarmClock, Plus, Trash2, MessagesSquare, Paperclip, Mic, MicOff, X, FileText, Image as ImageIcon, ThumbsUp, ThumbsDown, CheckCircle2 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { tr } from '../lib/tr'
 import { Trans, useTranslation } from 'react-i18next'
 import { ACCEPT, prepareUpload } from '../lib/chatAttachments'
@@ -96,7 +97,7 @@ const hasAdapted   = (content) => content?.toLowerCase().includes('plan_adapted:
  * absorb it. Only the last message's object identity actually changes per
  * chunk, so React.memo confines the work to that one bubble.
  */
-const ChatMessage = React.memo(function ChatMessage({ msg, idx, copied, onCopy }) {
+const ChatMessage = React.memo(function ChatMessage({ msg, idx, copied, onCopy, onRate }) {
   const isUser      = msg.role === 'user';
   const isEmergency = !isUser && hasEmergency(msg.content);
   const isAdapted   = !isUser && hasAdapted(msg.content);
@@ -157,10 +158,36 @@ const ChatMessage = React.memo(function ChatMessage({ msg, idx, copied, onCopy }
               : <><Copy size={12} strokeWidth={2} />{' '}{tr('ui.chat.copy', 'Copy')}</>}
           </button>
         )}
-        {!isUser && msg.actions && (msg.actions.reminders?.length > 0 || msg.actions.plansAdapting?.length > 0) && (
+        {!isUser && !msg.typing && msg.content && msg.id && (
+          <span className="chat-rate" role="group" aria-label={tr('ui.chat.rateReply', 'Was this reply helpful?')}>
+            <button
+              type="button"
+              className={`chat-rate-btn${msg.feedback === 'up' ? ' active' : ''}`}
+              aria-pressed={msg.feedback === 'up'}
+              aria-label={tr('ui.chat.helpful', 'Helpful')}
+              title={tr('ui.chat.helpful', 'Helpful')}
+              onClick={() => onRate(idx, msg, msg.feedback === 'up' ? null : 'up')}
+            ><ThumbsUp size={12} strokeWidth={2} /></button>
+            <button
+              type="button"
+              className={`chat-rate-btn${msg.feedback === 'down' ? ' active' : ''}`}
+              aria-pressed={msg.feedback === 'down'}
+              aria-label={tr('ui.chat.notHelpful', 'Not helpful')}
+              title={tr('ui.chat.notHelpful', 'Not helpful')}
+              onClick={() => onRate(idx, msg, msg.feedback === 'down' ? null : 'down')}
+            ><ThumbsDown size={12} strokeWidth={2} /></button>
+          </span>
+        )}
+        {!isUser && msg.actions && (msg.actions.reminders?.length > 0 || msg.actions.plansAdapting?.length > 0 || msg.actions.logged?.length > 0) && (
           <div className="chat-action-chips">
             {msg.actions.reminders?.map((r, i) => (
               <span key={`rem-${i}`} className="chat-action-chip chat-action-chip--reminder"><Trans i18nKey="ui.chat.n0ReminderSetAt" defaults={"<0/> Reminder set — {{title}} at {{time}}"} values={{ title: r.title, time: r.time }} components={[<AlarmClock size={12} strokeWidth={2} />]} /></span>
+            ))}
+            {msg.actions.logged?.map((kind) => (
+              <span key={`log-${kind}`} className="chat-action-chip chat-action-chip--reminder">
+                <CheckCircle2 size={12} strokeWidth={2} />{' '}
+                {kind === 'meal' ? tr('ui.chat.mealLogged', 'Meal logged') : tr('ui.chat.workoutLogged', 'Workout logged')}
+              </span>
             ))}
             {msg.actions.plansAdapting?.map((p, i) => (
               <span key={`pln-${i}`} className="chat-action-chip chat-action-chip--plan"><Trans i18nKey="ui.chat.n0RegeneratingYourPlan" defaults={"<0/> Regenerating your {{p}} plan…"} values={{ p }} components={[<Sparkles size={12} strokeWidth={2} />]} /></span>
@@ -176,6 +203,7 @@ const ChatMessage = React.memo(function ChatMessage({ msg, idx, copied, onCopy }
 });
 
 export default function Chat() {
+  const queryClient = useQueryClient();
   const [messages, setMessages]       = useState([]);
   const [inputValue, setInputValue]   = useState('');
   const [isLoading, setIsLoading]     = useState(false);
@@ -410,6 +438,8 @@ export default function Chat() {
             return arr;
           });
         } else if (data.type === 'actions') {
+          // A meal or workout logged from chat moves the streak.
+          if (data.logged?.length) queryClient.invalidateQueries({ queryKey: ['rewards'] });
           setMessages(prev => {
             const arr = [...prev];
             arr[arr.length - 1] = {
@@ -417,6 +447,7 @@ export default function Chat() {
               actions: {
                 reminders: data.reminders_set || [],
                 plansAdapting: data.plans_adapting || [],
+                logged: data.logged || [],
               },
             };
             return arr;
@@ -424,7 +455,8 @@ export default function Chat() {
         } else if (data.type === 'done') {
           setMessages(prev => {
             const arr = [...prev];
-            arr[arr.length - 1] = { ...arr[arr.length - 1], sources: data.sources || [], typing: false };
+            arr[arr.length - 1] = { ...arr[arr.length - 1], sources: data.sources || [], typing: false,
+              id: data.message_id || null };
             return arr;
           });
           setIsLoading(false);
@@ -469,6 +501,20 @@ export default function Chat() {
 
   // Stable identity: ChatMessage is memoised on its props, so a new function
   // here every render would defeat the memo and re-render every bubble.
+  // Optimistic: the thumbs flip at once and flip back if the save fails.
+  const rateMessage = useCallback(async (idx, msg, rating) => {
+    if (!msg?.id) return
+    const previous = msg.feedback ?? null
+    const set = (value) => setMessages(prev => prev.map((m, i) => (i === idx && m.id === msg.id ? { ...m, feedback: value } : m)))
+    set(rating)
+    try {
+      await client.post(`/chat/messages/${msg.id}/feedback`, { rating })
+    } catch (error) {
+      console.error('Failed to save rating', error)
+      set(previous)
+    }
+  }, []);
+
   const copyMessage = useCallback((content, idx) => {
     navigator.clipboard.writeText(content).catch(() => {});
     setCopiedIdx(idx);
@@ -575,6 +621,7 @@ export default function Chat() {
               idx={idx}
               copied={copiedIdx === idx}
               onCopy={copyMessage}
+              onRate={rateMessage}
             />
           ))}
         </div>
