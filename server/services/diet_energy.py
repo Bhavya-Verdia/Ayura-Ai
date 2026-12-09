@@ -377,7 +377,10 @@ def energy_target(user_profile: dict, diet_prefs: dict) -> dict:
     age = int(user_profile.get("age") or 30)
     height_cm = user_profile.get("height_cm")
     weight_kg = user_profile.get("weight_kg")
-    activity = (user_profile.get("activity_level") or "moderate").lower()
+    # A current gym plan's training days can raise (never lower) the stated level.
+    from services.diet_training_load import effective_activity
+    activity, training_note = effective_activity(user_profile.get("activity_level"),
+                                                 user_profile.get("gym_training_days"))
     bmi_category = (user_profile.get("bmi_category") or "normal").lower()
     goal = diet_prefs.get("diet_goal") or "general_wellness"
     conditions = diet_conditions(user_profile, diet_prefs)
@@ -398,7 +401,7 @@ def energy_target(user_profile: dict, diet_prefs: dict) -> dict:
     if trimester not in (1, 2, 3):
         trimester = None
 
-    notes: list[str] = []
+    notes: list[str] = [training_note] if training_note else []
     if gender not in ("male", "female"):
         notes.append(
             "Your profile does not record a sex for metabolic purposes, so this target "
