@@ -3010,6 +3010,596 @@
           }
         },
         "q": "Con una tarea que no te apetece hacer:"
+      },
+      "agni_type": {
+        "hint": "Agni es la piedra angular de la salud ayurvédica (Charaka Sutrasthana 15.3). Piensa en tu patrón digestivo de toda la vida.",
+        "opt": {
+          "kapha": {
+            "desc": "Metabolismo lento. Me siento pesado/a o lento/a después de comer. Poco apetito, especialmente por la mañana. La comida tarda en digerirse. Tendencia a ganar peso.",
+            "label": "Manda Agni — Lento"
+          },
+          "pitta": {
+            "desc": "Apetito fuerte, a veces excesivo. Digiero rápido y a fondo. Tendencia a la acidez, ardor o heces blandas. Me irrito mucho cuando me salto comidas.",
+            "label": "Tikshna Agni — Agudo/Intenso"
+          },
+          "sama": {
+            "desc": "Apetito constante, digiero bien la mayoría de los alimentos, evacuación regular, me siento con energía después de comer. Rara vez tengo molestias digestivas.",
+            "label": "Sama Agni — Equilibrado"
+          },
+          "vata": {
+            "desc": "El apetito y la digestión varían de forma impredecible — a veces fuertes, a veces débiles. Hinchazón, gases, estreñimiento/diarrea alternantes. Digestión de tipo nervioso.",
+            "label": "Vishama Agni — Irregular"
+          }
+        },
+        "q": "¿Cómo describirías tu Agni — tu fuego digestivo?"
+      },
+      "anger_style": {
+        "hint": "Tu patrón más natural — no lo que te gustaría hacer",
+        "opt": {
+          "kapha": {
+            "desc": "Tardo en enfadarme, pero una vez que ocurre se queda. Guardo rencor durante mucho tiempo. Rara vez exploto, pero por dentro sigo hirviendo.",
+            "label": "Lento en encenderse, larga memoria"
+          },
+          "pitta": {
+            "desc": "Me enfado visiblemente, puedo decir cosas hirientes o críticas. Lo expreso con claridad. Lo mantengo poco tiempo y luego sigo adelante.",
+            "label": "Agudo y directo"
+          },
+          "vata": {
+            "desc": "Me agito o me pongo ansioso/a rápido, pero la sensación pasa enseguida. A menudo olvido qué me molestó. Puedo evitar la confrontación.",
+            "label": "Arrebato rápido, se desvanece rápido"
+          }
+        },
+        "q": "Cuando te enfadas, ¿qué suele pasar?"
+      },
+      "body_frame": {
+        "hint": "Piensa en tu tendencia de toda la vida, no en tu peso actual",
+        "opt": {
+          "kapha": {
+            "desc": "Estructura más grande y bien formada. Tiende a subir de peso con facilidad y a bajarlo lentamente. Fuerte y resistente.",
+            "label": "Sólida y robusta"
+          },
+          "pitta": {
+            "desc": "Constitución media, bien proporcionada. Sube y baja de peso con bastante facilidad. Tono muscular natural.",
+            "label": "Mediana y atlética"
+          },
+          "vata": {
+            "desc": "Naturalmente delgada, de huesos finos. Cuesta subir de peso incluso comiendo mucho. Muñecas y tobillos pequeños.",
+            "label": "Delgada y ligera"
+          }
+        },
+        "q": "¿Qué describe mejor tu complexión natural?"
+      },
+      "conflict_approach": {
+        "hint": "Tu primer impulso natural",
+        "opt": {
+          "rajas": {
+            "desc": "Expresar mi postura directamente y presionar hasta que el desacuerdo se resuelva.",
+            "label": "Enfrentarlo"
+          },
+          "satva": {
+            "desc": "Hablarlo en ese mismo momento e intentar llegar a un punto que ambas partes puedan aceptar.",
+            "label": "Trabajarlo"
+          },
+          "tamas": {
+            "desc": "Dar un paso atrás y dejar que pase el tiempo en lugar de abordarlo de inmediato.",
+            "label": "Dejarlo estar"
+          }
+        },
+        "q": "Cuando te enfrentas a un conflicto o una conversación difícil:"
+      },
+      "daily_discipline": {
+        "hint": "Sueño, alimentación, ejercicio, práctica espiritual o de reflexión",
+        "opt": {
+          "rajas": {
+            "desc": "Rachas intensas de rutina alternadas con rachas en las que todo se desmorona.",
+            "label": "Variable"
+          },
+          "satva": {
+            "desc": "Más o menos el mismo ritmo la mayoría de los días — sueño, comidas y práctica ocurren más o menos a la misma hora.",
+            "label": "Uniforme"
+          },
+          "tamas": {
+            "desc": "Los días toman su propia forma; sigo cómo me siento más que una estructura fija.",
+            "label": "Flexible"
+          }
+        },
+        "q": "¿Qué tan constante eres con las rutinas diarias y el autocuidado?"
+      },
+      "decision_making": {
+        "hint": "Especialmente las importantes — no las elecciones cotidianas triviales",
+        "opt": {
+          "kapha": {
+            "desc": "Me tomo mi tiempo, sopeso todo con cuidado y consulto a otras personas antes de decidir. Una vez decidido, es muy difícil cambiar.",
+            "label": "Delibero durante mucho tiempo"
+          },
+          "pitta": {
+            "desc": "Evalúo los hechos, decido rápido y me comprometo con confianza. Rara vez dudo de mí mismo/a. A veces puedo ser demasiado rígido/a.",
+            "label": "Decido rápido y con firmeza"
+          },
+          "vata": {
+            "desc": "Me cuesta decidir. Considero muchas opciones, siento que me tiran en distintas direcciones. Puedo arrepentirme de mis decisiones y dudar de mí mismo/a.",
+            "label": "Cambio de opinión a menudo"
+          }
+        },
+        "q": "¿Cómo tomas decisiones de forma natural?"
+      },
+      "digestion": {
+        "hint": "Tu patrón digestivo de toda la vida, no un problema estomacal reciente",
+        "opt": {
+          "kapha": {
+            "desc": "Digieres despacio pero de forma constante. Puedes saltarte comidas sin mucho malestar. Rara vez sientes hambre intensa. Te mantienes lleno durante mucho tiempo.",
+            "label": "Lenta y constante"
+          },
+          "pitta": {
+            "desc": "Digieres rápido y a fondo. Te vuelves muy irritable o incómodo cuando se retrasan las comidas. Apetito fuerte y agudo.",
+            "label": "Fuerte e intensa"
+          },
+          "vata": {
+            "desc": "Irregular — a veces rápida, a veces lenta. A menudo hay hinchazón, gases o hábitos alternantes. El apetito va y viene.",
+            "label": "Variable y sensible"
+          }
+        },
+        "q": "¿Cómo describirías tu digestión natural?"
+      },
+      "eating_habits": {
+        "hint": "Tu patrón por defecto cuando la vida es normal — no durante una enfermedad ni un estrés extremo",
+        "opt": {
+          "kapha": {
+            "desc": "Como despacio y disfruto cada bocado. Me quedo en la mesa. Nunca tengo mucha hambre, pero siempre me alegra comer. El metabolismo es lento.",
+            "label": "Lento y social"
+          },
+          "pitta": {
+            "desc": "Como a horas fijas, totalmente concentrado/a en la comida. Me irrito o me duele la cabeza cuando las comidas se retrasan. Apetito fuerte y constante.",
+            "label": "Preciso y programado"
+          },
+          "vata": {
+            "desc": "Como rápido, a menudo distraído/a o de pie. Me salto comidas sin darme cuenta y luego como en exceso. El apetito varía de un día a otro.",
+            "label": "Rápido e irregular"
+          }
+        },
+        "q": "¿Cómo abordas de forma natural la comida?"
+      },
+      "emotional_nature": {
+        "hint": "En un periodo normal de la vida — no durante una crisis ni en un momento excepcionalmente feliz",
+        "opt": {
+          "kapha": {
+            "desc": "Naturalmente calmo/a, constante y cariñoso/a. Rara vez me alteran las cosas pequeñas. Pero puedo volverme apegado/a, posesivo/a o guardar rencor.",
+            "label": "Estable y cariñoso/a"
+          },
+          "pitta": {
+            "desc": "Siento las cosas de manera profunda e intensa. Apasionado/a, ambicioso/a, a veces perfeccionista. Tiendo a frustrarme cuando las cosas no salen según lo previsto.",
+            "label": "Intenso/a y con propósito"
+          },
+          "vata": {
+            "desc": "Me emociono, soy creativo/a e inspirado/a con facilidad — pero también me preocupo rápido, me pongo ansioso/a o pierdo el entusiasmo. Las emociones cambian rápido.",
+            "label": "Entusiasta pero variable"
+          }
+        },
+        "q": "¿Qué describe mejor tu estado emocional natural de base?"
+      },
+      "emotional_quality": {
+        "hint": "Piensa en ira, miedo, tristeza o entusiasmo",
+        "opt": {
+          "rajas": {
+            "desc": "Llega con fuerza y se queda conmigo; luego vuelvo sobre la situación.",
+            "label": "Arde con intensidad"
+          },
+          "satva": {
+            "desc": "Llega con claridad, la registro y se va con bastante rapidez.",
+            "label": "Pasa de largo"
+          },
+          "tamas": {
+            "desc": "Se registra en silencio y se asienta en el fondo en lugar de mostrarse hacia afuera.",
+            "label": "Permanece bajo la superficie"
+          }
+        },
+        "q": "Cuando sientes una emoción intensa, ¿qué la caracteriza más?"
+      },
+      "energy": {
+        "hint": "Tu energía por defecto — no durante una enfermedad o mucho estrés",
+        "opt": {
+          "kapha": {
+            "desc": "Me cuesta arrancar por la mañana, pero una vez en marcha tengo una excelente resistencia durante todo el día.",
+            "label": "Arranque lento, gran resistencia"
+          },
+          "pitta": {
+            "desc": "Buena energía constante, especialmente al mediodía. Impulsado, con propósito y orientado a objetivos.",
+            "label": "Fuerte y sostenida"
+          },
+          "vata": {
+            "desc": "La energía llega en ráfagas intensas que caen rápidamente. Poca resistencia a largo plazo. Necesito descansos frecuentes.",
+            "label": "Ráfagas y bajones"
+          }
+        },
+        "q": "¿Cómo describirías tu patrón natural de energía?"
+      },
+      "eye_quality": {
+        "hint": "No después de una enfermedad ni del cansancio de pantalla — la calidad habitual de tus ojos en el día a día",
+        "opt": {
+          "kapha": {
+            "desc": "Grandes, húmedos, tranquilos y agradables. Mirada firme y sin prisa. Parte blanca clara. Ojos naturalmente atractivos, con buen brillo. Rara vez se secan.",
+            "label": "Grandes y lustrosos"
+          },
+          "pitta": {
+            "desc": "Tamaño moderado, brillantes, intensos y agudos. Tienden al enrojecimiento o a la sensibilidad a la luz cuando hay cansancio o estrés. La parte blanca puede tener un leve tono rojizo.",
+            "label": "Agudos y penetrantes"
+          },
+          "vata": {
+            "desc": "Ojos pequeños o estrechos, tienden a estar secos o ásperos. Parpadeo irregular o temblores ocasionales. La mirada puede ser inquieta o esquiva. Parecen algo apagados.",
+            "label": "Pequeños y secos"
+          }
+        },
+        "q": "¿Cómo describirías tus ojos de forma natural? (Drik Pareeksha)"
+      },
+      "hair": {
+        "hint": "Piensa en tu cabello antes de cualquier peinado, tratamiento o coloración",
+        "opt": {
+          "kapha": {
+            "desc": "Grueso, ondulado, naturalmente graso y fuerte. Crece bien y rara vez se rompe con facilidad.",
+            "label": "Grueso y lustroso"
+          },
+          "pitta": {
+            "desc": "Fino, sedoso y se engrasa rápidamente. Propenso a encanecer prematuramente o a un adelgazamiento temprano.",
+            "label": "Fino y sedoso"
+          },
+          "vata": {
+            "desc": "Delgado, seco, encrespado o quebradizo — propenso a las puntas abiertas y la caspa. Se alborota con el viento.",
+            "label": "Fino y seco"
+          }
+        },
+        "q": "¿Cómo describirías tu cabello de forma natural?"
+      },
+      "memory": {
+        "hint": "Tu patrón base a lo largo de la vida — no cuando estás estresado o con falta de sueño",
+        "opt": {
+          "kapha": {
+            "desc": "Tardo más en asimilar información nueva, pero una vez que entra — se queda para siempre. Excelente retención a largo plazo.",
+            "label": "Aprendo despacio, nunca olvido"
+          },
+          "pitta": {
+            "desc": "Aprendo las cosas de forma sistemática y las recuerdo con precisión. Buena memoria para hechos, eventos y detalles. Gran concentración cuando estoy motivado.",
+            "label": "Aguda y precisa"
+          },
+          "vata": {
+            "desc": "Capto cosas nuevas con rapidez y hago conexiones creativas — pero los detalles y los nombres se desvanecen pronto. Muchas ideas, menos seguimiento.",
+            "label": "Aprendo rápido, olvido rápido"
+          }
+        },
+        "q": "¿Cómo funciona naturalmente tu memoria?"
+      },
+      "mind_clarity": {
+        "hint": "En un día normal — no cuando estás en tu mejor momento",
+        "opt": {
+          "rajas": {
+            "desc": "Por lo general, varios hilos a la vez — planear, sopesar, adelantarse.",
+            "label": "Ocupado"
+          },
+          "satva": {
+            "desc": "Por lo general, un pensamiento a la vez, con espacio entre ellos.",
+            "label": "Silencioso"
+          },
+          "tamas": {
+            "desc": "Por lo general, sin prisa y discreto; tarda en ponerse en marcha con algo nuevo.",
+            "label": "Lento"
+          }
+        },
+        "q": "¿Cómo describirías tu estado mental habitual?"
+      },
+      "motivation_source": {
+        "hint": "Tu motivación más honesta, no la ideal",
+        "opt": {
+          "rajas": {
+            "desc": "Me muevo hacia una meta — progreso, resultados y ser reconocido por ellos.",
+            "label": "Logro"
+          },
+          "satva": {
+            "desc": "Valoro lo que parece correcto o valioso, y eso suele decidirlo.",
+            "label": "Principio"
+          },
+          "tamas": {
+            "desc": "Me quedo con lo que me resulta familiar y estable, y cambio cuando hay una razón clara para hacerlo.",
+            "label": "Continuidad"
+          }
+        },
+        "q": "¿Qué te impulsa principalmente a actuar o tomar decisiones?"
+      },
+      "mutra_pattern": {
+        "hint": "Cuando estás bien hidratado y sano — tu patrón por defecto. Mutra (orina) es un indicador clave de la exploración Ashtavidha.",
+        "opt": {
+          "kapha": {
+            "desc": "Pálida, de gran volumen, infrecuente pero abundante. Ocasionalmente turbia o ligeramente espumosa. Rara vez arde. Estable y predecible.",
+            "label": "Pálida y abundante"
+          },
+          "pitta": {
+            "desc": "De color amarillo o ámbar, a menudo con olor fuerte. Puede sentirse un leve calor o ardor. Frecuente en clima caluroso. Se oscurece con el estrés.",
+            "label": "Amarilla y concentrada"
+          },
+          "vata": {
+            "desc": "Escasa en volumen, frecuencia variable, a veces oscura o turbia. Puede deshidratarse con facilidad. Molestia ocasional.",
+            "label": "Escasa y variable"
+          }
+        },
+        "q": "¿Cómo es normalmente tu orina? (Mutra Pareeksha)"
+      },
+      "nadi_rhythm": {
+        "hint": "Toca suavemente tu pulso radial (muñeca, debajo del pulgar). La Nadi Pareeksha clásica requiere un Vaidya — esta pregunta ofrece solo una aproximación digital.",
+        "opt": {
+          "kapha": {
+            "desc": "Lento, amplio, ondulante, estable. Se siente profundo y firme. Se desliza suavemente con una presión ligera. Nadi clásica de Kapha (Hamsa gati).",
+            "label": "Hamsa — como un cisne"
+          },
+          "pitta": {
+            "desc": "Fuerte, saltón, agudo, de velocidad moderada. Se siente prominente y enérgico. Salta bajo los dedos. Nadi clásica de Pitta (Manduka gati).",
+            "label": "Manduka — como una rana"
+          },
+          "vata": {
+            "desc": "Irregular, fino, débil, rápido. Difícil de sentir — parece desaparecer cuando presionas un poco. Se retuerce y varía. Nadi clásica de Vata (Sarpa gati según Sharangadhara Samhita 1.7.3).",
+            "label": "Sarpa — como una serpiente"
+          }
+        },
+        "q": "¿Cómo describirías tu pulso natural? (Nadi Pareeksha — autoinforme)"
+      },
+      "skin": {
+        "hint": "No durante una enfermedad o estrés — tu estado habitual de cada día",
+        "opt": {
+          "kapha": {
+            "desc": "Generalmente suave, fresca y blanda. Rara vez seca. Naturalmente luminosa — puede sentirse un poco gruesa o retener humedad.",
+            "label": "Suave y húmeda"
+          },
+          "pitta": {
+            "desc": "Tiende a ser cálida, a veces grasa. Propensa a brotes, enrojecimiento o rubor. Sensible a los productos.",
+            "label": "Cálida y reactiva"
+          },
+          "vata": {
+            "desc": "Tiende a ser seca, áspera o agrietada — especialmente en manos, labios y talones. Se tensa con el frío.",
+            "label": "Seca y delicada"
+          }
+        },
+        "q": "¿Cómo se comporta tu piel en condiciones normales?"
+      },
+      "sleep": {
+        "hint": "Sin ayudas para dormir, en un periodo normal de la vida",
+        "opt": {
+          "kapha": {
+            "desc": "Duermes de forma pesada y muy profunda. Cuesta despertarte, especialmente por la mañana. Necesitas más de 8 horas. A menudo me siento aturdido incluso después de dormir mucho.",
+            "label": "Profundo y pesado"
+          },
+          "pitta": {
+            "desc": "Te duermes sin mucha dificultad. Ocasionalmente te despiertas, pero vuelves a dormirte. Te sientes realmente descansado con 6–7 horas.",
+            "label": "Moderado y reparador"
+          },
+          "vata": {
+            "desc": "Te despiertas fácilmente con sonidos o pensamientos. A veces cuesta conciliar el sueño. Tienes sueños vívidos, ansiosos o muy activos. A menudo siento que necesito más descanso.",
+            "label": "Ligero e inquieto"
+          }
+        },
+        "q": "¿Cómo duermes de forma natural?"
+      },
+      "speech": {
+        "hint": "En una conversación cotidiana y relajada — no en situaciones formales o de mucho estrés",
+        "opt": {
+          "kapha": {
+            "desc": "Hablo despacio y con reflexión. Voz agradable, palabras medidas, considerado/a. A veces tardo demasiado en llegar al punto.",
+            "label": "Calmo y melodioso"
+          },
+          "pitta": {
+            "desc": "Preciso/a, articulado/a y seguro/a. Voy al grano. A veces puedo sonar brusco/a o crítico/a sin quererlo.",
+            "label": "Claro y directo"
+          },
+          "vata": {
+            "desc": "Hablo rápido, salto entre temas y uso muchos gestos. Entusiasta y creativo/a, pero a veces difícil de seguir. Dejo frases a medias.",
+            "label": "Rápido y expresivo"
+          }
+        },
+        "q": "¿Cómo describirían los demás la forma en que hablas de manera natural?"
+      },
+      "stool_pattern": {
+        "hint": "Sin cambios en la dieta — tu patrón por defecto de toda la vida. La calidad de Mala (heces) es un indicador diagnóstico ayurvédico principal.",
+        "opt": {
+          "kapha": {
+            "desc": "Una vez al día, bien formadas, pesadas y completas. A veces lentas de mover, pero constantes. Ocasionalmente pálidas o con mucosidad. Me siento satisfecho/a después.",
+            "label": "Lento y pesado"
+          },
+          "pitta": {
+            "desc": "Heces blandas, formadas, a veces sueltas o semiformadas. Puede haber urgencia. Regular una o dos veces al día. Ocasionalmente sensación de ardor. Amarillentas.",
+            "label": "Sueltas y urgentes"
+          },
+          "vata": {
+            "desc": "Tiendo al estreñimiento — bolitas secas y duras, o con exceso de gases. La frecuencia varía: a veces dos veces al día, a veces cada 2 días. Sensación de evacuación incompleta.",
+            "label": "Irregular y seco"
+          }
+        },
+        "q": "¿Cómo son normalmente tus hábitos intestinales? (Mala Pareeksha)"
+      },
+      "stress_response": {
+        "hint": "Piensa en tu patrón más constante — no en la mejor versión de ti mismo",
+        "opt": {
+          "kapha": {
+            "desc": "Me callo, me aparto o me siento pesado y estancado. Tardo mucho en procesar. Puedo comer por consuelo o dormir de más.",
+            "label": "Retraerme y desacelerar"
+          },
+          "pitta": {
+            "desc": "Me vuelvo impaciente o irritable. Enfrento el problema de frente, a veces con demasiada agresividad. Me impulsa resolverlo rápido.",
+            "label": "Volverme cortante y presionar"
+          },
+          "vata": {
+            "desc": "Me pongo ansioso, pienso demasiado, me bloqueo o me siento disperso. La mente va a mil, cuesta concentrarse. Podría evitar la situación.",
+            "label": "Preocuparme y dispersarme"
+          }
+        },
+        "q": "Cuando te sientes abrumado o bajo presión, tiendes a:"
+      },
+      "temperature": {
+        "hint": "Tu preferencia por defecto, no durante una enfermedad",
+        "opt": {
+          "kapha": {
+            "desc": "Tolero bien la mayoría de las temperaturas. No tengo preferencias fuertes, aunque quizá me sienta un poco más cómodo con algo de calor.",
+            "label": "Cómodo y adaptable"
+          },
+          "pitta": {
+            "desc": "Me siento incómodo con el calor. Prefiero espacios frescos o con aire acondicionado. Tiendo a sentirme cálido. Disfruto del agua fría, el clima frío y la sombra.",
+            "label": "Me encanta el fresco"
+          },
+          "vata": {
+            "desc": "No me gusta nada el frío. Siempre soy el primero en buscar un suéter. Las manos y los pies tienden a estar fríos. Prefiero la comida y las bebidas calientes.",
+            "label": "Me encanta el calor"
+          }
+        },
+        "q": "¿Cómo respondes de forma natural a la temperatura?"
+      },
+      "temperature_check": {
+        "hint": "Las condiciones que evitas activamente, no solo las que te desagradan un poco",
+        "opt": {
+          "kapha": {
+            "desc": "Los días nublados, húmedos y bochornosos te hacen sentir lento, congestionado y con dificultad para arrancar.",
+            "label": "Húmedo, gris y pesado"
+          },
+          "pitta": {
+            "desc": "El sol intenso y el calor te agotan — te enrojeces, te irritas y buscas sombra o aire acondicionado.",
+            "label": "Caluroso, brillante y húmedo"
+          },
+          "vata": {
+            "desc": "El viento fuerte y el frío seco se te meten en el cuerpo — articulaciones rígidas, piel seca, cuesta volver a entrar en calor.",
+            "label": "Frío, seco y ventoso"
+          }
+        },
+        "q": "¿Qué tipo de clima te hace sentir peor?"
+      },
+      "voice_quality": {
+        "hint": "Tu voz de todos los días — no durante una enfermedad ni por ansiedad al presentar",
+        "opt": {
+          "kapha": {
+            "desc": "Profunda, melodiosa, lenta y estable. Muy agradable de escuchar. Rara vez alza la voz. Podría ser cantante — cualidad naturalmente musical. Proyecta sin esfuerzo.",
+            "label": "Profunda y resonante"
+          },
+          "pitta": {
+            "desc": "Clara, nítida, bien proyectada y articulada. Llama la atención de forma natural. Puede volverse cortante o áspera bajo presión o emoción.",
+            "label": "Clara y aguda"
+          },
+          "vata": {
+            "desc": "Delgada, con volumen algo bajo — puede quebrarse o volverse ronca bajo estrés. Habla rápido, puede quedarse sin aire a mitad de una frase. La voz se apaga al final.",
+            "label": "Delgada y rápida"
+          }
+        },
+        "q": "¿Cómo describirías tu voz natural al hablar? (Shabda Pareeksha)"
+      },
+      "walk_pace": {
+        "hint": "Cuando no tienes prisa — tu forma de andar por defecto",
+        "opt": {
+          "kapha": {
+            "desc": "Paso firme, sin prisa y estable. Me cuesta ir rápido. Siento que piso con firmeza y solidez cuando camino.",
+            "label": "Lento y enraizado"
+          },
+          "pitta": {
+            "desc": "Camino con intención y dirección claras. Ritmo medio, del talón a la punta. La gente puede notar que voy a algún sitio.",
+            "label": "Con propósito y a ritmo medio"
+          },
+          "vata": {
+            "desc": "Pasos rápidos y ligeros con ritmo variable. A menudo cambio de dirección. Me cuesta quedarme quieto/a. La gente dice que me muevo rápido.",
+            "label": "Rápido y ligero"
+          }
+        },
+        "q": "¿Cómo caminas de forma natural?"
+      }
+    },
+    "clarify": {
+      "chronic_pattern": {
+        "hint": "Ignora las fases temporales — piensa en tu base constante",
+        "opt": {
+          "kapha": {
+            "desc": "Ritmo constante pero lento, estado de ánimo estable, tendencia a la pesadez o la congestión.",
+            "label": "Estable y lento"
+          },
+          "pitta": {
+            "desc": "Gran impulso, tendencia a la inflamación/acidez, respuestas emocionales intensas.",
+            "label": "Intenso y decidido"
+          },
+          "vata": {
+            "desc": "Energía variable, enfoque disperso, ansiedad o inquietud como estado base.",
+            "label": "Irregular y ansioso"
+          }
+        },
+        "q": "Durante el último año o más (no solo recientemente), tu patrón más persistente ha sido:"
+      },
+      "recovery_style": {
+        "hint": "Tu patrón natural de recuperación — no lo que haces deliberadamente",
+        "opt": {
+          "kapha": {
+            "desc": "Congestión, pesadez, inicio lento. La recuperación tarda más, pero llega. Tendencia a la mucosidad y al cansancio.",
+            "label": "Me quedo atascado/a lentamente"
+          },
+          "pitta": {
+            "desc": "Fiebre, inflamación o síntomas agudos. Me recupero relativamente rápido cuando descanso, pero me cuesta bajar el ritmo.",
+            "label": "Lo enfrento con intensidad"
+          },
+          "vata": {
+            "desc": "Me enfermo rápido, los síntomas son variables y cambiantes. Difícil de predecir. La ansiedad aumenta durante la enfermedad.",
+            "label": "Me recupero de forma errática"
+          }
+        },
+        "q": "Cuando te enfermas o te sientes agotado/a, normalmente:"
+      }
+    },
+    "symptom": {
+      "anxiety_worry": {
+        "desc": "Pensamientos acelerados, nerviosismo o sensación de estar abrumado/a",
+        "label": "Ansiedad o preocupación"
+      },
+      "bloating_gas": {
+        "desc": "Digestión irregular, hinchazón, gases o alternancia en el tránsito intestinal",
+        "label": "Hinchazón o gases"
+      },
+      "brain_fog": {
+        "desc": "Dificultad para concentrarse, confusión mental o olvidos",
+        "label": "Niebla mental"
+      },
+      "coated_tongue_ama": {
+        "desc": "Capa blanca/amarilla en la lengua por la mañana — Ama clásico (Jihva Pareeksha)",
+        "label": "Lengua recubierta"
+      },
+      "congestion": {
+        "desc": "Congestión de los senos nasales, exceso de mucosidad o metabolismo lento",
+        "label": "Congestión o mucosidad"
+      },
+      "dry_skin_constipation": {
+        "desc": "Piel seca, labios secos, estreñimiento o articulaciones agrietadas",
+        "label": "Sequedad o estreñimiento"
+      },
+      "feeling_balanced": {
+        "desc": "Sin quejas importantes — en general, sentirse bien",
+        "label": "Sentirse equilibrado/a"
+      },
+      "heartburn_acidity": {
+        "desc": "Ardor de estómago, reflujo ácido o inflamación estomacal",
+        "label": "Acidez o inflamación"
+      },
+      "irritability": {
+        "desc": "Impaciencia, enojo o ser demasiado crítico/a",
+        "label": "Irritabilidad o frustración"
+      },
+      "joint_stiffness": {
+        "desc": "Rigidez, sequedad en las articulaciones o dolores corporales generales",
+        "label": "Dolores articulares o corporales"
+      },
+      "low_energy": {
+        "desc": "Letargo, falta de motivación o depresión leve",
+        "label": "Baja energía o motivación"
+      },
+      "morning_heaviness": {
+        "desc": "El cuerpo se siente pesado, apagado o sin haber descansado bien a pesar de dormir lo suficiente — Ama en los canales",
+        "label": "Pesadez matutina"
+      },
+      "skin_rashes": {
+        "desc": "Erupciones, acné o sensación constante de sobrecalentamiento",
+        "label": "Brotes en la piel"
+      },
+      "trouble_sleeping": {
+        "desc": "Insomnio, sueño ligero o sensación de dispersión/falta de arraigo",
+        "label": "Dificultad para dormir"
+      },
+      "weight_gain": {
+        "desc": "Aumento de peso, retención de líquidos o sensación de pesadez",
+        "label": "Peso o lentitud"
       }
     }
   }
