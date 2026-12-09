@@ -299,34 +299,106 @@ def summarize_plans_for_chat(active_plans: dict) -> str:
     return "\n".join(lines) if lines else "No wellness plans generated yet — suggest the user generate them from the dashboard."
 
 
-def build_today_detail(active_plans: dict, tz_name: str | None = None) -> str:
-    """Today-specific detail (this weekday's actual workout + medicine schedule) so
-    the assistant can answer 'what exactly is my workout / meds today' precisely,
-    without a separate lookup round-trip."""
-    # The user's weekday, not the server's: in IST the UTC day is yesterday until 05:30.
-    from services.chat_logging import user_now
-    today = user_now(tz_name).strftime("%A")  # e.g. "Wednesday"
-    out: list[str] = []
+def _plan_week(plan_data, tz_name):
+    """(week, weekday) a plan is on today, counted as the screens count it, or (1, weekday)."""
+    from services.chat_logging import plan_today, user_now
+    weekday = user_now(tz_name).strftime("%A")
+    started = (plan_data or {}).get("_generated_at") if isinstance(plan_data, dict) else None
+    today = plan_today(started, tz_name) if started else None
+    return (today["week"] if today else 1), weekday
 
-    g = _section(active_plans.get("gym") or {}, "gym")
-    if isinstance(g, dict):
-        weeks = g.get("four_week_plan") or []
-        day = None
-        if weeks and isinstance(weeks[0], dict):
-            for dd in (weeks[0].get("days") or []):
-                if isinstance(dd, dict) and str(dd.get("day_name", "")).lower() == today.lower():
-                    day = dd
-                    break
-        if isinstance(day, dict):
-            is_rest = str(day.get("type", "")).lower() == "rest" or "rest" in str(day.get("focus", "")).lower()
-            if is_rest:
-                out.append(f"Today ({today}) is a REST & RECOVERY day in their gym plan.")
-            else:
-                exs = [f"{e.get('exercise_name')} ({e.get('sets')}x{e.get('reps')})"
-                       for e in (day.get("main_workout") or [])
-                       if isinstance(e, dict) and e.get("exercise_name")]
-                if exs:
-                    out.append(f"Today's workout ({day.get('focus', '')}): " + "; ".join(exs[:8]))
+
+def _today_gym(plan_data, tz_name) -> str | None:
+    g = _section(plan_data or {}, "gym")
+    if not isinstance(g, dict):
+        return None
+    week, today = _plan_week(plan_data, tz_name)
+    weeks = g.get("four_week_plan") or []
+    days = (weeks[min(week, len(weeks)) - 1].get("days") if weeks else None) or []
+    day = next((d for d in days if isinstance(d, dict)
+                and str(d.get("day_name", "")).lower() == today.lower()), None)
+    if not isinstance(day, dict):
+        return None
+    if str(day.get("type", "")).lower() in ("rest", "recovery") or "rest" in str(day.get("focus", "")).lower():
+        return f"Gym: a rest and recovery day (week {week})."
+    exs = [f"{e.get('exercise_name')} ({e.get('sets')}x{e.get('reps')})"
+           for e in (day.get("main_workout") or []) if isinstance(e, dict) and e.get("exercise_name")]
+    return f"Gym, week {week} ({day.get('focus', '')}): " + "; ".join(exs[:8]) if exs else None
+
+
+def _today_diet(plan_data, tz_name) -> str | None:
+    d = _section(plan_data or {}, "diet")
+    if not isinstance(d, dict):
+        return None
+    week, today = _plan_week(plan_data, tz_name)
+    weeks = d.get("diet_weeks") or []
+    wk = next((w for w in weeks if isinstance(w, dict) and w.get("week_number") == week), None)
+    day = ((wk or {}).get("daily_plan") or d.get("weekly_plan") or {}).get(today) or {}
+    meals = []
+    for slot in ("breakfast", "lunch", "snack", "dinner"):
+        m = day.get(slot)
+        if isinstance(m, dict) and (m.get("meal_name") or m.get("name")):
+            meals.append(f"{slot} {m.get('meal_name') or m.get('name')}")
+    return f"Diet, week {week}: " + "; ".join(meals) if meals else None
+
+
+def _today_yoga(plan_data, tz_name) -> str | None:
+    y = _section(plan_data or {}, "yoga")
+    if not isinstance(y, dict):
+        return None
+    week, today = _plan_week(plan_data, tz_name)
+    weeks = [w for w in (y.get("four_week_plan") or []) if isinstance(w, dict)]
+    wk = next((w for w in weeks if w.get("week") == week), None)
+    days = (wk or {}).get("days") or y.get("weekly_schedule") or []
+    day = next((d for d in days if isinstance(d, dict)
+                and str(d.get("day_name", "")).lower() == today.lower()), None)
+    if not isinstance(day, dict):
+        return None
+    if day.get("rest"):
+        return "Yoga: a rest day."
+    session = day.get("session") or {}
+    breaths = [p.get("technique_name") for p in session.get("pranayama_section") or []
+               if isinstance(p, dict) and p.get("technique_name")]
+    minutes = session.get("total_duration_minutes")
+    line = f"Yoga: a {str(day.get('intensity_label') or '').lower() or 'regular'} session"
+    if minutes:
+        line += f", about {minutes} min"
+    if breaths:
+        line += "; breathwork " + ", ".join(breaths[:3])
+    return line + "."
+
+
+def _today_routine(plan_data, tz_name) -> str | None:
+    r = _section(plan_data or {}, "routine")
+    if not isinstance(r, dict):
+        return None
+    _week, today = _plan_week(plan_data, tz_name)
+    day = next((d for d in r.get("weekly_routine") or [] if isinstance(d, dict)
+                and str(d.get("day_name", "")).lower() == today.lower()), None)
+    if not isinstance(day, dict):
+        return None
+    keys = [f"{s.get('time')} {s.get('activity')}" for s in day.get("timeline") or []
+            if isinstance(s, dict) and s.get("type") in ("exercise", "wind_down") and s.get("time")]
+    line = f"Routine: wake {day.get('wake_time')}, sleep {day.get('sleep_time')}"
+    if keys:
+        line += "; " + "; ".join(keys[:4])
+    return line + "."
+
+
+def build_today_detail(active_plans: dict, tz_name: str | None = None) -> str:
+    """Everything the person's plans ask of them today, one line per plan, so 'what
+    should I do today?' has one answer across diet, workout, yoga, routine and
+    medicines without a lookup. Each plan is read at the week it is on today (weeks
+    counted from when it was made), not always week 1."""
+    from services.chat_logging import user_now
+    today = user_now(tz_name).strftime("%A")
+    out: list[str] = []
+    for line in (_today_routine(active_plans.get("routine"), tz_name),
+                 _today_diet(active_plans.get("diet"), tz_name),
+                 _today_gym(active_plans.get("gym"), tz_name),
+                 _today_yoga(active_plans.get("yoga"), tz_name)):
+        if line:
+            out.append(line)
 
     med = _section(active_plans.get("medicines") or {}, "medicines")
     if isinstance(med, dict):
@@ -334,7 +406,7 @@ def build_today_detail(active_plans: dict, tz_name: str | None = None) -> str:
         sched = [f"{f.get('name')} — {f.get('timing') or 'as directed'}"
                  for f in forms if isinstance(f, dict) and f.get("name")]
         if sched:
-            out.append("Today's medicine schedule: " + "; ".join(sched[:8]))
+            out.append("Medicines: " + "; ".join(sched[:8]))
 
     return (f"(Today is {today})\n" + "\n".join(out)) if out else ""
 
@@ -443,9 +515,17 @@ async def fetch_active_plans(db, user_id: str) -> dict:
     pipeline = [
         {"$match": {"user_id": user_id, "plan_type": {"$in": ["routine", "gym", "yoga", "diet", "panchakarma", "remedies", "medicines"]}}},
         {"$sort": {"generated_at": -1}},
-        {"$group": {"_id": "$plan_type", "plan_data": {"$first": "$plan_data"}}},
+        {"$group": {"_id": "$plan_type", "plan_data": {"$first": "$plan_data"},
+                    "generated_at": {"$first": "$generated_at"}}},
     ]
-    return {doc["_id"]: doc["plan_data"] async for doc in db.plan_history.aggregate(pipeline)}
+    out = {}
+    async for doc in db.plan_history.aggregate(pipeline):
+        data = doc["plan_data"]
+        # When the plan was made, so today's week can be found (build_today_detail).
+        if isinstance(data, dict):
+            data = {**data, "_generated_at": doc.get("generated_at")}
+        out[doc["_id"]] = data
+    return out
 
 
 async def build_chat_context(
