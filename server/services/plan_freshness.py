@@ -115,7 +115,19 @@ LABELS = {
     "weight_bucket": "your weight",
     "lab_flags": "your lab results",
     "manas": "your mental constitution (Manas)",
+    "season": "the season",
+    "gym_yoga": "your gym or yoga plan",
 }
+
+# Changes read from the plans themselves rather than the health snapshot, so they
+# apply to plans saved before snapshots existed too.
+# Yoga shows its own season notice (YogaView), so it is left out here.
+SEASON_FEATURES = ("diet", "routine", "panchakarma")
+
+
+def season_moved(season_context: Optional[dict]) -> bool:
+    return bool(season_context and season_context.get("built_for") and season_context.get("now")
+                and season_context["built_for"] != season_context["now"])
 
 
 def changes(plan_type: str, then: Optional[dict], now: dict) -> Optional[list[str]]:

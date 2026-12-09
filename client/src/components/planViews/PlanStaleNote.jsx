@@ -7,7 +7,9 @@ import { tr } from '../../lib/tr'
 // services/plan_freshness). Shown only on the feature's latest plan, and only when an
 // input that feature actually reads has moved.
 
-function changedText(key) {
+const titleCase = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '')
+
+function changedText(key, f) {
   const names = {
     conditions: tr('ui.planStale.conditions', 'your health conditions'),
     medications: tr('ui.planStale.medications', 'your medicines'),
@@ -22,6 +24,11 @@ function changedText(key) {
     weight_bucket: tr('ui.planStale.weight', 'your weight'),
     lab_flags: tr('ui.planStale.labs', 'your lab results'),
     manas: tr('ui.planStale.manas', 'your mental constitution (Manas)'),
+    season: f?.season
+      ? tr('ui.planStale.seasonFromTo', 'the season ({{from}} → {{to}})', {
+        from: titleCase(f.season.built_for), to: titleCase(f.season.now) })
+      : tr('ui.planStale.season', 'the season'),
+    gym_yoga: tr('ui.planStale.gymYoga', 'your gym or yoga plan'),
   }
   return names[key] || key
 }
@@ -43,7 +50,7 @@ export function PlanStaleNote({ planType, planIds, onRegenerate }) {
       <RefreshCw size={15} strokeWidth={2} aria-hidden="true" />
       <p>
         {tr('ui.planStale.text2', 'Changed since this plan was made: {{what}}. The plan does not reflect it yet.', {
-          what: f.changed.map(changedText).join(', '),
+          what: f.changed.map(k => changedText(k, f)).join(', '),
         })}
       </p>
       {onRegenerate && (

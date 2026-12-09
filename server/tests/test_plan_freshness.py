@@ -96,3 +96,35 @@ def test_a_lab_flag_moves_the_diet_and_a_rajasika_mind_moves_yoga():
     assert changes("diet", then, now) == ["lab_flags"]
     assert changes("yoga", then, now) == ["manas"]
     assert changes("gym", then, now) == []
+
+
+def test_a_new_season_and_a_later_gym_plan_are_changes_even_without_a_snapshot(mock_db):
+    """Every plan from before snapshots existed was never called stale, so an autumn
+    routine still said 'Sharad' and 'no gym plan yet' in winter with nothing to say so."""
+    from datetime import timedelta
+    from main import app
+    from services.auth_service import create_access_token
+    now = datetime.now(timezone.utc)
+    user = {"_id": "test-uuid-1234", "name": "T", "email": "t@ayura.com", "auth_provider": "local",
+            "is_active": True, "is_admin": False, "is_verified": True, "onboarding_complete": True,
+            "created_at": now, "updated_at": now, **BASE}
+    mock_db.users.find_one = AsyncMock(return_value=user)
+    mock_db.user_preferences.find_one = AsyncMock(return_value={})
+    old = now - timedelta(days=120)          # Ritus are two months: always another one
+    docs = {"diet": {"_id": "d1", "generated_at": old},
+            "routine": {"_id": "r1", "generated_at": now - timedelta(hours=2)},
+            "gym": {"_id": "g1", "generated_at": now - timedelta(hours=1)},
+            "yoga": {"_id": "y1", "generated_at": old},
+            "panchakarma": {"_id": "p1", "generated_at": now}}
+
+    async def latest(q, *a, **k):
+        return docs.get(q.get("plan_type"))
+    mock_db.plan_history.find_one = latest
+    client = TestClient(app, client=("198.51.100.231", 50000))
+    client.cookies.set("ayura_access", create_access_token("test-uuid-1234", "t@ayura.com"))
+    body = client.get("/api/plans/freshness").json()
+    assert body["diet"]["changed"] == ["season"]
+    assert body["diet"]["season"]["built_for"] != body["diet"]["season"]["now"]
+    assert body["routine"]["changed"] == ["gym_yoga"]       # same season, gym plan newer
+    assert body["yoga"]["stale"] is False                   # yoga shows its own season notice
+    assert body["panchakarma"]["stale"] is False and body["gym"]["stale"] is False
