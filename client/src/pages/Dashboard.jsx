@@ -178,6 +178,9 @@ function RitucharyaCard() {
         <div className="dash-ritu-head-text">
           <div className="dash-ritu-title"><Trans i18nKey="ui.dashboard.ritu" defaults={"{{english_name}} · {{season}} Ritu"} values={{ english_name: data.english_name, season: data.season }} /></div>
           {data.focus && <div className="dash-ritu-sub">{data.focus}</div>}
+          {data.dosha_unknown && (
+            <div className="dash-ritu-sub">{tr('ui.dashboard.rituNotPersonal', 'General advice for this season. Take the dosha assessment to make it yours.')}</div>
+          )}
         </div>
         {data.risk_level && (
           <span className={`dash-ritu-risk dash-ritu-risk--${data.risk_level}`}>

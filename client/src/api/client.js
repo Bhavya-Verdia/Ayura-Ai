@@ -321,6 +321,7 @@ export const adminAPI = {
   summary:  (token) => API.get('/admin/summary', { headers: { 'X-Admin-Token': token } }),
   users:    (token) => API.get('/admin/users', { headers: { 'X-Admin-Token': token } }),
   feedback: (token) => API.get('/admin/feedback', { headers: { 'X-Admin-Token': token } }),
+  chatRatings: (token) => API.get('/admin/chat-ratings', { headers: { 'X-Admin-Token': token } }),
   metrics:  (token) => API.get('/health/metrics', { headers: { 'X-Admin-Token': token } }),
 }
 

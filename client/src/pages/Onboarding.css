@@ -142,6 +142,11 @@
 }
 .onb-tile:hover .onb-tile-desc { opacity: 1; }
 .onb-tile.selected .onb-tile-desc { opacity: 0.7; }
+/* A phone never hovers, so the description stayed invisible and the three dosha
+   tiles read as empty boxes — at exactly the step where someone is guessing. */
+@media (hover: none) {
+  .onb-tile-desc { opacity: 0.85; }
+}
 
 /* A note under a field label — says what the answer will be used for, where that
    is not obvious from the label ("how active", not "how fit"). */

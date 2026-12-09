@@ -20,6 +20,8 @@ function changedText(key) {
     ama: tr('ui.planStale.ama', 'your Ama level'),
     ojas: tr('ui.planStale.ojas', 'your Ojas level'),
     weight_bucket: tr('ui.planStale.weight', 'your weight'),
+    lab_flags: tr('ui.planStale.labs', 'your lab results'),
+    manas: tr('ui.planStale.manas', 'your mental constitution (Manas)'),
   }
   return names[key] || key
 }

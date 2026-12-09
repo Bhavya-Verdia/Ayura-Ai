@@ -52,7 +52,14 @@ _SOURCES = {
     "ama": ("ama_indicator",),
     "ojas": ("ojas_level",),
     "weight_bucket": ("weight_kg",),
+    "lab_flags": ("lab_flags",),
+    "manas": ("manasa_prakriti",),
 }
+
+
+def _manas(profile: dict):
+    from engine.manas import plan_guna
+    return plan_guna(profile)
 
 
 def health_snapshot(profile: dict | None) -> dict:
@@ -73,6 +80,10 @@ def health_snapshot(profile: dict | None) -> dict:
         "ama": (p.get("ama_indicator") or None),
         "ojas": (p.get("ojas_level") or None),
         "weight_bucket": weight,
+        # Lab-implied conditions are already in "conditions" (declared_profile merges
+        # them); the narrow flags, such as high potassium, are not.
+        "lab_flags": sorted(p.get("lab_flags") or []),
+        "manas": _manas(p),
     }
     return {k: v for k, v in values.items() if any(f in p for f in _SOURCES[k])}
 
@@ -81,10 +92,10 @@ def health_snapshot(profile: dict | None) -> dict:
 _ALL = ("conditions", "medications", "allergies", "pregnancy")
 _DOSHA = ("vikriti", "prakriti", "agni", "ama", "ojas")
 FEATURE_KEYS = {
-    "diet":        _ALL + _DOSHA + ("weight_bucket",),
+    "diet":        _ALL + _DOSHA + ("weight_bucket", "lab_flags"),
     "gym":         _ALL + ("injuries", "weight_bucket"),
-    "yoga":        _ALL + _DOSHA + ("injuries",),
-    "routine":     _ALL + _DOSHA,
+    "yoga":        _ALL + _DOSHA + ("injuries", "manas"),
+    "routine":     _ALL + _DOSHA + ("manas",),
     "panchakarma": _ALL + _DOSHA,
     "remedies":    _ALL + ("vikriti", "agni", "ama"),
     "medicines":   _ALL + ("vikriti", "agni", "ama"),
@@ -102,6 +113,8 @@ LABELS = {
     "ama": "your Ama level",
     "ojas": "your Ojas level",
     "weight_bucket": "your weight",
+    "lab_flags": "your lab results",
+    "manas": "your mental constitution (Manas)",
 }
 
 

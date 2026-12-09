@@ -118,3 +118,26 @@ async def test_one_full_retake_recomputes_prakriti_and_is_spent():
 async def test_a_second_full_retake_is_refused_quietly():
     s = await _submit(_user(prakriti_full_retake_used=True), full_retake=True)
     assert "dosha_scores" not in s and "prakriti_full_retake_used" not in s
+
+
+@pytest.mark.asyncio
+async def test_the_season_card_without_a_dosha_is_general_not_pitta(monkeypatch):
+    import routes.plans as plans
+    import services.seasonal_service as ss
+    from engine.seasonal import get_current_season
+    seen = {}
+
+    async def fake(dosha, profile):
+        seen["dosha"] = dosha
+        return {"season": "x", "risk_level": "high"}
+    monkeypatch.setattr(ss, "build_seasonal_guidance", fake)
+    db = MagicMock()
+    db.user_preferences.find_one = AsyncMock(return_value={})
+    db.lab_results.find.return_value.sort.return_value.limit.return_value.to_list = AsyncMock(return_value=[])
+    user = UserDocument(_id="u", email="a@b.c", name="n", created_at=datetime.now(timezone.utc),
+                        updated_at=datetime.now(timezone.utc))
+    card = await plans.get_seasonal_guidance(user=user, db=db)
+    season = get_current_season()
+    expected = season.dominant_dosha if season.dominant_dosha != "none" else season.accumulating_dosha
+    assert seen["dosha"] == expected
+    assert card["dosha_unknown"] is True and card["risk_level"] is None

@@ -1485,11 +1485,24 @@ async def get_seasonal_guidance(user: UserDocument = Depends(get_current_user),
     from services.seasonal_service import _fallback_recommendations
     from engine.seasonal import get_current_season
 
-    dosha = user.dominant_dosha or "pitta"
+    # No dosha yet ("Not sure" at onboarding): the season's own dosha is the one
+    # everybody pacifies in it, so the card is built around that, says it is not
+    # personal, and carries no risk level, since risk is relative to a constitution
+    # we do not know. It used to assume Pitta.
+    unknown = not user.dominant_dosha
+    if unknown:
+        season = get_current_season()
+        dosha = (season.dominant_dosha if season.dominant_dosha != "none"
+                 else season.accumulating_dosha) or "vata"
+    else:
+        dosha = user.dominant_dosha
     try:
         # The profile, not just the dosha: this card names specific foods and was
         # blind to the reader's diseases and allergies.
-        return await build_seasonal_guidance(dosha, await declared_profile(db, user))
+        card = await build_seasonal_guidance(dosha, await declared_profile(db, user))
+        if unknown and isinstance(card, dict):
+            card = {**card, "dosha_unknown": True, "risk_level": None}
+        return card
     except Exception as e:
         logger.error("Failed to generate seasonal guidance, returning static fallback: %s", e)
         season = get_current_season()

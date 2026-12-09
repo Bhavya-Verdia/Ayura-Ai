@@ -87,3 +87,12 @@ def test_the_freshness_endpoint(mock_db, monkeypatch):
     assert body["diet"]["stale"] is True and body["diet"]["changed_labels"] == ["your health conditions"]
     assert body["yoga"]["stale"] is False      # saved before snapshots: never flagged
     assert "gym" not in body                   # no plan, nothing to say
+
+
+def test_a_lab_flag_moves_the_diet_and_a_rajasika_mind_moves_yoga():
+    then = health_snapshot({**BASE, "lab_flags": [], "manasa_prakriti": None})
+    now = health_snapshot({**BASE, "lab_flags": ["high_potassium"],
+                           "manasa_prakriti": {"satva": 20, "rajas": 60, "tamas": 20}})
+    assert changes("diet", then, now) == ["lab_flags"]
+    assert changes("yoga", then, now) == ["manas"]
+    assert changes("gym", then, now) == []

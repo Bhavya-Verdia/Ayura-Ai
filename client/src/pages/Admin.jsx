@@ -2,7 +2,7 @@ import { useState, Suspense } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
 import { adminAPI } from '../api/client'
 import { Helmet } from 'react-helmet-async'
-import { Lock, Rocket, Users, FileText } from 'lucide-react'
+import { Lock, Rocket, Users, FileText, MessageSquare } from 'lucide-react'
 import React from 'react'
 import './Dashboard.css'
 
@@ -18,6 +18,7 @@ export default function Admin() {
   const [summary, setSummary] = useState(null)
   const [users, setUsers] = useState([])
   const [feedback, setFeedback] = useState([])
+  const [ratings, setRatings] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -25,14 +26,17 @@ export default function Admin() {
     setError('')
     setLoading(true)
     try {
-      const [summaryRes, usersRes, feedbackRes] = await Promise.all([
+      const [summaryRes, usersRes, feedbackRes, ratingsRes] = await Promise.all([
         adminAPI.summary(token),
         adminAPI.users(token),
         adminAPI.feedback(token),
+        // Thumbs on assistant replies; a failure here must not hide the rest.
+        adminAPI.chatRatings(token).catch(() => ({ data: null })),
       ])
       setSummary(summaryRes.data)
       setUsers(usersRes.data || [])
       setFeedback(feedbackRes.data || [])
+      setRatings(ratingsRes.data)
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to load admin data.')
     } finally {
@@ -198,6 +202,35 @@ export default function Admin() {
             </m.section>
           )}
         </AnimatePresence>
+
+        {ratings && (ratings.up > 0 || ratings.down > 0) && (
+          <section className="dash-section" style={{ marginTop: '18px', padding: '24px' }}>
+            <h2 style={{ marginTop: 0, fontFamily: "'Syne', sans-serif", display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MessageSquare size={18} strokeWidth={2} /> Assistant replies: {ratings.up} helpful, {ratings.down} not helpful
+            </h2>
+            <p style={{ color: 'var(--text-300)', fontSize: '.85rem', marginTop: 0 }}>
+              Newest first, each with the question it answered. Read the thumbs-down ones whole.
+            </p>
+            <div style={{ display: 'grid', gap: '12px' }}>
+              {ratings.ratings.map(r => (
+                <div key={r.id} style={{
+                  background: 'var(--surface-900)', border: '1px solid var(--border)', borderRadius: '8px',
+                  padding: '14px 16px', borderLeft: `3px solid ${r.rating === 'down' ? '#ef4444' : '#5cab74'}`,
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.8rem', color: 'var(--text-400)' }}>
+                    <strong style={{ color: r.rating === 'down' ? '#ef4444' : '#5cab74' }}>
+                      {r.rating === 'down' ? 'Not helpful' : 'Helpful'}
+                    </strong>
+                    <span>{r.rated_at ? new Date(r.rated_at).toLocaleString() : ''}</span>
+                  </div>
+                  {r.comment && <p style={{ margin: '6px 0', fontStyle: 'italic' }}>“{r.comment}”</p>}
+                  <p style={{ margin: '8px 0 4px', fontSize: '.85rem', color: 'var(--text-300)' }}><strong>Asked:</strong> {r.question}</p>
+                  <p style={{ margin: 0, fontSize: '.85rem', whiteSpace: 'pre-wrap', color: 'var(--text-50)' }}><strong>Reply:</strong> {r.reply}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
     </>

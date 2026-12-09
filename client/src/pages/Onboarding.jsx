@@ -214,19 +214,19 @@ export default function Onboarding() {
 
   function getStepValidationMessage(which = step) {
     if (which === 0) {
-      if (!name)         return 'Please enter your name.'
-      if (!hasValidAge)  return 'Please enter a valid age.'
-      if (!gender)       return 'Please select your gender.'
+      if (!name)         return tr('ui.onboarding.errName', 'Please enter your name.')
+      if (!hasValidAge)  return tr('ui.onboarding.errAge', 'Please enter a valid age.')
+      if (!gender)       return tr('ui.onboarding.errGender', 'Please select your gender.')
     }
     if (which === 1) {
-      if (!hasValidPhysicalStats) return 'Please enter valid height and weight values.'
+      if (!hasValidPhysicalStats) return tr('ui.onboarding.errBody', 'Please enter valid height and weight values.')
       // Asked rather than assumed: it sets the calorie target the diet plan calls
       // "a clinical target, not a suggestion".
-      if (!activityLevel) return 'Please choose how active your usual week is.'
+      if (!activityLevel) return tr('ui.onboarding.errActivity', 'Please choose how active your usual week is.')
     }
     if (which === 2) {
-      if (!goal)  return 'Please choose your primary wellness goal.'
-      if (!dosha) return 'Please select your dosha, or "Not sure".'
+      if (!goal)  return tr('ui.onboarding.errGoal', 'Please choose your primary wellness goal.')
+      if (!dosha) return tr('ui.onboarding.errDosha', 'Please select your dosha, or "Not sure".')
     }
     return ''
   }
