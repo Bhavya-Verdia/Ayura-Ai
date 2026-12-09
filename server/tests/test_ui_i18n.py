@@ -105,3 +105,15 @@ def test_a_count_of_a_total_keeps_its_order(lang):
         elif lang == "hi" and re.search(re.escape(a) + r"(?:</?\d>)?\s*में से\s*(?:<\d>)?" + re.escape(b), v):
             bad.append((k, v))
     assert not bad, bad[:5]
+
+
+def test_prakriti_is_never_a_legal_constitution():
+    """Hindi, Sanskrit and Kannada translated 'constitution' (Prakriti, the body-mind
+    type) as संविधान / ಸಂವಿಧಾನ — the word for a country's constitution — in 34
+    strings, including the dosha test's own result screen."""
+    import json
+    from pathlib import Path
+    locales = Path(__file__).resolve().parents[2] / "client" / "src" / "locales"
+    for lang, word in (("hi", "संविधान"), ("sa", "संविधान"), ("kn", "ಸಂವಿಧಾನ")):
+        text = (locales / f"{lang}.json").read_text(encoding="utf-8")
+        assert word not in text, f"{lang}.json still calls Prakriti a legal constitution"

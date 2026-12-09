@@ -44,12 +44,16 @@ SYSTEM = (
 GLOSSARY = {
     "hi": "Pathya=पथ्य, Apathya=अपथ्य, Viruddha Ahara=विरुद्ध आहार, Agni=अग्नि, Dosha=दोष, "
           "Dinacharya=दिनचर्या, Ahar Vidhi=आहार विधि, Phalahar=फलाहार, Charaka Sutrasthana=चरक सूत्रस्थान, "
-          "breakfast=नाश्ता, snack=अल्पाहार, Fib=फ़ाइबर, Vitamin=विटामिन",
+          "breakfast=नाश्ता, snack=अल्पाहार, Fib=फ़ाइबर, Vitamin=विटामिन, "
+          "constitution (Prakriti, the body-mind type)=प्रकृति (never संविधान, which means a legal "
+          "constitution), Ama (undigested toxin)=आम दोष (never आम alone, which reads as mango)",
     "sa": "Pathya=पथ्यम्, Apathya=अपथ्यम्, Viruddha Ahara=विरुद्धाहारः, Agni=अग्निः, Dosha=दोषः, "
           "Dinacharya=दिनचर्या, Ahar Vidhi=आहारविधिः, Phalahar=फलाहारः, Charaka Sutrasthana=चरकसूत्रस्थानम्, "
-          "Ate it=भुक्तम्, Skipped=त्यक्तम्, breakfast=प्रातराशः, snack=अल्पाहारः",
+          "Ate it=भुक्तम्, Skipped=त्यक्तम्, breakfast=प्रातराशः, snack=अल्पाहारः, "
+          "constitution (Prakriti, the body-mind type)=प्रकृतिः (never संविधानम्, a legal constitution)",
     "kn": "Pathya=ಪಥ್ಯ, Apathya=ಅಪಥ್ಯ, Viruddha Ahara=ವಿರುದ್ಧ ಆಹಾರ, Agni=ಅಗ್ನಿ, Dosha=ದೋಷ, "
-          "Dinacharya=ದಿನಚರ್ಯ, Ahar Vidhi=ಆಹಾರ ವಿಧಿ, Phalahar=ಫಲಾಹಾರ, Charaka Sutrasthana=ಚರಕ ಸೂತ್ರಸ್ಥಾನ",
+          "Dinacharya=ದಿನಚರ್ಯ, Ahar Vidhi=ಆಹಾರ ವಿಧಿ, Phalahar=ಫಲಾಹಾರ, Charaka Sutrasthana=ಚರಕ ಸೂತ್ರಸ್ಥಾನ, "
+          "constitution (Prakriti, the body-mind type)=ಪ್ರಕೃತಿ (never ಸಂವಿಧಾನ, a legal constitution)",
     "ta": "Pathya=பத்தியம், Apathya=அபத்தியம், Viruddha Ahara=விருத்த ஆகாரம், Agni=அக்னி, Dosha=தோஷம், "
           "Dinacharya=தினசரியா, Ahar Vidhi=ஆகார விதி, Phalahar=பலாகாரம், Charaka Sutrasthana=சரக சூத்திரஸ்தானம்",
     # One register for the whole app: a first pass mixed Sie and du about half and half.
