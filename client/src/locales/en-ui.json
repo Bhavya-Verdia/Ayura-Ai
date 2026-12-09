@@ -2303,15 +2303,18 @@
       "loadingDashboard": "Loading dashboard"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "Your email is verified. Sign in to continue.",
       "ayura0Ai0": "Ayura <0>AI</0>",
       "backToLogin": "Back to Login",
+      "continueSetup": "Continue setup →",
       "emailVerified": "Email Verified!",
       "goToDashboard": "Go to Dashboard",
       "pleaseWaitAMoment": "Please wait a moment.",
+      "signIn": "Sign in",
+      "signedInNext": "You are signed in. Next, a few questions to shape your plans.",
       "verificationFailed": "Verification Failed",
       "verifyEmailAyuraAi": "Verify Email | Ayura AI",
-      "verifyingYourEmail": "Verifying your email...",
-      "yourAccountIsFullyActivated": "Your account is fully activated."
+      "verifyingYourEmail": "Verifying your email..."
     },
     "weekFeedbackCard": {
       "drained": "Drained",

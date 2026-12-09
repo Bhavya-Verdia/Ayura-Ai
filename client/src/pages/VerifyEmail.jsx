@@ -2,6 +2,8 @@ import { m } from 'framer-motion'
 import { useEffect, useState, useRef, Suspense } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { authAPI } from '../api/client'
+import { useAuth } from '../providers/AuthContext'
+import { track, EVENTS } from '../lib/analytics'
 import { Helmet } from 'react-helmet-async'
 import { CircleCheck, CircleX } from 'lucide-react'
 import React from 'react'
@@ -17,6 +19,11 @@ export default function VerifyEmail() {
   const [status, setStatus] = useState(token ? 'loading' : 'error')
   const [errorMsg, setErrorMsg] = useState(token ? '' : 'No verification token found in URL.')
   const hasAttempted = useRef(false)
+  // Verifying signs the person in on the first click; a link used again only says
+  // the address is verified and asks them to sign in.
+  const [signedIn, setSignedIn] = useState(false)
+  const [onboarded, setOnboarded] = useState(false)
+  const { adoptCookieSession } = useAuth()
 
   useEffect(() => {
     if (!token) return
@@ -25,7 +32,13 @@ export default function VerifyEmail() {
 
     const verify = async () => {
       try {
-        await authAPI.verifyEmail(token)
+        const { data } = await authAPI.verifyEmail(token)
+        if (data?.signed_in) {
+          await adoptCookieSession()
+          track(EVENTS.EMAIL_VERIFIED)
+          setSignedIn(true)
+          setOnboarded(Boolean(data.onboarding_complete))
+        }
         setStatus('success')
       } catch (err) {
         setStatus('error')
@@ -33,7 +46,7 @@ export default function VerifyEmail() {
       }
     }
     verify()
-  }, [token])
+  }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -75,11 +88,21 @@ export default function VerifyEmail() {
               <div style={{ color: 'var(--ayura-sage, #4ade80)', marginBottom: '12px', display: 'flex', justifyContent: 'center' }}><CircleCheck size={52} strokeWidth={1.6} /></div>
               <h1 style={{ fontSize: 'var(--fs-h3)', marginBottom: '8px' }}>{tr('ui.verifyEmail.emailVerified', 'Email Verified!')}</h1>
               <p style={{ color: 'var(--auth-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>
-                {tr('ui.verifyEmail.yourAccountIsFullyActivated', 'Your account is fully activated.')}
+                {signedIn
+                  ? tr('ui.verifyEmail.signedInNext', 'You are signed in. Next, a few questions to shape your plans.')
+                  : tr('ui.verifyEmail.alreadyVerifiedSignIn', 'Your email is verified. Sign in to continue.')}
               </p>
-              <Link to="/dashboard" className="btn btn-primary btn-full btn-lg">
-                {tr('ui.verifyEmail.goToDashboard', 'Go to Dashboard')}
-              </Link>
+              {signedIn ? (
+                <Link to={onboarded ? '/dashboard' : '/onboarding'} replace className="btn btn-primary btn-full btn-lg">
+                  {onboarded
+                    ? tr('ui.verifyEmail.goToDashboard', 'Go to Dashboard')
+                    : tr('ui.verifyEmail.continueSetup', 'Continue setup →')}
+                </Link>
+              ) : (
+                <Link to="/login" replace className="btn btn-primary btn-full btn-lg">
+                  {tr('ui.verifyEmail.signIn', 'Sign in')}
+                </Link>
+              )}
             </m.div>
           )}
 

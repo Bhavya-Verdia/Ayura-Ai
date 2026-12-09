@@ -2737,15 +2737,18 @@
       "loadingDashboard": "Cargando panel"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "Tu correo electrónico está verificado. Inicia sesión para continuar.",
       "ayura0Ai0": "Ayura <0>AI</0>",
       "backToLogin": "Volver al inicio de sesión",
+      "continueSetup": "Continuar configuración →",
       "emailVerified": "¡Correo verificado!",
       "goToDashboard": "Ir al panel",
       "pleaseWaitAMoment": "Por favor, espera un momento.",
+      "signIn": "Iniciar sesión",
+      "signedInNext": "Has iniciado sesión. A continuación, unas preguntas para definir tus planes.",
       "verificationFailed": "La verificación falló",
       "verifyEmailAyuraAi": "Verificar correo | Ayura AI",
-      "verifyingYourEmail": "Verificando tu correo...",
-      "yourAccountIsFullyActivated": "Tu cuenta está completamente activada."
+      "verifyingYourEmail": "Verificando tu correo..."
     },
     "weekFeedbackCard": {
       "drained": "Agotado",

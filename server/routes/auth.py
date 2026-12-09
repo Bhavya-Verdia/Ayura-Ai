@@ -574,8 +574,19 @@ async def reset_password(req: ResetPasswordRequest, db: AsyncIOMotorDatabase = D
 
 
 @router.post("/verify-email")
-async def verify_email(req: VerifyEmailRequest, db: AsyncIOMotorDatabase = Depends(get_mongodb)):
-    """Verify user's email address."""
+async def verify_email(req: VerifyEmailRequest, response: Response, db: AsyncIOMotorDatabase = Depends(get_mongodb)):
+    """Verify the address and sign the person in.
+
+    Clicking the link proves the mailbox, which is everything the password sign-in
+    after it would have proved too. Sending them to the login page to type the
+    password again was two extra screens at the point a new signup is most likely
+    to give up.
+
+    Only the click that does the verifying signs in. The link is valid for seven
+    days and could be forwarded or sit in a shared inbox; once the account is
+    verified, a second use only says so and asks the person to sign in, so an old
+    link is never a standing way into the account.
+    """
     try:
         email = verify_verification_token(req.token)
     except ValueError as e:
@@ -586,15 +597,25 @@ async def verify_email(req: VerifyEmailRequest, db: AsyncIOMotorDatabase = Depen
     if not user_dict:
         raise HTTPException(status_code=404, detail="User not found")
 
-    await db.users.update_one(
-        {"_id": user_dict["_id"]},
+    if user_dict.get("is_verified"):
+        return {"message": "Your email is already verified. Please sign in.", "signed_in": False}
+
+    # Conditional on still being unverified, so two clicks racing each other cannot
+    # both sign in.
+    result = await db.users.update_one(
+        {"_id": user_dict["_id"], "is_verified": {"$ne": True}},
         {"$set": {
             "is_verified": True,
             "updated_at": datetime.now(timezone.utc)
         }}
     )
+    if not getattr(result, "modified_count", 1):
+        return {"message": "Your email is already verified. Please sign in.", "signed_in": False}
 
-    return {"message": "Email verified successfully. You can now log in."}
+    user = UserDocument(**{**user_dict, "is_verified": True})
+    await _issue_tokens(user, response, db)
+    return {"message": "Email verified. You are signed in.", "signed_in": True,
+            "onboarding_complete": bool(user.onboarding_complete)}
 
 @router.post("/resend-verification")
 async def resend_verification(req: ResendVerificationRequest, background_tasks: BackgroundTasks, db: AsyncIOMotorDatabase = Depends(get_mongodb)):

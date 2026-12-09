@@ -140,6 +140,8 @@ export const EVENTS = {
   // A badge id names a habit (streak_7, first_meal), never a health fact.
   BADGE_EARNED: 'badge_earned',
   LOGGED_IN: 'logged_in',
+  // The verification link was used and signed the person in: the email gate passed.
+  EMAIL_VERIFIED: 'email_verified',
   ONBOARDING_STARTED: 'onboarding_started',
   ONBOARDING_COMPLETED: 'onboarding_completed',
 

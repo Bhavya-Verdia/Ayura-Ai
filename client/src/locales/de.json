@@ -2737,15 +2737,18 @@
       "loadingDashboard": "Dashboard wird geladen"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "Deine E-Mail ist verifiziert. Melde dich an, um fortzufahren.",
       "ayura0Ai0": "Ayura <0>AI</0>",
       "backToLogin": "Zurück zur Anmeldung",
+      "continueSetup": "Einrichtung fortsetzen →",
       "emailVerified": "E-Mail bestätigt!",
       "goToDashboard": "Zum Dashboard",
       "pleaseWaitAMoment": "Bitte warte einen Moment.",
+      "signIn": "Anmelden",
+      "signedInNext": "Du bist angemeldet. Als Nächstes ein paar Fragen, um deine Pläne zu gestalten.",
       "verificationFailed": "Bestätigung fehlgeschlagen",
       "verifyEmailAyuraAi": "E-Mail bestätigen | Ayura AI",
-      "verifyingYourEmail": "Deine E-Mail wird verifiziert...",
-      "yourAccountIsFullyActivated": "Dein Konto ist vollständig aktiviert."
+      "verifyingYourEmail": "Deine E-Mail wird verifiziert..."
     },
     "weekFeedbackCard": {
       "drained": "Erschöpft",

@@ -2737,15 +2737,18 @@
       "loadingDashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ"
     },
     "verifyEmail": {
+      "alreadyVerifiedSignIn": "ನಿಮ್ಮ ಇಮೇಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಮುಂದುವರಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
       "ayura0Ai0": "Ayura <0>AI</0>",
       "backToLogin": "ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+      "continueSetup": "ಸೆಟಪ್ ಮುಂದುವರಿಸಿ →",
       "emailVerified": "ಇಮೇಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ!",
       "goToDashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಹೋಗಿ",
       "pleaseWaitAMoment": "ದಯವಿಟ್ಟು ಒಂದು ಕ್ಷಣ ಕಾಯಿರಿ.",
+      "signIn": "ಸೈನ್ ಇನ್",
+      "signedInNext": "ನೀವು ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ. ಮುಂದಾಗಿ, ನಿಮ್ಮ ಯೋಜನೆಗಳನ್ನು ರೂಪಿಸಲು ಕೆಲವು ಪ್ರಶ್ನೆಗಳು.",
       "verificationFailed": "ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ",
       "verifyEmailAyuraAi": "ಇಮೇಲ್ ಪರಿಶೀಲಿಸಿ | Ayura AI",
-      "verifyingYourEmail": "ನಿಮ್ಮ ಇಮೇಲ್ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
-      "yourAccountIsFullyActivated": "ನಿಮ್ಮ ಖಾತೆ ಸಂಪೂರ್ಣವಾಗಿ ಸಕ್ರಿಯಗೊಂಡಿದೆ."
+      "verifyingYourEmail": "ನಿಮ್ಮ ಇಮೇಲ್ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ..."
     },
     "weekFeedbackCard": {
       "drained": "ಶಕ್ತಿಹೀನ",
