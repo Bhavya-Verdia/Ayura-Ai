@@ -1877,7 +1877,14 @@ def pranayama_minutes(technique: dict, experience: str, session_minutes: int,
 def _dosha_third_slot(user_profile: dict) -> list[str]:
     dosha = (user_profile.get("vikriti_dominant")
              or user_profile.get("dominant_dosha") or "vata").lower()
-    return _THIRD_SLOT_BY_DOSHA.get(dosha, _THIRD_SLOT_BY_DOSHA["_default"])
+    default = _THIRD_SLOT_BY_DOSHA.get(dosha, _THIRD_SLOT_BY_DOSHA["_default"])
+    # A Rajasika mind (engine/manas.py) does not get a pumping breath as its default:
+    # Ujjayi or Sama Vritti instead. Pitta's default is already a cooling, calming
+    # breath and is kept. A condition protocol still leads the slot (`_third_slot_ids`).
+    from engine.manas import plan_guna, RAJAS_THIRD_BREATH
+    if plan_guna(user_profile) == "rajas" and dosha != "pitta":
+        return RAJAS_THIRD_BREATH
+    return default
 
 
 def _third_slot_ids(user_profile: dict, priority_ids, already: set,
@@ -3022,6 +3029,11 @@ def get_ayurvedic_tips(dosha: str) -> dict:
 
 # ── Main entry point ──────────────────────────────────────────────────────────
 
+def _manas_guidance(user_profile, feature):
+    from engine.manas import guidance
+    return guidance(user_profile, feature)
+
+
 def generate_yoga_plan(user_profile, yoga_prefs, yoga_poses_db=None, pranayama_list_db=None,
                        extra_protocols=None, weeks=None, feedback_history=None,
                        recent_pose_ids=None):
@@ -3426,6 +3438,8 @@ def generate_yoga_plan(user_profile, yoga_prefs, yoga_poses_db=None, pranayama_l
         "pranayama_safety_exclusions": _prana_exclusions or None,
         "pranayama_cooling_note": _prana_cooling_note,
         "pranayama_protocol_note": _prana_protocol_note,
+        # Manas Prakriti (engine/manas.py): what a Rajasika or Tamasika mind changed.
+        "manas_guidance":     _manas_guidance(user_profile, "yoga"),
         # Free-text limitations the injury vocabulary could not act on. Silence here
         # would be the worst outcome: the user described an injury in their own words
         # and every filter passed it by, exactly as an unmapped condition passes a

@@ -67,6 +67,7 @@ async def _check_plan_cache(db: AsyncIOMotorDatabase, user_id: str, plan_type: s
     # until named here — the plan changes and the cache serves the old one.
     from services.panchakarma_engine import _menstruation_active, _kriya_kala_assessment
     from services.diet_log import fingerprint as _diet_log_fingerprint
+    from engine.manas import plan_guna as _plan_guna
 
     relevant_data = {
         "dosha": user_profile.get("dominant_dosha"),
@@ -148,6 +149,11 @@ async def _check_plan_cache(db: AsyncIOMotorDatabase, user_id: str, plan_type: s
         # would change the hash of every user with no lab results, and every cached
         # plan would bill a regeneration on the next request after the deploy.
         **{k: sorted(user_profile[k]) for k in ("lab_flags", "lab_urgent") if user_profile.get(k)},
+        # Manas Prakriti changes yoga and the routine only when Rajas or Tamas leads
+        # (engine/manas.py). Keyed only then: a key that always carried it would move
+        # the hash of every user whose answers lead nothing, or lead to Sattva, and
+        # bill each of them a regeneration for a plan that is the same.
+        **({"manas_guna": _plan_guna(user_profile)} if _plan_guna(user_profile) else {}),
     }
     pref_hash = hashlib.sha256(json.dumps(relevant_data, sort_keys=True).encode()).hexdigest()
 
@@ -725,6 +731,7 @@ async def _enqueue_plan(
         "lab_flags": declared.get("lab_flags") or [],
         "lab_urgent": declared.get("lab_urgent") or [],
         "lab_findings": declared.get("lab_findings") or [],
+        "manasa_prakriti": user.manasa_prakriti,
         # Hard-exclusion lists — applied deterministically, never passed to LLM alone
         "allergies": user.allergies or [],
         "injuries_or_limitations": user.injuries_or_limitations or [],

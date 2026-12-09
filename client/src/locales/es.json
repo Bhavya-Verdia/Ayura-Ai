@@ -1860,6 +1860,16 @@
       "timeline": "Cronología",
       "user": "Usuario"
     },
+    "manas": {
+      "routineRajas": "Tus respuestas tienden a Rajasika. Tu rutina añade una desconexión más larga y pausas cortas durante la jornada laboral, para calmar una mente activa.",
+      "routineTamas": "Tus respuestas tienden a Tamasika. Tu rutina añade un comienzo del día más firme y más brillante, y nada de sueño diurno, para levantar una mente pesada.",
+      "slotRajasWindDown": "Rajas: pantallas apagadas una hora antes de dormir, no a la hora de acostarte. Cinco minutos de Bhramari o respiración lenta, y escribe las tareas de mañana para que la mente pueda soltarlas.",
+      "slotRajasWork": "Rajas: una pausa de dos minutos entre tareas evita que el impulso te arrastre.",
+      "slotTamasMorning": "Tamas: levántate al primer despertador, sin posponerlo. Luz del día en los primeros quince minutos: abre las cortinas o sal afuera.",
+      "slotTamasRest": "Tamas: siéntate, no te acuestes. El sueño diurno (Divaswapna) profundiza Tamas.",
+      "yogaRajas2": "Tus respuestas se inclinan hacia Rajasika: una mente activa y decidida. A menos que una condición de tu plan requiera una respiración más intensa, tu práctica de pranayama termina con una lenta y calmante, en lugar de una rápida y estimulante. La relajación final importa tanto como las posturas: no la acortes.",
+      "yogaTamas": "Tus respuestas tienden a Tamasika: una mente pesada y lenta para arrancar. Practica por la mañana si puedes, mantén los ojos abiertos en las posturas de pie y trata la relajación final como descanso, no como sueño."
+    },
     "medicineView": {
       "afi": "AFI:",
       "ama": "ama: {{ama_level}}",

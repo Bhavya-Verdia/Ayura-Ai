@@ -1213,6 +1213,23 @@ _MEDICATION_SLOT_NOTES: dict[str, list[tuple[str, str]]] = {
 }
 
 
+def _apply_manas_notes(timeline: list, guna: str | None) -> list:
+    """A Rajasika or Tamasika mind's note on the slots it changes (engine/manas.py).
+    The wind-down is matched by id, so the bedtime drink beside it is left alone."""
+    if not guna:
+        return timeline
+    from engine.manas import ROUTINE_SLOT_NOTES
+    notes = ROUTINE_SLOT_NOTES.get(guna, {})
+    for s in timeline:
+        kind = s.get("type")
+        if kind == "wind_down" and s.get("id", "wind_down") != "wind_down":
+            continue
+        if kind in notes:
+            s["manas_note"] = notes[kind]
+            s["manas_note_key"] = f"{guna}.{kind}"   # the screen's translated copy
+    return timeline
+
+
 def _apply_condition_notes(timeline: list, conditions: list, gender: str, age: int,
                            med_classes: set | None = None) -> list:
     cset = _canonical_conditions(conditions)
@@ -1976,6 +1993,7 @@ def _build_weekly_routine(dosha: str, secondary: str, season: str, if_window: st
         day_tl = _apply_if_window(day_tl, if_window)
         # Condition + gender + age notes
         day_tl = _apply_condition_notes(day_tl, conditions, gender, age, ctx.get("med_classes"))
+        day_tl = _apply_manas_notes(day_tl, ctx.get("manas_guna"))
         for s in day_tl:
             s.pop("_t", None)
             s.pop("_end", None)
@@ -2038,6 +2056,16 @@ def _fasting_withheld(user_profile: dict, prefs: dict, conditions: set, med_clas
 
 
 # ── Main public function ──────────────────────────────────────────────────────
+def _manas_plan_guna(user_profile: dict):
+    from engine.manas import plan_guna
+    return plan_guna(user_profile)
+
+
+def _manas_guidance(user_profile: dict):
+    from engine.manas import guidance
+    return guidance(user_profile, "routine")
+
+
 def generate_routine_plan(user_profile: dict, prefs: dict, diet_foods_db=None,
                            gym_plan_data: dict = None, yoga_plan_data: dict = None) -> dict:
     dosha      = _dosha_key(user_profile.get("dominant_dosha"))
@@ -2121,6 +2149,7 @@ def generate_routine_plan(user_profile: dict, prefs: dict, diet_foods_db=None,
         "ama": user_profile.get("ama_indicator"),
         "high_ama": str(user_profile.get("ama_indicator") or "").lower() in ("high", "severe"),
         "food_conditions": conditions, "is_pregnant": is_pregnant, "slot_withheld": slot_withheld,
+        "manas_guna": _manas_plan_guna(user_profile),
     }
 
     # Tier B: parse gym/yoga schedules
@@ -2188,6 +2217,7 @@ def generate_routine_plan(user_profile: dict, prefs: dict, diet_foods_db=None,
         "weekly_summary":      summary,
         "exercise_limits":     limits if (limits["cap"] != "full" or limits["low_impact"]) else None,
         "fasting_notice":      fasting_notice,
+        "manas_guidance":      _manas_guidance(user_profile),
         "custom_times":        custom,
         "custom_times_by_day": by_day,
         "custom_items":        ctx["custom_items"],

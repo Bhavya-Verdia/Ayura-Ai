@@ -1860,6 +1860,16 @@
       "timeline": "Chronologie",
       "user": "Utilisateur"
     },
+    "manas": {
+      "routineRajas": "Vos réponses penchent vers le Rajasika. Votre routine ajoute un temps de décompression plus long et de courtes pauses dans la journée de travail, pour apaiser un esprit actif.",
+      "routineTamas": "Vos réponses penchent vers le Tamasika. Votre routine ajoute un début de journée plus ferme et plus lumineux, et pas de sommeil diurne, pour alléger un esprit lourd.",
+      "slotRajasWindDown": "Rajas : écrans éteints une heure avant le coucher, pas au moment de dormir. Cinq minutes de Bhramari ou de respiration lente, et notez les tâches de demain pour que l’esprit puisse les lâcher.",
+      "slotRajasWork": "Rajas : une pause de deux minutes entre les tâches empêche l’élan de vous mener.",
+      "slotTamasMorning": "Tamas : levez-vous au premier réveil, pas de répétition. Lumière du jour dans les quinze premières minutes : ouvrez les rideaux ou sortez.",
+      "slotTamasRest": "Tamas : asseyez-vous, ne vous allongez pas. Le sommeil diurne (Divaswapna) approfondit Tamas.",
+      "yogaRajas2": "Vos réponses penchent vers le Rajasika : un esprit actif et déterminé. Sauf si une condition de votre plan exige un souffle plus puissant, votre travail respiratoire se termine par un souffle lent et apaisant plutôt que par un souffle rapide et tonique. La relaxation finale compte autant que les postures : ne la supprimez pas.",
+      "yogaTamas": "Vos réponses penchent vers le Tamasika : un esprit lourd, lent à démarrer. Pratiquez le matin si vous le pouvez, gardez les yeux ouverts dans les postures debout, et considérez la relaxation finale comme du repos, pas comme du sommeil."
+    },
     "medicineView": {
       "afi": "AFI :",
       "ama": "ama : {{ama_level}}",

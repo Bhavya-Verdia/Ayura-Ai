@@ -210,7 +210,7 @@ def build_routine_pdf(plan: dict, name: str, day: str = "all", today_index: int 
                 continue
             detail = [Paragraph(text(it.get("description")), BODY)] if it.get("description") else []
             notes = _lines(it.get("condition_notes")) or _lines(it.get("condition_note"))
-            for n in dict.fromkeys(notes + _lines(it.get("agni_note"))):
+            for n in dict.fromkeys(notes + _lines(it.get("agni_note")) + _lines(it.get("manas_note"))):
                 detail.append(Paragraph(text(n), NOTE))
             rows.append([P(it.get("time"), CELL_B), P("[  ]", SMALL),
                          [Paragraph(text(it.get("activity")), CELL_B)] + detail])

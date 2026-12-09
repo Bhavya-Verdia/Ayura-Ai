@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import {
   Sun, Leaf, AlertTriangle, Droplets, ShieldCheck, Flame, Moon, Timer, Zap, Target, Activity, ChevronDown, ChevronUp, Wind, Flower2, Brain, Play, Info, RefreshCw,
 } from 'lucide-react'
+import { manasGuidanceText } from './manasText'
 import { DOSHA_COLOR, doshaInk } from '../../constants/dosha'
 import { PoseFigure } from './PoseFigure'
 import { SessionPlayer } from './SessionPlayer'
@@ -271,6 +272,13 @@ export function YogaView({ plan: planProp, seasonContext, onRegenerate }) {
         <div className="yoga-pool-notice">
           <Wind size={12} />
           <span>{plan.pranayama_protocol_note}</span>
+        </div>
+      )}
+      {/* What a Rajasika or Tamasika mind changed (engine/manas.py). */}
+      {plan.manas_guidance && (
+        <div className="yoga-pool-notice">
+          <Brain size={12} />
+          <span>{manasGuidanceText('yoga', plan.manas_guidance)}</span>
         </div>
       )}
       {plan.pranayama_cooling_note && (
