@@ -96,13 +96,6 @@ const FEATURES = [
   },
 ]
 
-// ─── Testimonials ─────────────────────────────────────────────
-const TESTIMONIALS = [
-  { id: 't1', name: 'landing.t1_name', location: 'landing.t1_loc', dosha: 'dosha_pitta', doshaColor: DOSHA_COLOR.pitta, initials: 'PS', quote: 'landing.t1_quote', stars: 5 },
-  { id: 't2', name: 'landing.t2_name', location: 'landing.t2_loc', dosha: 'dosha_vata',  doshaColor: DOSHA_COLOR.vata,  initials: 'AM', quote: 'landing.t2_quote', stars: 5 },
-  { id: 't3', name: 'landing.t3_name', location: 'landing.t3_loc', dosha: 'dosha_kapha', doshaColor: DOSHA_COLOR.kapha, initials: 'NK', quote: 'landing.t3_quote', stars: 5 },
-]
-
 // ─── Plan showcase ────────────────────────────────────────────
 const mix = (v, pct) => `color-mix(in srgb, ${v} ${pct}%, transparent)`
 const PLAN_SHOWCASE = [
@@ -127,16 +120,19 @@ const STATS = [
   // The onboarding condition list (constants/conditions.js). Every plan is
   // checked against these; keep this a number that is true today.
   { id: 'conditions', label: 'landing.stats_conditions', countTo: 70 },
-  { id: 'pillars', label: 'landing.stats_pillars', countTo: 6 },
-  { id: 'safety',  label: 'landing.stats_safety',  countTo: 100,  suffix: '%' },
+  // Diet, gym, yoga, routine, Panchakarma, remedies, medicines.
+  { id: 'pillars', label: 'landing.stats_pillars', countTo: 7 },
+  // The app's languages (i18n.js). "100% safety screened" was a claim nothing
+  // measured, with the clinical review still to come.
+  { id: 'languages', label: 'landing.stats_languages', countTo: 8 },
   { id: 'advisor', label: 'landing.stats_advisor', static: '24/7' },
 ]
 
 // ─── Feature Mini-UI Visual components ───────────────────────
 const DOSHA_BARS = [
-  { label: 'dosha_vata',  cls: 'vata',  color: DOSHA_COLOR.vata,  pct: '65%', val: 65 },
-  { label: 'dosha_pitta', cls: 'pitta', color: DOSHA_COLOR.pitta, pct: '45%', val: 45 },
-  { label: 'dosha_kapha', cls: 'kapha', color: DOSHA_COLOR.kapha, pct: '30%', val: 30 },
+  { label: 'dosha_vata',  cls: 'vata',  color: DOSHA_COLOR.vata,  pct: '45%', val: 45 },
+  { label: 'dosha_pitta', cls: 'pitta', color: DOSHA_COLOR.pitta, pct: '35%', val: 35 },
+  { label: 'dosha_kapha', cls: 'kapha', color: DOSHA_COLOR.kapha, pct: '20%', val: 20 },
 ]
 
 function DoshaFeatureVisual() {
@@ -270,7 +266,7 @@ function BentoHeroGrid() {
         >
           <div className="lnd-bento-tile-kicker">{t('landing.b_dosha_kicker')}</div>
           <div className="lnd-bento-dosha-rings">
-            {[['dosha_vata', DOSHA_COLOR.vata, 65], ['dosha_pitta', DOSHA_COLOR.pitta, 45], ['dosha_kapha', DOSHA_COLOR.kapha, 30]].map(([name, color, val]) => (
+            {[['dosha_vata', DOSHA_COLOR.vata, 45], ['dosha_pitta', DOSHA_COLOR.pitta, 35], ['dosha_kapha', DOSHA_COLOR.kapha, 20]].map(([name, color, val]) => (
               <div key={name} className="lnd-bento-dosha-row">
                 <span style={{ color, fontWeight: 700, fontSize: '0.78rem', width: 40 }}>{t(name)}</span>
                 <div className="lnd-bento-dosha-track">
@@ -777,42 +773,6 @@ export default function Landing() {
                 </span>
                 <h3 className="lnd-plan-title">{t(plan.title)}</h3>
                 <p className="lnd-plan-desc">{t(plan.desc)}</p>
-              </m.div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── TESTIMONIALS ───────────────────────────── */}
-        <div className="lnd-section" style={{ paddingTop: 0 }}>
-          <div className="reveal" style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span className="lnd-section-kicker">{t('landing.testi_kicker')}</span>
-            <h2 className="lnd-section-title">{t('landing.testi_title')}</h2>
-          </div>
-          <div className="lnd-testimonials-grid reveal-stagger">
-            {TESTIMONIALS.map(item => (
-              <m.div
-                key={item.id}
-                className="lnd-testimonial-card"
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              >
-                <div className="lnd-testimonial-stars">{'★'.repeat(item.stars)}</div>
-                <p className="lnd-testimonial-quote">"{t(item.quote)}"</p>
-                <div className="lnd-testimonial-author">
-                  <div
-                    className="lnd-testimonial-avatar"
-                    style={{ background: `${item.doshaColor}22`, border: `1px solid ${item.doshaColor}44`, color: item.doshaColor }}
-                  >
-                    {item.initials}
-                  </div>
-                  <div>
-                    <div className="lnd-testimonial-name">{t(item.name)}</div>
-                    <div className="lnd-testimonial-meta">
-                      <span className="lnd-testimonial-dosha" style={{ color: item.doshaColor }}>{t(item.dosha)}</span>
-                      <span className="lnd-testimonial-sep">·</span>
-                      <span className="lnd-testimonial-loc">{t(item.location)}</span>
-                    </div>
-                  </div>
-                </div>
               </m.div>
             ))}
           </div>
