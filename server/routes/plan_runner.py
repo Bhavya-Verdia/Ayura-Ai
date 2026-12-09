@@ -89,10 +89,6 @@ async def _check_plan_cache(db: AsyncIOMotorDatabase, user_id: str, plan_type: s
         #
         # `medical_history` is the single largest input to a plan and belongs first.
         "conditions": sorted(str(c).lower() for c in (user_profile.get("medical_history") or [])),
-        # Lab results reach the plan as conditions (above, by band, not raw value) and
-        # as these narrow flags; an urgent result withholds rather than changes.
-        "lab_flags": sorted(user_profile.get("lab_flags") or []),
-        "lab_urgent": sorted(user_profile.get("lab_urgent") or []),
         "medications": sorted(str(m).lower() for m in (user_profile.get("current_medications") or [])),
 
         # The body. `weight_kg` is bucketed to 2 kg because it is the one field here
@@ -141,7 +137,13 @@ async def _check_plan_cache(db: AsyncIOMotorDatabase, user_id: str, plan_type: s
         # fingerprint, not the log: logging a meal must not bill a regeneration.
         "diet_log": (_diet_log_fingerprint(user_profile["diet_log"])
                      if user_profile.get("diet_log") else None),
-        "feature_prefs": feature_prefs
+        "feature_prefs": feature_prefs,
+        # Lab results reach the plan as conditions (in "conditions" above, by band, not
+        # raw value) and as narrow flags; an urgent result withholds rather than
+        # changes. Keyed only when present: a key that always carried these, empty,
+        # would change the hash of every user with no lab results, and every cached
+        # plan would bill a regeneration on the next request after the deploy.
+        **{k: sorted(user_profile[k]) for k in ("lab_flags", "lab_urgent") if user_profile.get(k)},
     }
     pref_hash = hashlib.sha256(json.dumps(relevant_data, sort_keys=True).encode()).hexdigest()
 

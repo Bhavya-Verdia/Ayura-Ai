@@ -156,7 +156,11 @@ def lab_findings(results: list[dict], *, sex: Optional[str] = None, pregnant: bo
         reading = classify(test, value, sex, pregnant)
         spec = LAB_TESTS[test]
         row_base = {"test": test, "label": spec["label"], "unit": spec["unit"], "value": value,
-                    "taken_on": r["_taken"].isoformat(), "recorded_at": r.get("created_at"),
+                    "taken_on": r["_taken"].isoformat(),
+                    # A string, not a datetime: the profile this lands in is serialised
+                    # into background jobs.
+                    "recorded_at": (r["created_at"].isoformat() if hasattr(r.get("created_at"), "isoformat")
+                                    else r.get("created_at")),
                     "reading": reading["reading"]}
         if reading.get("urgent"):
             urgent.append({**row_base, "advice": reading.get("advice")})

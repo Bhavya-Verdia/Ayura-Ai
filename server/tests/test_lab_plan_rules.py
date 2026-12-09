@@ -152,12 +152,24 @@ def test_a_lab_implied_hypertension_caps_gym_intensity():
     assert _intensity_ceiling(profile)
 
 
-def test_the_plan_cache_key_moves_with_the_lab_state():
-    """Conditions are in the key already; the flags and urgent list are named too."""
-    from pathlib import Path
-    src = Path(__file__).resolve().parents[1].joinpath("routes", "plan_runner.py").read_text()
-    assert '"lab_flags": sorted(user_profile.get("lab_flags")' in src
-    assert '"lab_urgent": sorted(user_profile.get("lab_urgent")' in src
+@pytest.mark.asyncio
+async def test_no_lab_results_leaves_the_cache_key_exactly_as_it_was():
+    """Someone who has never recorded a result must keep their cached plans: the key
+    is the one computed before labs existed, so the deploy bills nobody."""
+    from routes.plan_runner import _check_plan_cache
+    db = MagicMock()
+    db.plan_history.find_one = AsyncMock(return_value=None)
+    base = {"age": 40, "gender": "female", "medical_history": ["asthma"]}
+
+    async def key(profile):
+        return (await _check_plan_cache(db, "u1", "diet", profile, {}, False))[1]
+
+    no_labs = lr.merge_into_profile(base, _find())          # what declared_profile now returns
+    assert await key(no_labs) == await key(base)             # identical to before labs
+    flagged = lr.merge_into_profile(base, _find(_r("potassium", 5.8)))
+    urgent = lr.merge_into_profile(base, _find(_r("potassium", 6.4)))
+    diabetic = lr.merge_into_profile(base, _find(_r("hba1c", 8.0)))
+    assert len({await key(base), await key(flagged), await key(urgent), await key(diabetic)}) == 4
 
 
 @pytest.mark.asyncio
