@@ -13,8 +13,14 @@ import { markReturningUser, clearReturningUser, isReturningUser } from '../lib/s
 
 export const AuthContext = createContext(null)
 
+// The whole profile, with the few renamed or normalised fields on top. This used to
+// return only these seven, while the Dashboard and the quiz read `user.vikriti_scores`,
+// `user.last_vikriti_checkin`, `user.prakriti_locked` and more from it — so since the
+// first commit the weekly check-in prompt, the plan-feedback and dosha-validation
+// cards, the rescore banner, the dosha percentages and the Vikriti trend never showed.
 function mapProfileToUser(data) {
   return {
+    ...data,
     id: data.id,
     name: data.name,
     email: data.email,

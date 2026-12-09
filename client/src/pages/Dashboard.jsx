@@ -649,12 +649,14 @@ const Dashboard = () => {
     if (doshaValidationDismissed) return false
     if (!user?.vikriti_dominant) return false
     if (user?.last_dosha_validation) return false
-    const assessedAt = user?.updated_at
+    // When the assessment was taken; `updated_at` moved on any profile edit and was
+    // never sent anyway.
+    const assessedAt = user?.dosha_assessed_at
     if (!assessedAt) return false
     const daysSince = (nowMs - new Date(assessedAt).getTime()) / (1000 * 60 * 60 * 24)
     return daysSince >= 14
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doshaValidationDismissed, user?.vikriti_dominant, user?.last_dosha_validation, user?.updated_at])
+  }, [doshaValidationDismissed, user?.vikriti_dominant, user?.last_dosha_validation, user?.dosha_assessed_at])
 
   const showReassessment = useMemo(() =>
     !reassessmentDismissed && (

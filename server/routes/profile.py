@@ -447,6 +447,7 @@ async def submit_dosha_assessment(
         "agni_type": result.get("agni_type"),
         "ojas_score": (result.get("ojas") or {}).get("score"),
         "ojas_level": (result.get("ojas") or {}).get("level"),
+        "dosha_assessed_at": now,
         # Keep the answers, not just the verdict. The v1 ceiling bug could not be
         # backfilled for existing users because only the scores were stored, so a
         # corrected scorer had nothing to re-run. Written on every assessment,
