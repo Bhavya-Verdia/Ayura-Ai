@@ -1,10 +1,10 @@
 import { m, AnimatePresence } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../providers/AuthContext'
 import { Helmet } from 'react-helmet-async'
-import { Eye, EyeOff } from 'lucide-react'
-import { track, EVENTS } from '../lib/analytics'
+import { Eye, EyeOff, Check, Circle } from 'lucide-react'
+import { track, trackOnce, EVENTS } from '../lib/analytics'
 import './Auth.css'
 import { usePrefilledInputs } from '../lib/usePrefilledInputs'
 
@@ -25,6 +25,23 @@ async function githubUrl() {
   return data.url
 }
 
+// The server's rules (schemas/auth_schema.validate_password_strength), shown while
+// typing instead of after a rejected submit.
+function passwordChecks(pw) {
+  return [
+    { key: 'len', ok: pw.length >= 8, label: tr('ui.register.pwRuleLength', 'At least 8 characters') },
+    { key: 'letter', ok: /\p{L}/u.test(pw), label: tr('ui.register.pwRuleLetter', 'A letter') },
+    { key: 'digit', ok: /\d/.test(pw), label: tr('ui.register.pwRuleDigit', 'A number') },
+    { key: 'max', ok: new TextEncoder().encode(pw).length <= 72, label: tr('ui.register.pwRuleMax', 'No more than 72 characters') },
+  ]
+}
+
+// What kind of failure, for the funnel; never the message or anything typed.
+function failureKind(err) {
+  if (!err.response) return 'network'
+  return err.response.status === 422 ? 'validation' : 'server'
+}
+
 export default function Register() {
   const [name,         setName]         = useState('')
   const [email,        setEmail]        = useState('')
@@ -37,9 +54,19 @@ export default function Register() {
   const formRef = useRef(null)
   usePrefilledInputs(formRef, { '#name': setName, '#reg-email': setEmail, '#reg-password': setPassword, 'input[type="checkbox"]': setConsentGiven })
   const { register } = useAuth()
+  const checks = passwordChecks(password)
+  const passwordOk = checks.every(c => c.ok)
+
+  useEffect(() => { trackOnce('signup_viewed', EVENTS.SIGNUP_VIEWED) }, [])
 
   async function handleSubmit(e) {
-    e.preventDefault(); setError(''); setLoading(true)
+    e.preventDefault(); setError('')
+    if (!passwordOk) {
+      setError(tr('ui.register.pwRulesUnmet', 'Your password does not meet the rules below it yet.'))
+      return
+    }
+    setLoading(true)
+    track(EVENTS.SIGNUP_SUBMITTED, { method: 'email' })
     try {
       await register(name, email, password, consentGiven)
       // Fires before verification — pairs with logged_in to show how many
@@ -48,6 +75,7 @@ export default function Register() {
       setSubmitted(true)
     }
     catch (err) {
+      track(EVENTS.SIGNUP_FAILED, { kind: failureKind(err) })
       let msg = err.response?.data?.detail
       if (Array.isArray(msg)) msg = msg.map(m => m.msg).join(', ')
       setError(msg || 'Failed to create account. Please try again.')
@@ -156,6 +184,7 @@ export default function Register() {
                       type={showPw ? 'text' : 'password'}
                       autoComplete="new-password"
                       value={password} onChange={e => setPassword(e.target.value)}
+                      aria-describedby="reg-pw-rules"
                       placeholder={tr('ui.register.atLeast8Characters', 'At least 8 characters')} required />
                     <button type="button" className="auth-pw-eye"
                       onClick={() => setShowPw(v => !v)}
@@ -164,6 +193,15 @@ export default function Register() {
                       {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
                   </div>
+                  <ul id="reg-pw-rules" className="auth-pw-rules" aria-live="polite">
+                    {checks.filter(c => c.key !== 'max' || !c.ok).map(c => (
+                      <li key={c.key} className={c.ok ? 'ok' : ''}>
+                        {c.ok ? <Check size={12} strokeWidth={3} aria-hidden="true" /> : <Circle size={10} aria-hidden="true" />}
+                        <span>{c.label}</span>
+                        <span className="sr-only">{c.ok ? tr('ui.register.pwRuleMet', '(done)') : tr('ui.register.pwRuleNotMet', '(not yet)')}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
                 <label className="auth-consent">

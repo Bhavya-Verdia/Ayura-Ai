@@ -132,6 +132,13 @@ export function AuthProvider({ children }) {
     await fetchProfile()
   }
 
+  async function loginWithEmailCode(email, code) {
+    const { data } = await authAPI.verifyEmailCode(email, code)
+    await resetQueryCache()
+    setAuthTokens(data.access_token, data.refresh_token)
+    await fetchProfile()
+  }
+
   async function updateProfile(updates) {
     const { data } = await profileAPI.updateMe(updates)
     setProfile(data)
@@ -157,7 +164,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user, profile, loading,
-      login, register, loginWithGoogle, loginWithGithub, loginWithOtp, logout, updateProfile, fetchProfile,
+      login, register, loginWithGoogle, loginWithGithub, loginWithOtp, loginWithEmailCode, logout, updateProfile, fetchProfile,
     }}>
       {children}
     </AuthContext.Provider>

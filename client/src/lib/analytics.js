@@ -130,6 +130,13 @@ export async function resetAnalytics() {
  * come back. */
 export const EVENTS = {
   SIGNED_UP: 'signed_up',
+  /* The steps before signed_up, so the funnel shows where people leave the form.
+   * A failure carries only which kind it was (the server's validation message or
+   * a network/server error), never what was typed. */
+  SIGNUP_VIEWED: 'signup_viewed',
+  SIGNUP_SUBMITTED: 'signup_submitted',
+  SIGNUP_FAILED: 'signup_failed',
+  LOGIN_CODE_REQUESTED: 'login_code_requested',
   // A badge id names a habit (streak_7, first_meal), never a health fact.
   BADGE_EARNED: 'badge_earned',
   LOGGED_IN: 'logged_in',
