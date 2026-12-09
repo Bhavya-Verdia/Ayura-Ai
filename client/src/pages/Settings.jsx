@@ -140,7 +140,6 @@ const CONDITION_CATEGORIES = [
     items: [
       { id: 'lupus', get label() { return tr('ui.settings.lupusSle', 'Lupus (SLE)') } },
       { id: 'scleroderma', get label() { return tr('ui.settings.scleroderma', 'Scleroderma') } },
-      { id: 'rheumatoid_arthritis', get label() { return tr('ui.settings.rheumatoidArthritis', 'Rheumatoid Arthritis') } },
     ],
   },
 ]
@@ -148,6 +147,20 @@ const CONDITION_CATEGORIES = [
 const staggerContainer = {
   animate: { transition: { staggerChildren: 0.06 } },
 }
+
+// The canonical allergy keys (preferences_schema FOOD_ALLERGIES), as onboarding offers them.
+const FOOD_ALLERGIES = [
+  { id: 'dairy',      get label() { return tr('ui.onboarding.dairy', 'Dairy') } },
+  { id: 'gluten',     get label() { return tr('ui.onboarding.glutenWheat', 'Gluten / wheat') } },
+  { id: 'nuts_tree',  get label() { return tr('ui.onboarding.treeNuts', 'Tree nuts') } },
+  { id: 'peanuts',    get label() { return tr('ui.onboarding.peanuts', 'Peanuts') } },
+  { id: 'soy',        get label() { return tr('ui.onboarding.soy', 'Soy') } },
+  { id: 'eggs',       get label() { return tr('ui.onboarding.eggs', 'Eggs') } },
+  { id: 'fish',       get label() { return tr('ui.onboarding.fish', 'Fish') } },
+  { id: 'shellfish',  get label() { return tr('ui.onboarding.shellfish', 'Shellfish') } },
+  { id: 'sesame',     get label() { return tr('ui.onboarding.sesame', 'Sesame') } },
+  { id: 'mustard',    get label() { return tr('ui.onboarding.mustard', 'Mustard') } },
+]
 
 const staggerItem = {
   initial: { opacity: 0, y: 16 },
@@ -184,6 +197,39 @@ export default function Settings() {
     current_symptoms: (profile?.current_symptoms || []).join(', '),
     current_medications: (profile?.current_medications || []).join(', '),
   })
+
+  // Asked once in onboarding and never again: pregnancy changes over months and
+  // gates most plans, and an allergy is screened from every meal and remedy.
+  const [gender, setGender] = useState(profile?.gender || '')
+  const [pregnancy, setPregnancy] = useState(
+    profile?.pregnancy_or_nursing ? (profile?.pregnancy_status || 'pregnant') : 'no')
+  const [trimester, setTrimester] = useState(profile?.pregnancy_trimester ? String(profile.pregnancy_trimester) : '')
+  const [allergies, setAllergies] = useState(profile?.allergies || [])
+
+  function safetyFields(next = {}) {
+    const g = next.gender ?? gender
+    const p = g === 'female' ? (next.pregnancy ?? pregnancy) : 'no'
+    const t = next.trimester ?? trimester
+    return {
+      gender: g || undefined,
+      pregnancy_or_nursing: p !== 'no',
+      pregnancy_status: p === 'no' ? null : p,
+      pregnancy_trimester: p === 'pregnant' && t ? Number(t) : null,
+      allergies: next.allergies ?? allergies,
+    }
+  }
+
+  async function saveSafety(next) {
+    setAutoSaveStatus('saving')
+    try {
+      await updateProfile(safetyFields(next))
+      setAutoSaveStatus('saved')
+      setTimeout(() => setAutoSaveStatus(''), 2200)
+    } catch {
+      setAutoSaveStatus('')
+      toast.error(tr('ui.settings.couldNotSave', 'Could not save. Please try again.'))
+    }
+  }
 
   function toggleCondition(id) {
     setSelectedConditions(prev =>
@@ -251,8 +297,8 @@ export default function Settings() {
           ...selectedConditions,
           ...otherCondition.split(',').map(s => s.trim().toLowerCase().replace(/\s+/g, '_')).filter(Boolean),
         ].filter(Boolean) || undefined,
-        current_symptoms:   formData.current_symptoms   ? formData.current_symptoms.split(',').map(s => s.trim()).filter(Boolean)   : undefined,
-        current_medications:formData.current_medications? formData.current_medications.split(',').map(s => s.trim()).filter(Boolean): undefined,
+        current_symptoms:   (formData.current_symptoms || '').split(',').map(s => s.trim()).filter(Boolean),
+        current_medications:(formData.current_medications || '').split(',').map(s => s.trim()).filter(Boolean),
       }
       Object.keys(updates).forEach(k => updates[k] === undefined && delete updates[k])
       await updateProfile(updates)
@@ -281,8 +327,9 @@ export default function Settings() {
           ...selectedConditions,
           ...otherCondition.split(',').map(s => s.trim().toLowerCase().replace(/\s+/g, '_')).filter(Boolean),
         ].filter(Boolean) || undefined,
-        current_symptoms: form.current_symptoms ? form.current_symptoms.split(',').map(s => s.trim()).filter(Boolean) : undefined,
-        current_medications: form.current_medications ? form.current_medications.split(',').map(s => s.trim()).filter(Boolean) : undefined,
+        current_symptoms: (form.current_symptoms || '').split(',').map(s => s.trim()).filter(Boolean),
+        current_medications: (form.current_medications || '').split(',').map(s => s.trim()).filter(Boolean),
+        ...safetyFields(),
       }
       // Remove undefined keys
       Object.keys(updates).forEach(k => updates[k] === undefined && delete updates[k])
@@ -631,6 +678,59 @@ export default function Settings() {
                 <option value="detox">{tr('ui.settings.detox', 'Detox')}</option>
                 <option value="general_wellness">{tr('ui.settings.generalWellness', 'General Wellness')}</option>
               </select>
+            </div>
+          </div>
+
+          <div className="settings-grid" style={{ marginTop: '16px' }}>
+            <div className="input-group">
+              <label htmlFor="settings-gender">{tr('ui.settings.gender', 'Gender')}</label>
+              <select id="settings-gender" value={gender}
+                onChange={e => { const g = e.target.value; setGender(g); if (g !== 'female') { setPregnancy('no'); setTrimester('') } saveSafety({ gender: g }) }}>
+                <option value="">{tr('ui.settings.select', 'Select')}</option>
+                <option value="male">{tr('ui.settings.male', 'Male')}</option>
+                <option value="female">{tr('ui.settings.female', 'Female')}</option>
+                <option value="other">{tr('ui.settings.other', 'Other')}</option>
+              </select>
+            </div>
+            {gender === 'female' && (
+              <div className="input-group">
+                <label htmlFor="settings-pregnancy">{tr('ui.settings.pregnantOrNursing', 'Pregnant or nursing?')}</label>
+                <select id="settings-pregnancy" value={pregnancy}
+                  onChange={e => { const v = e.target.value; setPregnancy(v); if (v !== 'pregnant') setTrimester(''); saveSafety({ pregnancy: v, trimester: v === 'pregnant' ? trimester : '' }) }}>
+                  <option value="no">{tr('ui.settings.neither', 'Neither')}</option>
+                  <option value="pregnant">{tr('ui.settings.pregnant', 'Pregnant')}</option>
+                  <option value="nursing">{tr('ui.settings.nursing', 'Nursing')}</option>
+                </select>
+              </div>
+            )}
+            {gender === 'female' && pregnancy === 'pregnant' && (
+              <div className="input-group">
+                <label htmlFor="settings-trimester">{tr('ui.settings.trimester', 'Trimester')}</label>
+                <select id="settings-trimester" value={trimester}
+                  onChange={e => { setTrimester(e.target.value); saveSafety({ trimester: e.target.value }) }}>
+                  <option value="">{tr('ui.settings.trimesterNotSure', 'Not sure (we plan for the third, the most cautious)')}</option>
+                  <option value="1">{tr('ui.settings.first', 'First')}</option>
+                  <option value="2">{tr('ui.settings.second', 'Second')}</option>
+                  <option value="3">{tr('ui.settings.third', 'Third')}</option>
+                </select>
+              </div>
+            )}
+          </div>
+          {gender === 'female' && (
+            <p className="settings-field-note">{tr('ui.settings.pregnancyNote', 'Several therapies, medicines and poses change during pregnancy and nursing. After changing this, update your plans.')}</p>
+          )}
+
+          <div style={{ marginTop: '16px' }}>
+            <span style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '0.9rem' }}>{tr('ui.settings.foodAllergies', 'Food allergies')}</span>
+            <p className="settings-field-note">{tr('ui.settings.allergiesNote', 'Withheld from every meal, remedy and recommendation we make for you.')}</p>
+            <div className="onb-chip-wrap">
+              {FOOD_ALLERGIES.map(({ id, label }) => (
+                <button key={id} type="button" aria-pressed={allergies.includes(id)}
+                  onClick={() => { const next = allergies.includes(id) ? allergies.filter(a => a !== id) : [...allergies, id]; setAllergies(next); saveSafety({ allergies: next }) }}
+                  className={`onb-chip ${allergies.includes(id) ? 'selected' : ''}`}>
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
