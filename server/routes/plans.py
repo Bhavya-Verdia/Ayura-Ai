@@ -287,6 +287,8 @@ async def generate_diet_plan(
                                  bmi_category=user_profile.get("bmi_category"),
                                  profile=user_profile)
     user_profile["diet_log"] = history["adaptation"]
+    from services.diet_training_load import gym_training_days
+    user_profile["gym_training_days"] = await gym_training_days(db, user.id)
 
     # 1. Check Cache
     cached_plan, pref_hash = await _check_plan_cache(db, user.id, "diet", user_profile, diet_prefs, force_regenerate)
@@ -385,6 +387,8 @@ async def rebuild_diet_weeks_route(
                                  bmi_category=user_profile.get("bmi_category"),
                                  profile=user_profile)
     user_profile["diet_log"] = history["adaptation"]
+    from services.diet_training_load import gym_training_days
+    user_profile["gym_training_days"] = await gym_training_days(db, user.id)
     # The hash /diet would compute for this profile now, computed the same way and at
     # the same point, so the next visit serves the rebuilt plan instead of billing a
     # whole new one.

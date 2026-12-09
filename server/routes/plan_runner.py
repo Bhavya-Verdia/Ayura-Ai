@@ -137,7 +137,11 @@ async def _check_plan_cache(db: AsyncIOMotorDatabase, user_id: str, plan_type: s
         # fingerprint, not the log: logging a meal must not bill a regeneration.
         "diet_log": (_diet_log_fingerprint(user_profile["diet_log"])
                      if user_profile.get("diet_log") else None),
-        "feature_prefs": feature_prefs
+        "feature_prefs": feature_prefs,
+        # A current gym plan raises the diet's activity level (diet_training_load).
+        # Keyed only when there is one, so nobody else's cached diet moves.
+        **({"gym_training_days": user_profile["gym_training_days"]}
+           if user_profile.get("gym_training_days") else {}),
     }
     pref_hash = hashlib.sha256(json.dumps(relevant_data, sort_keys=True).encode()).hexdigest()
 
@@ -383,7 +387,9 @@ async def _generate_feature_via_engine_impl(
                 hist = await diet_history(db, user_id, goal=(prefs or {}).get("diet_goal"),
                                           bmi_category=profile.get("bmi_category"),
                                           profile=profile)
-                profile = {**profile, "diet_log": hist["adaptation"]}
+                from services.diet_training_load import gym_training_days
+                profile = {**profile, "diet_log": hist["adaptation"],
+                           "gym_training_days": await gym_training_days(db, user_id)}
             return await build_diet_plan(profile, prefs, None)
 
         if plan_type == "panchakarma":
