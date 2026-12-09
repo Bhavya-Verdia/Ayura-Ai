@@ -423,6 +423,13 @@ export function RoutineView({ plan: initialPlan }) {
         </div>
       )}
 
+      {plan.starter && (
+        <div className="din-wake-notice">
+          <Sparkles size={12} />
+          <span>{tr('ui.routineView.starterNotice', 'Your first routine, made from your assessment with standard settings. Set your wake time, kind of work and any fasting in this plan\'s preferences to fit it to your day.')}</span>
+        </div>
+      )}
+
       {[din.sleep_notice, plan.fasting_notice, linkNotice].filter(Boolean).map((n, i) => (
         <div key={i} className="din-wake-notice">
           <TriangleAlert size={12} />

@@ -482,6 +482,22 @@ class RoutineTimeEdit(BaseModel):
     reset_all: bool = False
 
 
+@router.post("/routine/starter")
+async def starter_routine(
+    user: UserDocument = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb),
+):
+    """The first plan, made straight after the first assessment so the Dashboard does
+    not open empty. Only when there is no routine yet; otherwise the existing one is
+    returned untouched. Built on the routine form's defaults, which are not saved."""
+    existing = await db.plan_history.find_one(
+        {"user_id": user.id, "plan_type": "routine"}, {"_id": 1})
+    if existing:
+        return {"created": False}
+    plan = await _build_routine(db, user, starter=True)
+    return {"created": True, "plan": plan}
+
+
 @router.post("/routine")
 async def generate_routine_plan(
     req: dict = Body(default={}),
@@ -491,7 +507,8 @@ async def generate_routine_plan(
     return await _build_routine(db, user, force_regenerate=req.get("force_regenerate", False))
 
 
-async def _build_routine(db, user, force_regenerate: bool = False, carry_coaching: bool = False):
+async def _build_routine(db, user, force_regenerate: bool = False, carry_coaching: bool = False,
+                         starter: bool = False):
     """Build (or serve from cache) the routine.
 
     `carry_coaching` is the path a time edit takes: the engine rebuilds the day
@@ -505,6 +522,13 @@ async def _build_routine(db, user, force_regenerate: bool = False, carry_coachin
 
     # Routine-specific prefs (Tier C) — fall back to diet prefs for backward compat
     routine_prefs = (prefs_doc or {}).get("routine") or (prefs_doc or {}).get("diet")
+    # A starter routine (straight after the first assessment) uses the form's own
+    # defaults, which are all neutral ("natural" wake, assessed Agni, no fasting). They
+    # are not saved: a partial preferences document reads as the form answered.
+    is_starter = starter and not routine_prefs
+    if is_starter:
+        from schemas.preferences_schema import RoutinePreferences
+        routine_prefs = RoutinePreferences().model_dump()
     if not routine_prefs:
         raise HTTPException(status_code=422, detail="Complete daily routine preferences first")
 
@@ -598,6 +622,9 @@ async def _build_routine(db, user, force_regenerate: bool = False, carry_coachin
             enriched_plan = carry_routine_enrichment(previous, raw_plan, user_profile)
         else:
             enriched_plan = await enrich_routine_plan(raw_plan, user_profile, prefs_to_pass)
+        if is_starter and isinstance(enriched_plan, dict):
+            # Said on the plan, so the view can offer the form that tailors it.
+            enriched_plan["starter"] = True
 
         plan_id = enriched_plan.get("plan_id")
         model_used = enriched_plan.get("enrichment_model", "services.routine_engine")

@@ -187,6 +187,7 @@ export const plansAPI = {
   generate:           (mode = 'agentic') => API.post('/plans/generate', { mode }),
   adapt:              (feedback, previousPlanId = null, mode = 'agentic') => API.post('/plans/generate', { mode, feedback, previous_plan_id: previousPlanId }),
   getLatest:          ()      => API.get('/plans/latest'),
+  starterRoutine:     ()      => API.post('/plans/routine/starter', {}, { timeout: 90000 }),
   getHistory:         (limit = 20, beforeId = null) => API.get('/plans/history', { params: { limit, ...(beforeId ? { before_id: beforeId } : {}) } }),
   rate:               (planId, data) => API.post(`/plans/${planId}/rating`, data),
   getSeasonal:        ()      => API.get('/plans/seasonal'),
