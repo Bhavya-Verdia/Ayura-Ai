@@ -2,8 +2,9 @@
 
 `translate_ui.py` covers the `ui` section only; the quiz's questions live in
 `quiz.trait.<id>` so a locale can be filled question by question (see
-`localiseQuestions` in client/src/pages/doshaQuiz/questions.js). This fills any
-question id that is in questions.js and missing from a locale, and nothing else.
+`localiseQuestions` in client/src/pages/doshaQuiz/questions.js). The English comes
+from the instrument, data/knowledge_base/dosha_instrument.json. This fills any
+question id given that is missing from a locale, and nothing else.
 
     python scripts/translate_quiz_questions.py free_time food_choice ...
 
@@ -12,7 +13,6 @@ changes someone's answer, not just a label.
 """
 import asyncio
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -24,17 +24,16 @@ LOCALES = ROOT / "locales"
 
 
 def english(ids: list[str]) -> dict:
-    js = (ROOT / "pages" / "doshaQuiz" / "questions.js").read_text()
+    from engine import dosha_instrument as inst
+    by_id = {t["id"]: t for t in inst.traits()}
     out = {}
     for qid in ids:
-        block = js[js.index(f"id: '{qid}'"):]
-        block = block[:block.index("],") + 2]
-        out[f"{qid}.q"] = re.search(r"question: '((?:[^'\\]|\\.)*)'", block).group(1).replace("\\'", "'")
-        out[f"{qid}.hint"] = re.search(r"hint: '((?:[^'\\]|\\.)*)'", block).group(1).replace("\\'", "'")
-        for value, label, desc in re.findall(
-                r"value: '(\w+)', label: '((?:[^'\\]|\\.)*)', desc: '((?:[^'\\]|\\.)*)'", block):
-            out[f"{qid}.opt.{value}.label"] = label.replace("\\'", "'")
-            out[f"{qid}.opt.{value}.desc"] = desc.replace("\\'", "'")
+        t = by_id[qid]
+        out[f"{qid}.q"] = t["question"]
+        out[f"{qid}.hint"] = t["hint"]
+        for o in t["options"]:
+            out[f"{qid}.opt.{o['value']}.label"] = o["label"]
+            out[f"{qid}.opt.{o['value']}.desc"] = o["desc"]
     return out
 
 

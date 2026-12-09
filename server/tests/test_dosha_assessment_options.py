@@ -49,7 +49,8 @@ def _req(**kw):
 
 
 def test_manasa_answers_must_be_a_guna():
-    _req(manasa_traits={f"q{i}": "rajas" for i in range(10)})
+    from engine.dosha_instrument import manas_ids
+    assert len(_req(manasa_traits={q: "rajas" for q in manas_ids()}).manasa_traits) == 10
     with pytest.raises(ValidationError):
         _req(manasa_traits={"free_time": "lazy"})
     with pytest.raises(ValidationError):
@@ -64,15 +65,11 @@ def test_ten_answers_score_in_tenths():
 
 
 def test_the_quiz_asks_ten_manasa_questions_with_all_three_gunas():
-    import re
-    from pathlib import Path
-    js = (Path(__file__).resolve().parents[2] / "client/src/pages/doshaQuiz/questions.js").read_text()
-    ids = re.findall(r"'([a-z_]+)'", js[js.index("export const MANASA_TRAIT_IDS"):].split("]")[0])
-    assert len(ids) == 10 and len(set(ids)) == 10
-    for qid in ids:
-        block = js[js.index(f"id: '{qid}'"):]
-        block = block[:block.index("],")]
-        assert all(f"value: '{g}'" in block for g in ("satva", "rajas", "tamas")), qid
+    from engine import dosha_instrument as inst
+    manas = [t for t in inst.traits() if t["block"] == "manas"]
+    assert len(manas) == 10
+    for t in manas:
+        assert {o["value"] for o in t["options"]} == {"satva", "rajas", "tamas"}, t["id"]
 
 
 # ── one full retake ──────────────────────────────────────────────────────────

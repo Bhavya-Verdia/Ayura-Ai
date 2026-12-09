@@ -5,6 +5,8 @@ Tier 1: Analyzes dosha scores to detect imbalances and provide Ayurvedic context
 import re
 from datetime import datetime
 
+from engine import dosha_instrument as _instrument
+
 
 class DoshaAnalyzer:
     """Analyzes dosha scores for imbalance detection and profiling."""
@@ -96,41 +98,12 @@ dosha_analyzer = DoshaAnalyzer()
 
 
 # ── Trait weights — based on classical Ayurvedic diagnostic hierarchy ──────────
-# Body frame and digestion are primary indicators (most reliable, least affected by
-# external factors). Hair texture is the least reliable due to styling and products.
-_TRAIT_WEIGHTS: dict[str, float] = {
-    "body_frame":       2.0,   # primary structural indicator
-    "digestion":        2.0,   # agni — most diagnostic of all vikriti indicators
-    "temperature":      1.5,   # strong constitutional signal
-    "sleep":            1.5,   # highly consistent pattern
-    "energy":           1.0,
-    "skin":             1.0,
-    "hair":             0.75,  # affected by products/diet — least reliable
-    # Mental / behavioral traits (Manas Prakriti) — often more reliable than physical appearance
-    "stress_response":  1.8,
-    "memory":           1.8,
-    "decision_making":  1.6,
-    "emotional_nature": 1.6,
-    "speech":           1.2,
-    # Behavioral micro-patterns — high diagnostic value when present
-    "eating_habits":    1.4,
-    "walk_pace":        1.0,
-    "anger_style":      1.5,
-    # Ashtavidha Pareeksha — classical 8-fold examination indicators.
-    # NOTE ON SELF-REPORT: classically these are examined BY a vaidya. In a digital
-    # self-screen the patient rates their own pulse/urine/stool, which is far less
-    # reliable than a trained hand — so their weights are DISCOUNTED from the
-    # classical ideal. Nadi in particular ("does my pulse move like a snake?") is
-    # near-impossible for a layperson to self-assess, so it is weighted low despite
-    # being the foremost clinical sign. Stool and eyes are more observable and keep
-    # moderate weight.
-    "agni_type":        2.0,   # Agni Pareeksha — inferred from appetite/digestion, self-knowable
-    "stool_pattern":    1.1,   # Mala Pareeksha — observable, moderately reliable when self-reported
-    "eye_quality":      1.0,   # Drik Pareeksha — somewhat self-observable
-    "voice_quality":    0.9,   # Shabda Pareeksha — self-perception is unreliable
-    "nadi_rhythm":      0.8,   # Nadi Pareeksha — laypeople cannot reliably self-assess pulse gati
-    "mutra_pattern":    0.7,   # Mutra Pareeksha — low reliability from self-report
-}
+# Authored per question in data/knowledge_base/dosha_instrument.json, beside the
+# question itself, with the reasoning for each weight in its comment there. Body frame,
+# digestion and Agni carry 2.0; hair 0.75 (products and diet change it). The
+# Ashtavidha self-report items are discounted because a patient rating their own pulse
+# or urine is far less reliable than a vaidya examining them.
+_TRAIT_WEIGHTS: dict[str, float] = _instrument.trait_weights()
 
 _DOSHAS = ("vata", "pitta", "kapha")
 
@@ -141,7 +114,7 @@ _DOSHAS = ("vata", "pitta", "kapha")
 # random run gets caught. (Permuted option order already handles the other
 # failure mode: tapping the same position every time now produces noise rather
 # than a clean single dosha, so the gap reports it as unclear on its own.)
-_CONSISTENCY_CHECKS: dict[str, str] = {"temperature_check": "temperature"}
+_CONSISTENCY_CHECKS: dict[str, str] = _instrument.consistency_checks()
 
 
 def _consistency_conflicts(physical_traits: dict) -> int:
@@ -257,15 +230,8 @@ def _primary_dosha(value) -> str | None:
 # Prakriti/Vikriti numbers are deterministic, so contradiction flags must be too —
 # an LLM surfacing a conflict on some runs but not others is not vaidya-auditable.
 # Trait groups mirror the classical Deha (body) vs Manas (mind) split.
-_PHYSICAL_TRAITS = (
-    "body_frame", "skin", "hair", "temperature", "energy", "sleep",
-    "eye_quality", "voice_quality", "nadi_rhythm", "mutra_pattern",
-    "stool_pattern", "walk_pace",
-)
-_MENTAL_TRAITS = (
-    "stress_response", "memory", "decision_making", "emotional_nature",
-    "speech", "anger_style",
-)
+_PHYSICAL_TRAITS = _instrument.body_traits()
+_MENTAL_TRAITS = _instrument.mind_traits()
 # Agni self-report maps back to its dosha for the frame-vs-fire check.
 _AGNI_TO_DOSHA = {"vishama": "vata", "tikshna": "pitta", "manda": "kapha", "sama": None}
 

@@ -1256,18 +1256,26 @@ the meal card's `_screen_food_list`; screening the whole sentence matched "sugar
 needs an entry there, or it is not checked.
 
 ### Prakriti instrument
-The live quiz is **`client/src/pages/DoshaQuiz.jsx`**, its questions in
-`client/src/pages/doshaQuiz/questions.js` — 21 constitutional traits, a
-`temperature_check` consistency probe, a Manas Prakriti block and a Vikriti symptom
-list. `engine/dosha_analyzer._TRAIT_WEIGHTS` weights all 21 (0.7-2.0) and
-`_PHYSICAL_TRAITS`/`_MENTAL_TRAITS` split them for body-versus-mind dominance.
+The instrument is defined once, in **`server/data/knowledge_base/dosha_instrument.json`**:
+32 questions (21 scored constitutional traits, a `temperature_check` consistency probe,
+10 Manas Prakriti questions), the two clarify follow-ups and the Vikriti symptom list.
+Each scored trait carries its weight (0.7-2.0) and a `weight_note`, and `body_mind`
+marks the body-versus-mind split. `engine/dosha_instrument.py` loads it and
+`engine/dosha_analyzer` derives `_TRAIT_WEIGHTS`, `_PHYSICAL_TRAITS`, `_MENTAL_TRAITS`
+and `_CONSISTENCY_CHECKS` from it.
 
-The question set and the weights live on opposite sides of the front/back boundary
-with no shared schema, so `tests/test_dosha_instrument.py` parses the JSX and holds
-them in step: a trait the quiz stops asking contributes nothing silently, and
-`_TRAIT_WEIGHTS.get(trait, 1.0)` gives an unweighted one the default. The structural
-fix is to serve the instrument from the backend; until then that test is the only
-place the two can be compared.
+The quiz screens (`DoshaQuiz.jsx`, the public `/dosha-test`) read
+`client/src/pages/doshaQuiz/instrument.generated.js`, which
+`scripts/build_dosha_instrument.py --write` writes from the JSON. **Never edit the
+generated file**; `tests/test_dosha_instrument.py` fails when it is stale. It is
+generated rather than fetched at runtime so the quiz opens without a network round
+trip and works offline. The
+result screen's Primary/Strong/Moderate label is derived from the weight: typed by
+hand, it had drifted (the pulse question read "Strong" at 0.8). The request schema
+must declare exactly the Deha ids, and Manas answers with unknown ids are dropped.
+
+Question translations live in the locales under `quiz.trait`, `quiz.clarify` and
+`quiz.symptom`; `scripts/translate_quiz_questions.py` reads its English from the JSON.
 
 `dosha_profiles.json` used to carry a superseded 20-item set under
 `doshaQuizQuestions`, seeded into a `dosha_quiz_questions` collection nothing read.
